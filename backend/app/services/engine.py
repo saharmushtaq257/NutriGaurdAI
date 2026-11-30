@@ -1,8 +1,9 @@
 """Screening engine.
 
-The primary result is transparent questionnaire scoring (WDDS-style food groups plus
-HFIAS-style affordability items). A trained model, when available, adds a clearly
-secondary population estimate; it never overrides the questionnaire risk band.
+When the trained artifact is available, the primary screening estimate comes from
+the scikit-learn model. Food-group counts and affordability answers stay visible as
+transparent questionnaire context. When the API/model is unavailable, the same
+rules provide an honest offline fallback.
 
 The result is a SCREENING ESTIMATE. It is never a diagnosis.
 """
@@ -222,32 +223,40 @@ def _ml_result(req, artifact: dict) -> Optional[dict]:
 
 
 def screen(req) -> dict:
-    """Primary result is a direct score from the questionnaire; ML is secondary."""
+    """Primary result is the trained model when available; rules remain the fallback."""
     artifact = _load_artifact()
     rule = _rule_score(req)
     ml = _ml_result(req, artifact) if artifact else None
 
-    # Primary, transparent signal: count the food groups the person actually reported.
+    # Transparent questionnaire context, always shown alongside the model estimate.
     diversity_score = len(req.food_groups)
     diversity_band = "Low" if diversity_score <= 3 else ("Moderate" if diversity_score <= 6 else "Good")
 
-    # The risk band and index come from the questionnaire score, never from the ML probability.
-    risk_score = rule["risk_score"]
-    risk_level = "High" if risk_score >= 60 else ("Moderate" if risk_score >= 32 else "Low")
-    probability = ml["probability"] if ml else None
-
     if ml:
+        # The trained model drives the visible score and band.
+        risk_score = ml["risk_score"]
+        risk_level = ml["risk_level"]
+        screen_basis = "model_estimate"
+        probability = ml["probability"]
         is_diversity = ml.get("target") == "low_dietary_diversity"
         model = {
             "name": "NutriGuard diversity model" if is_diversity else "NutriGuard iron-status model",
-            "version": "1.0",
+            "version": "2.0",
             "kind": "trained_ml",
-            "dataset": "NHANES 2005–06",
+            "dataset": "NHANES 2005–06 (two 24-hour recalls)",
             "metrics": _best_metrics(artifact.get("metrics")),
-            "notes": "Secondary population estimate only. The visible risk band comes from your questionnaire score.",
+            "notes": (
+                "Primary screening estimate from the trained model. Food groups and "
+                "affordability answers are transparent questionnaire context, not a diagnosis."
+            ),
         }
         target = ml["target"]
     else:
+        # No model in this environment: transparent questionnaire scoring is the basis.
+        risk_score = rule["risk_score"]
+        risk_level = "High" if risk_score >= 60 else ("Moderate" if risk_score >= 32 else "Low")
+        screen_basis = "questionnaire_score"
+        probability = None
         model = {
             "name": "NutriGuard rule engine",
             "version": "1.0",
@@ -263,7 +272,7 @@ def screen(req) -> dict:
         "risk_score": risk_score,
         "diversity_score": diversity_score,
         "diversity_band": diversity_band,
-        "screen_basis": "questionnaire_score",
+        "screen_basis": screen_basis,
         "probability": probability,
         "target": target,
         "factors": rule["factors"],
@@ -292,18 +301,19 @@ def model_card() -> dict:
     artifact = _load_artifact()
     return {
         "name": "NutriGuard AI screening model",
-        "version": "1.0",
+        "version": "2.0",
         "task": "Low dietary diversity / food-affordability risk screening",
-        "dataset": "NHANES 2005–06 (food records, demographics, food security)",
+        "dataset": "NHANES 2005–06 (two 24-hour recalls, demographics, food security)",
         "trained": bool(artifact),
         "metrics": _best_metrics((artifact or {}).get("metrics")),
         "disclaimer": DISCLAIMER,
         "limitations": [
             "Screening estimate, not a diagnosis.",
-            "The visible risk band comes from questionnaire scoring; the trained model is secondary.",
+            "The trained model drives the visible risk band when it is available; questionnaire rules are the offline fallback.",
+            "Questionnaire food groups are supporting context, not inputs to the diversity model.",
             "NHANES is a US sample with fortified foods; performance may differ elsewhere.",
             "Meal-frequency answers are mapped to NHANES eating-occasion counts approximately.",
-            "Single-day dietary recall is noisy and does not capture usual intake.",
+            "The label averages two recall days, which reduces but does not remove day-to-day noise.",
             "Survey weights are not used, so results describe this sample, not national prevalence.",
         ],
     }

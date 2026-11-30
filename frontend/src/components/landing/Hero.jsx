@@ -80,9 +80,9 @@ export default function Hero({ onStart, ready = true }) {
 
           <motion.div {...fade(0.3)} className="mt-10 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4">
             {[
-              ['5,862', 'NHANES records'],
+              ['5,265', 'NHANES records'],
               ['8', 'label groups'],
-              ['0.77', 'model recall'],
+              ['0.75', 'model recall'],
               ['3', 'risk bands'],
             ].map(([v, l]) => (
               <div key={l} className="rounded-xl border border-slate-200/80 bg-white/70 px-3.5 py-3 backdrop-blur">
@@ -169,7 +169,7 @@ export default function Hero({ onStart, ready = true }) {
           <div className="float-slow absolute -right-3 -top-6 hidden w-[168px] rounded-xl border border-slate-200 bg-white p-3 shadow-lg shadow-slate-200/60 sm:block">
             <div className="text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-400">Model · test set</div>
             <div className="mt-2 space-y-1.5">
-              {[['Recall', '0.77'], ['F1', '0.57'], ['ROC-AUC', '0.69']].map(([k, v]) => (
+              {[['Recall', '0.75'], ['F1', '0.56'], ['ROC-AUC', '0.78']].map(([k, v]) => (
                 <div key={k} className="flex items-center justify-between text-[10.5px]">
                   <span className="text-slate-500">{k}</span>
                   <span className="tabnum font-semibold text-ink-900">{v}</span>

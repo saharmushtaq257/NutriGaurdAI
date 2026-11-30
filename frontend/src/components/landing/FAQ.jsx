@@ -6,23 +6,23 @@ import Reveal from './Reveal'
 const items = [
   {
     q: 'Is this a medical diagnosis?',
-    a: 'No. NutriGuard is a screening tool. It scores the food groups you report and adds a secondary model estimate for dietary-diversity and affordability risk. It does not diagnose vitamin or mineral deficiencies, disease, or any medical condition. Always speak with a qualified healthcare professional about health concerns.',
+    a: 'No. NutriGuard is a screening tool. A trained model estimates dietary-diversity and affordability risk, and your questionnaire answers are shown as transparent context. It does not diagnose vitamin or mineral deficiencies, disease, or any medical condition. Always speak with a qualified healthcare professional about health concerns.',
   },
   {
     q: 'Is this AI or a rule score?',
-    a: 'Both, and we label them clearly. The primary result is a transparent score calculated directly from the food groups you selected — no black box. A trained scikit-learn model then adds a secondary population-based probability, with its metrics published on this page. We never describe the direct score as a medical prediction.',
+    a: 'AI first. When the API is available, the trained scikit-learn model provides the primary screening estimate, with its metrics published on this page. Transparent questionnaire rules take over only if the model or API is unavailable. We never describe the result as a medical prediction.',
   },
   {
-    q: 'What does the secondary model estimate?',
-    a: 'It estimates whether someone is likely to have low dietary diversity, defined as four or fewer of eight food groups in a day of food records. It uses demographics and food-affordability signals from NHANES, never the food groups used to build that day’s label.',
+    q: 'What does the primary model estimate?',
+    a: 'It estimates whether someone is likely to have low dietary diversity, defined as an average of four or fewer of eight food groups across two 24-hour recalls. It uses demographics and food-affordability signals from NHANES, never the food groups used to build the label.',
   },
   {
     q: 'Where does the training data come from?',
-    a: 'Public NHANES 2005–06 files from the US CDC: demographics (DEMO_D), individual food records (DR1IFF_D) and the food-security module (FSQ_D). Food records build the label; meal-timing metadata counts eating occasions. Food groups and nutrients are never model inputs, which prevents leakage.',
+    a: 'Public NHANES 2005–06 files from the US CDC: demographics (DEMO_D), two days of individual food records (DR1IFF_D and DR2IFF_D) and the food-security module (FSQ_D). Food records build the label; meal-timing metadata counts eating occasions. Food groups and nutrients are never model inputs, which prevents leakage.',
   },
   {
-    q: 'Why is the secondary model recall 0.77 but precision 0.45?',
-    a: 'The threshold is tuned to catch more at-risk people, because missing someone at risk is usually worse than an extra false alarm in a screening context. That trade-off raises recall and lowers precision. These numbers describe the trained model only, not the direct questionnaire score, and are published openly so you can judge the trade-off.',
+    q: 'Why is the model recall 0.75 but precision 0.45?',
+    a: 'The threshold is tuned on training folds to catch more at-risk people while keeping precision near 0.45. Missing someone at risk is usually worse than an extra false alarm in a screening context. These numbers describe the trained model only and are published openly so you can judge the trade-off.',
   },
   {
     q: 'Does it work outside the United States?',
@@ -30,7 +30,7 @@ const items = [
   },
   {
     q: 'What happens if the API is unavailable?',
-    a: 'The frontend falls back to the same transparent questionnaire scoring used in the baseline. The primary score still works; the secondary model probability is shown as a dash. Results are marked as offline rules, so you always know which engine produced them.',
+    a: 'The frontend falls back to transparent questionnaire scoring. The screening still works, the model probability is shown as a dash, and the result is marked as offline rules so you always know which engine produced it.',
   },
   {
     q: 'Do you store my answers?',

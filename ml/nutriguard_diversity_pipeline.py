@@ -11,21 +11,29 @@ household signals the questionnaire collects.
 Label
 -----
 Dietary diversity score (0-8) = number of distinct WWEIA food groups present
-in the day-1 individual food file (DR1IFF_D):
+in the individual food files (DR1IFF_D and DR2IFF_D):
     1 dairy, 2 meat/poultry/fish, 3 eggs, 4 legumes, 5 nuts/seeds,
-    6 grains, 7 fruit, 8 vegetables
-"Low dietary diversity" = score <= 4.
+    6 grains, 7 fruit, 8 vegetables.
+
+The shipped label is the mean of the two recall days, which reduces the noise
+of a single day:
+    "Low dietary diversity" = mean score <= 4 of 8.
+
+The `--label one_day` option keeps the older single-recall definition for an
+honest head-to-head comparison on the same participants.
 
 Features (all available from the questionnaire)
 -----------------------------------------------
 age, sex_female, income_ratio, household_size, education, food_security(0-3),
-meals_per_day (distinct NHANES eating occasions, clipped to 1-6)
+meals_per_day (mean NHANES eating occasions across recalls, clipped to 1-6)
 
 Usage
 -----
     python nutriguard_diversity_pipeline.py --download
     python nutriguard_diversity_pipeline.py --train
-Outputs: outputs_diversity/{metrics.json, nutriguard_diversity.joblib, ...}
+    python nutriguard_diversity_pipeline.py --train --label one_day --out-dir outputs_diversity_oneday
+
+Outputs: <out-dir>/{metrics.json, nutriguard_diversity.joblib, ...}
 """
 
 import argparse
@@ -46,7 +54,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 BASE_URL = "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2005/DataFiles/"
-FILES = ["DEMO_D", "DR1IFF_D", "FSQ_D"]
+FILES = ["DEMO_D", "DR1IFF_D", "DR2IFF_D", "FSQ_D"]
 
 GROUP_NAMES = {
     1: "dairy", 2: "meat_fish", 3: "eggs", 4: "legumes",
@@ -86,13 +94,39 @@ def read(data_dir, name):
     return pd.read_sas(p, format="xport", encoding="utf-8") if p.exists() else None
 
 
-def build(data_dir):
+def _recall_summary(iff, day):
+    """Return diversity and meal-occasion counts for one recall day."""
+    code_col = f"DR{day}IFDCD"
+    line_col = f"DR{day}ILINE"
+    meal_col = f"DR{day}_030Z"
+
+    if iff is None or code_col not in iff.columns:
+        return pd.DataFrame(columns=["SEQN", f"diversity_day{day}", f"meals_day{day}"])
+
+    meals = iff.assign(meal=pd.to_numeric(iff.get(meal_col), errors="coerce")).dropna(subset=["meal"])
+    meals = meals.groupby("SEQN")["meal"].nunique().clip(1, 6).rename(f"meals_day{day}")
+
+    foods = iff.drop_duplicates(subset=["SEQN", line_col]).copy()
+    foods["grp"] = (foods[code_col].astype("int64") // 10_000_000).astype(int)
+    foods = foods[foods["grp"].isin(GROUP_NAMES)]
+    diversity = foods.groupby("SEQN")["grp"].nunique().rename(f"diversity_day{day}")
+
+    return pd.concat([diversity, meals], axis=1).reset_index()
+
+
+def build(data_dir, label="two_day"):
+    """Build the modelling table.
+
+    Both recalls are required so the label describes a more stable dietary
+    pattern instead of one potentially unusual day.
+    """
     log = []
     demo = read(data_dir, "DEMO_D")
-    iff = read(data_dir, "DR1IFF_D")
+    iff1 = read(data_dir, "DR1IFF_D")
+    iff2 = read(data_dir, "DR2IFF_D")
     fsq = read(data_dir, "FSQ_D")
-    if demo is None or iff is None:
-        raise SystemExit("Missing DEMO_D or DR1IFF_D. Run --download.")
+    if demo is None or iff1 is None or iff2 is None:
+        raise SystemExit("Missing DEMO_D, DR1IFF_D or DR2IFF_D. Run --download.")
 
     demo = demo.drop_duplicates(subset="SEQN")
     df = demo[["SEQN", "RIDAGEYR", "RIAGENDR", "INDFMPIR", "DMDHHSIZ", "DMDEDUC2"]].rename(columns={
@@ -103,21 +137,23 @@ def build(data_dir):
     df["education"] = df["education"].where(~df["education"].isin([7, 9]))
     log.append("DEMO_D: " + str(len(df)))
 
-    # ---- meal occasions per day (DR1_030Z: breakfast/lunch/dinner/snack) ----
-    # Computed from all recall lines before the food-group filter so snacks count too.
-    meals = iff.assign(meal=pd.to_numeric(iff.get("DR1_030Z"), errors="coerce")).dropna(subset=["meal"])
-    meals = meals.groupby("SEQN")["meal"].nunique().clip(1, 6).rename("meals_per_day")
-    df = df.merge(meals, on="SEQN", how="left")
-    log.append("meal occasions joined: " + str(int(df["meals_per_day"].notna().sum())))
+    s1 = _recall_summary(iff1, 1)
+    s2 = _recall_summary(iff2, 2)
+    df = df.merge(s1, on="SEQN", how="inner").merge(s2, on="SEQN", how="inner")
+    log.append("participants with both recalls: " + str(len(df)))
 
-    # ---- diversity score from individual foods ----
-    iff = iff.drop_duplicates(subset=["SEQN", "DR1ILINE"])
-    iff["grp"] = (iff["DR1IFDCD"].astype("int64") // 10_000_000).astype(int)
-    iff = iff[iff["grp"].isin(GROUP_NAMES)]
-    per = iff.groupby("SEQN")["grp"].nunique().rename("diversity_score")
-    df = df.merge(per, on="SEQN", how="inner")
-    log.append("after food-record join: " + str(len(df)))
-    log.append("diversity distribution: " + str(df["diversity_score"].value_counts().sort_index().to_dict()))
+    if label == "one_day":
+        df["diversity_score"] = df["diversity_day1"]
+        df["meals_per_day"] = df["meals_day1"]
+        label_text = "low dietary diversity (<=4 of 8 food groups, day 1 only)"
+    else:
+        df["diversity_score"] = df[["diversity_day1", "diversity_day2"]].mean(axis=1)
+        df["meals_per_day"] = df[["meals_day1", "meals_day2"]].mean(axis=1)
+        label_text = "low dietary diversity (mean <=4 of 8 food groups across two recalls)"
+
+    log.append("day-1 diversity distribution: " + str(df["diversity_day1"].value_counts().sort_index().to_dict()))
+    log.append("day-2 diversity distribution: " + str(df["diversity_day2"].value_counts().sort_index().to_dict()))
+    log.append("label distribution: " + str(df["diversity_score"].round(2).value_counts().sort_index().to_dict()))
 
     # ---- food security score (0-3) ----
     if fsq is not None:
@@ -140,8 +176,9 @@ def build(data_dir):
     df["meals_per_day"] = df["meals_per_day"].fillna(3).clip(1, 6)
 
     df["y"] = (df["diversity_score"] <= 4).astype(int)
-    log.append("label positive rate (score<=4): " + str(round(float(df["y"].mean()), 3)))
-    return df.reset_index(drop=True), log
+    log.append("label positive rate: " + str(round(float(df["y"].mean()), 3)))
+    log.append("label definition: " + label_text)
+    return df.reset_index(drop=True), log, label_text
 
 
 def metrics(y, p, thr):
@@ -157,13 +194,23 @@ def metrics(y, p, thr):
     }
 
 
-def best_threshold(y, p):
-    grid = [t for t in np.arange(0.05, 0.96, 0.01) if (p >= t).mean() <= 0.6] or [0.5]
-    scores = [fbeta_score(y, (p >= t).astype(int), beta=2, zero_division=0) for t in grid]
-    return float(grid[int(np.argmax(scores))])
+def best_threshold(y, p, min_precision=0.42):
+    """Pick a recall-focused threshold without letting precision collapse.
+
+    Tuned only on out-of-fold training predictions; the held-out test set is
+    never used for threshold selection.
+    """
+    grid = list(np.arange(0.05, 0.96, 0.01))
+    candidates = [
+        t for t in grid
+        if (p >= t).mean() <= 0.6
+        and precision_score(y, (p >= t).astype(int), zero_division=0) >= min_precision
+    ] or grid
+    scores = [fbeta_score(y, (p >= t).astype(int), beta=2, zero_division=0) for t in candidates]
+    return float(candidates[int(np.argmax(scores))])
 
 
-def train(df, out_dir, seed=42):
+def train(df, out_dir, label_text, seed=42):
     d = df.dropna(subset=["y"]).copy()
     feats = [c for c in FEATURES if c in d.columns]
     Xtr, Xte, ytr, yte = train_test_split(d[feats], d["y"], test_size=0.2, stratify=d["y"], random_state=seed)
@@ -195,7 +242,6 @@ def train(df, out_dir, seed=42):
         res[name] = metrics(yte, pipe.predict_proba(Xte)[:, 1], thr)
         fitted[name] = pipe
 
-    # pick by cross-validated ROC-AUC to avoid a lucky single split
     cv_auc = {}
     for name, pipe in models.items():
         p_cv = cross_val_predict(pipe, Xtr, ytr, cv=cv, method="predict_proba")[:, 1]
@@ -206,9 +252,10 @@ def train(df, out_dir, seed=42):
         "positive_rate": round(float(d["y"].mean()), 3),
         "cv_roc_auc": {k: round(v, 3) for k, v in cv_auc.items()},
         "best_model": best,
+        "threshold_selection": "max F2 on training folds with precision >= 0.42; test set untouched",
         "features": feats,
-        "label": "low dietary diversity (<=4 of 8 food groups)",
-        "data_source": "NHANES 2005-06 DR1IFF/DEMO/FSQ",
+        "label": label_text,
+        "data_source": "NHANES 2005-06 DR1IFF/DR2IFF/DEMO/FSQ",
     }
 
     out = Path(out_dir)
@@ -217,7 +264,7 @@ def train(df, out_dir, seed=42):
     joblib.dump({
         "model": fitted[best], "explainer": fitted["logistic_regression"], "features": feats,
         "threshold": res[best]["threshold"], "target": "low_dietary_diversity",
-        "data_source": "NHANES 2005-06", "label_definition": "diversity_score <= 4 of 8",
+        "data_source": "NHANES 2005-06", "label_definition": label_text,
     }, out / "nutriguard_diversity.joblib")
     return res, best
 
@@ -226,6 +273,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", default="nhanes_raw")
     ap.add_argument("--out-dir", default="outputs_diversity")
+    ap.add_argument("--label", choices=["two_day", "one_day"], default="two_day")
     ap.add_argument("--download", action="store_true")
     ap.add_argument("--train", action="store_true")
     a = ap.parse_args()
@@ -236,9 +284,9 @@ def main():
         ap.print_help()
         return
 
-    df, log = build(a.data_dir)
+    df, log, label_text = build(a.data_dir, a.label)
     print("\n".join(log))
-    res, best = train(df, a.out_dir)
+    res, best = train(df, a.out_dir, label_text)
     print(json.dumps(res, indent=2))
     Path(a.out_dir).mkdir(parents=True, exist_ok=True)
     (Path(a.out_dir) / "cleaning_report.txt").write_text("\n".join(log))

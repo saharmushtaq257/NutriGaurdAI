@@ -4,8 +4,8 @@
 A screening estimate — **not** a medical diagnosis.
 
 NutriGuard AI is a working full-stack screening tool. A short questionnaire is validated by a
-FastAPI backend, scored directly from the food groups and affordability answers people provide,
-and enriched with a secondary probability from a model trained on public NHANES data. Results
+FastAPI backend and scored by a scikit-learn model trained on public NHANES data. Food-group
+counts and affordability answers stay visible as transparent questionnaire context. Results
 include the factors behind the band and affordable, food-group-level next steps.
 
 The repository ships with the trained model, the cleaning report, the evaluation metrics, and the
@@ -17,17 +17,16 @@ frontend that consumes them.
 
 | It does | It does not |
 | --- | --- |
-| Score the **food groups you report** into a transparent diversity score | Diagnose a vitamin or mineral deficiency |
-| Include **food-affordability / food-insecurity** signals in the risk band | Diagnose disease or a medical condition |
-| Add a clearly labelled **secondary model probability** | Replace a clinical assessment or blood test |
-| Show the questionnaire factors that drove the result | Prescribe supplements or treatment |
+| Provide a **trained-model screening estimate** as the primary result | Diagnose a vitamin or mineral deficiency |
+| Show **food groups you report** as transparent supporting context | Diagnose disease or a medical condition |
+| Include **food-affordability / food-insecurity** signals in the model inputs | Replace a clinical assessment or blood test |
+| Show the questionnaire factors that add context to the result | Prescribe supplements or treatment |
 | Suggest affordable foods from missing food groups | Claim clinical validation |
 | Publish held-out test metrics and limitations | Claim 90% medical accuracy |
 
-The direct score describes the person's own answers; the secondary model was trained against a
-label built from food records. The claim on the website matches that label exactly:
-**low dietary diversity / food-affordability risk**. No deficiency claims are made anywhere in the
-product or the copy.
+The primary estimate comes from a model trained against a label built from food records. The claim
+on the website matches that label exactly: **low dietary diversity / food-affordability risk**.
+No deficiency claims are made anywhere in the product or the copy.
 
 ---
 
@@ -47,8 +46,8 @@ npm run dev
 Open <http://127.0.0.1:5173>, click **Start screening**, and complete the four steps.
 The landing page also includes a narrated landscape walkthrough video (branded intro, real screens, captions and outro)
 with a custom pause / play control: `frontend/public/media/nutriguard-demo.mp4`.
-If the API is unavailable, the frontend automatically falls back to the same transparent
-questionnaire scoring; the primary score still works, the secondary probability is shown as a dash,
+If the API or trained model is unavailable, the frontend automatically falls back to transparent
+questionnaire scoring; the screening still works, the model probability is shown as a dash,
 and the result is marked **Offline rules**.
 
 Interactive API docs: <http://127.0.0.1:8000/docs>
@@ -62,6 +61,30 @@ cd ../backend && ../.venv/bin/python -m unittest discover -s tests -v
 
 ---
 
+## Deployment (Vercel + Render/Railway)
+
+The frontend is static; the FastAPI service (including the joblib model) runs as a Python web service.
+No database is required — the screening flow is stateless and answers are not stored.
+
+**Frontend — Vercel**
+
+- Framework preset: Vite; build command `npm run build`; output directory `dist`.
+- Environment variable: `VITE_API_BASE=https://<your-backend-host>` (no trailing slash).
+
+**Backend — Render / Railway**
+
+- Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- Health check path: `/api/health` (not `/health`).
+- Environment variable: `NUTRIGUARD_CORS_ORIGINS=https://<your-frontend-host>.vercel.app`
+  (comma-separated for multiple frontend origins). Local dev origins stay allowed by default.
+- Install `requirements.txt` from `backend/`. The model artifact lives at
+  `ml/outputs_diversity/`, so deploy from the repository root with that folder present.
+
+After deployment, open the frontend and complete one screening to confirm the live model result
+(`screen_basis: "model_estimate"`) and check the browser console for CORS errors.
+
+---
+
 ## Architecture
 
 ```text
@@ -69,7 +92,7 @@ frontend/  React 19 + Vite + Tailwind CSS v4
    │  POST /api/screening  (JSON questionnaire answers)
    ▼
 backend/   FastAPI + Pydantic
-   │  validation → direct questionnaire score → secondary model estimate → factors + recommendations
+   │  validation → trained-model estimate (rules fallback) → transparent factors + recommendations
    ▼
 ml/        NHANES pipeline + trained scikit-learn model + metrics
 ```
@@ -84,7 +107,7 @@ NutriGuardAI/
   backend/
     app/main.py               # API routes
     app/schemas.py            # request/response contract + validation
-    app/services/engine.py    # direct scoring, risk bands, secondary model estimate
+    app/services/engine.py    # model-primary screening, transparent factors, rules fallback
     app/services/mapping.py   # questionnaire → nutrient features (documented approximation)
     app/services/recommendations.py
   ml/
@@ -101,19 +124,21 @@ NutriGuardAI/
 
 ### Two layers
 
-1. **Primary — direct questionnaire score.** The result dashboard shows the number of food groups
-   selected (`0–10`), a diversity band, and a transparent risk index built from those groups plus
-   affordability, access, meal frequency and symptoms. This layer is explainable without a model.
-2. **Secondary — trained model estimate.** A scikit-learn model adds a population-based probability.
-   It is labelled **Model probability** and never overrides the direct score's risk band.
+1. **Primary — trained model estimate.** The result dashboard shows the model's screening score and
+   risk band, driven by a scikit-learn model trained on NHANES. The API marks this as
+   `screen_basis: model_estimate`.
+2. **Supporting — questionnaire context.** The number of food groups selected (`0–10`), a diversity
+   band, affordability, access and meal frequency stay visible as transparent context. If the model
+   or API is unavailable, these rules become the documented fallback and the result is marked
+   **Offline rules**.
 
-This split keeps the demo honest: the direct score is accurate at describing the answers entered,
-while the ML metrics below describe only the trained model.
+This split keeps the demo honest: the model estimate is clearly labelled, and the metrics below
+describe only the trained model.
 
-### Secondary model target
+### Primary model target
 
-**Low dietary diversity**, defined as **four or fewer of eight food groups** present in a day-1
-individual food record:
+**Low dietary diversity**, defined as an **average of four or fewer of eight food groups** across
+two 24-hour recalls:
 
 `dairy · meat/poultry/fish · eggs · legumes · nuts/seeds · grains · fruit · vegetables`
 
@@ -126,28 +151,31 @@ Public **NHANES 2005–06** files from the US CDC / National Center for Health S
 | File | Role | Rows |
 | --- | --- | --- |
 | `DEMO_D` | Demographics and income | 10,348 |
-| `DR1IFF_D` | Individual food records → label | ~68k foods |
+| `DR1IFF_D` | First 24-hour food recall | ~68k foods |
+| `DR2IFF_D` | Second 24-hour food recall | ~132k foods |
 | `FSQ_D` | Household food-security module | ~8k |
 
-Cleaning flow: **10,348 → 9,347** with a food record → **5,862** adults aged 15+ → 4,689 train /
-1,173 test (stratified 80/20). Positive rate: **36.2%**.
+Cleaning flow: **10,348 → 8,429** with two recalls → **5,265** adults aged 15+ → 4,212 train /
+1,053 test (stratified 80/20). Positive rate: **26.4%**.
 
-Food records are used **only to build the label**. Meal occasions are counted from the recall
-metadata (`DR1_030Z`), not from the food groups that define the label. Model inputs are
-questionnaire-collectable signals, which prevents leakage:
+Food records are used **only to build the label**. The two days are averaged so one unusual day
+does not dominate. Meal occasions are counted from recall metadata (`DR1_030Z` / `DR2_030Z`), not
+from the food groups that define the label. Model inputs are questionnaire-collectable signals,
+which prevents leakage:
 
 `age · sex · income-to-poverty ratio · household size · education · food-security score · meals per day`
 
-### Results (held-out test set, n = 1,173)
+### Results (held-out test set, n = 1,053)
 
 | Model | Precision | Recall | F1 | PR-AUC | ROC-AUC |
 | --- | --- | --- | --- | --- | --- |
-| Rule baseline | 0.448 | 0.405 | 0.425 | — | — |
-| **Logistic regression (selected)** | **0.452** | **0.767** | **0.568** | **0.568** | **0.686** |
-| Random forest | 0.451 | 0.751 | 0.563 | 0.556 | 0.679 |
+| Rule baseline | 0.319 | 0.367 | 0.341 | — | — |
+| **Logistic regression (selected)** | **0.452** | **0.748** | **0.564** | **0.553** | **0.779** |
+| Random forest | 0.433 | 0.716 | 0.539 | 0.539 | 0.764 |
 
-The threshold is tuned on training folds to favour recall, because missing an at-risk person is
-costlier than a false alarm in a screening context. Metrics are produced by
+The threshold is tuned on training folds to favour recall while keeping precision around 0.45,
+because missing an at-risk person is costlier than a false alarm in a screening context. The test
+set is never used for threshold selection. Metrics are produced by
 `ml/nutriguard_diversity_pipeline.py` and saved to `ml/outputs_diversity/metrics.json`.
 
 ### Questionnaire → model mapping
@@ -162,8 +190,9 @@ model's features:
 - Meals per day → NHANES eating-occasion count (`4 or more` is mapped to 5).
 - Education is collected directly from the form.
 
-The diversity model uses demographics, the food-security score, and meal frequency. Nutrient mapping
-is retained for the optional iron-marker model and for nutrient-adequacy style explanations.
+The diversity model uses demographics, the food-security score, and meal frequency. Food groups are
+shown as supporting context and are not model inputs. Nutrient mapping is retained for the optional
+iron-marker model and for nutrient-adequacy style explanations.
 
 ---
 
@@ -196,7 +225,7 @@ Response (abridged):
   "risk_score": 58,
   "diversity_score": 3,
   "diversity_band": "Low",
-  "screen_basis": "questionnaire_score",
+  "screen_basis": "model_estimate",
   "probability": 0.576,
   "target": "low_dietary_diversity",
   "factors": [{ "name": "Very low dietary diversity", "severity": "high", "weight": 29 }],
@@ -204,15 +233,17 @@ Response (abridged):
   "model": {
     "name": "NutriGuard diversity model",
     "kind": "trained_ml",
-    "dataset": "NHANES 2005–06",
-    "metrics": { "precision": 0.452, "recall": 0.767, "f1": 0.568, "roc_auc": 0.686 }
+    "dataset": "NHANES 2005–06 (two 24-hour recalls)",
+    "metrics": { "precision": 0.452, "recall": 0.748, "f1": 0.564, "roc_auc": 0.779 }
   },
   "disclaimer": "…screening tool, not a medical diagnosis…"
 }
 ```
 
-`risk_level`, `risk_score` and `diversity_score` come from questionnaire scoring. `probability`
-is the trained model's separate estimate and may be `null` offline.
+`risk_level`, `risk_score` and `probability` come from the trained model when it is available.
+`diversity_score` and `diversity_band` are transparent questionnaire context. When the model is
+unavailable, `screen_basis` becomes `questionnaire_score`, `risk_level`/`risk_score` come from the
+rules, and `probability` is `null`.
 
 Other endpoints:
 
@@ -231,7 +262,7 @@ Validation is strict: unknown food-group ids, out-of-range ages and invalid enum
 
 ```bash
 cd ml
-# 115 MB of public NHANES files, downloaded from cdc.gov
+# 199 MB of public NHANES files, downloaded from cdc.gov
 ../.venv/bin/python nutriguard_diversity_pipeline.py --download --train
 
 # outputs_diversity/
@@ -258,9 +289,10 @@ decision is auditable.
 1. **Screening, not diagnosis.** The output is a risk estimate from self-reported answers.
 2. **Population mismatch.** NHANES is a US sample with fortified foods; performance in South Asia or
    other settings may differ.
-3. **Single 24-hour recall.** The label is built from one day of food records and is therefore noisy.
+3. **Two recall days.** The label averages two 24-hour recalls, which reduces single-day noise but
+   still does not fully capture usual intake.
 4. **No survey weights.** Metrics describe this sample, not national prevalence.
-5. **Modest performance.** ROC-AUC 0.686 is better than the rule baseline but far from clinical-grade.
+5. **Modest performance.** ROC-AUC 0.779 is better than the rule baseline but far from clinical-grade.
    It is published deliberately rather than hidden.
 6. **Approximate mapping.** Questionnaire habits are converted into model features with documented
    assumptions.
@@ -270,10 +302,10 @@ decision is auditable.
 
 More rows with the same six or seven columns will not reach 90% accuracy. With the current inputs,
 the best achievable accuracy is about **0.69**, and the "always low risk" baseline is already **0.64**.
-To improve the secondary model, research needs better labels and stronger, non-leaking inputs:
+To improve the primary model, research needs better labels and stronger, non-leaking inputs:
 
-- **Repeated diet assessment:** 2–3 non-consecutive 24-hour recalls or several days of diet records,
-  not one day.
+- **More recall days:** 3+ non-consecutive 24-hour recalls or several days of diet records, beyond
+  the two days used here.
 - **Habitual intake from a separate instrument:** a food-frequency questionnaire that is not the same
   record used to create the label.
 - **Richer socioeconomic features:** income components, food-assistance participation, education,
@@ -302,7 +334,7 @@ measures, such as affordability risk. That requires changing the product claim t
 
 ## Status
 
-- [x] Working questionnaire → validated API → direct score + secondary model → results flow
+- [x] Working questionnaire → validated API → primary trained model + transparent context → results flow
 - [x] Real NHANES download, cleaning, training, held-out evaluation
 - [x] Model card, published metrics, limitations, screening disclaimer
 - [x] Light clinical UI with dataset, method, food guidance and FAQ sections

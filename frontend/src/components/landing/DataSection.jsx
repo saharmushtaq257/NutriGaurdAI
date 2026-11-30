@@ -3,28 +3,29 @@ import Reveal from './Reveal'
 
 const flow = [
   { label: 'NHANES 2005–06 participants', value: '10,348', note: 'DEMO_D demographic file' },
-  { label: 'With a day-1 food record', value: '9,347', note: 'DR1IFF_D individual foods' },
-  { label: 'Adults aged 15+', value: '5,862', note: 'Final modelling cohort' },
-  { label: 'Held-out test set', value: '1,173', note: '20% stratified split' },
+  { label: 'With two dietary recalls', value: '8,429', note: 'DR1IFF_D + DR2IFF_D' },
+  { label: 'Adults aged 15+', value: '5,265', note: 'Final modelling cohort' },
+  { label: 'Held-out test set', value: '1,053', note: '20% stratified split' },
 ]
 
 const files = [
   { name: 'DEMO_D', rows: '10,348', use: 'Age, sex, income-to-poverty ratio, household size, education' },
-  { name: 'DR1IFF_D', rows: '~68k foods', use: 'Builds the 8-group dietary-diversity label' },
+  { name: 'DR1IFF_D', rows: '~68k foods', use: 'First 24-hour recall' },
+  { name: 'DR2IFF_D', rows: '~132k foods', use: 'Second 24-hour recall; averaged with day 1 for the label' },
   { name: 'FSQ_D', rows: '~8k', use: 'Household food-security score (0–3)' },
 ]
 
 const features = ['Age', 'Sex', 'Income ratio', 'Household size', 'Education', 'Food security', 'Meals/day']
 
 const metrics = [
-  { model: 'Rule baseline', note: 'income < 1.3 or food security ≥ 2', precision: 0.448, recall: 0.405, f1: 0.425, pr: null, roc: null },
-  { model: 'Logistic regression', note: 'selected · class-balanced', precision: 0.452, recall: 0.767, f1: 0.568, pr: 0.568, roc: 0.686, best: true },
-  { model: 'Random forest', note: '400 trees · balanced subsample', precision: 0.451, recall: 0.751, f1: 0.563, pr: 0.556, roc: 0.679 },
+  { model: 'Rule baseline', note: 'income < 1.3 or food security ≥ 2', precision: 0.319, recall: 0.367, f1: 0.341, pr: null, roc: null },
+  { model: 'Logistic regression', note: 'selected · class-balanced', precision: 0.452, recall: 0.748, f1: 0.564, pr: 0.553, roc: 0.779, best: true },
+  { model: 'Random forest', note: '400 trees · balanced subsample', precision: 0.433, recall: 0.716, f1: 0.539, pr: 0.539, roc: 0.764 },
 ]
 
 const distribution = [
-  { score: 1, n: 204 }, { score: 2, n: 352 }, { score: 3, n: 980 }, { score: 4, n: 2020 },
-  { score: 5, n: 2752 }, { score: 6, n: 2104 }, { score: 7, n: 811 }, { score: 8, n: 124 },
+  { score: 1, n: 19 }, { score: 2, n: 131 }, { score: 3, n: 628 }, { score: 4, n: 1378 },
+  { score: 5, n: 1726 }, { score: 6, n: 1130 }, { score: 7, n: 239 }, { score: 8, n: 14 },
 ]
 
 const maxN = Math.max(...distribution.map((d) => d.n))
@@ -103,7 +104,7 @@ export default function DataSection() {
                   </div>
                   <h3 className="mt-1 text-[17px] font-semibold text-ink-900">Model comparison</h3>
                 </div>
-                <span className="rounded-full border border-teal-100 bg-teal-50 px-2.5 py-1 text-[10px] font-semibold text-teal-700">n = 1,173</span>
+                <span className="rounded-full border border-teal-100 bg-teal-50 px-2.5 py-1 text-[10px] font-semibold text-teal-700">n = 1,053</span>
               </div>
 
               <div className="overflow-x-auto">
@@ -138,7 +139,7 @@ export default function DataSection() {
               </div>
 
               <div className="grid grid-cols-3 divide-x divide-slate-100 border-t border-slate-100 bg-slate-50/40">
-                {[['5,862', 'Cohort'], ['36.2%', 'Low-diversity rate'], ['314 / 718', 'True positives / flagged']].map(([v, l]) => (
+                {[['5,265', 'Cohort'], ['26.4%', 'Low-diversity rate'], ['208 / 460', 'True positives / flagged']].map(([v, l]) => (
                   <div key={l} className="px-5 py-3">
                     <div className="tabnum text-[15px] font-semibold text-ink-900">{v}</div>
                     <div className="mt-0.5 text-[10px] text-slate-400">{l}</div>
@@ -179,7 +180,7 @@ export default function DataSection() {
                 ))}
               </div>
               <p className="mt-3 text-[10.5px] leading-relaxed text-slate-400">
-                Distinct food groups present in a day-1 food record (n = 9,347). Scores ≤ 4 are labelled low diversity, giving a 36.2% positive rate.
+                Mean distinct food groups across two recalls (n = 5,265). Scores ≤ 4 are labelled low diversity, giving a 26.4% positive rate.
               </p>
             </div>
           </Reveal>

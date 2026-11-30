@@ -45,7 +45,7 @@ class HybridScreeningTests(unittest.TestCase):
         self.assertIsNone(result["probability"])
         self.assertEqual(result["model"]["kind"], "rule_engine")
 
-    def test_model_probability_does_not_override_questionnaire_risk_band(self):
+    def test_model_probability_drives_risk_band_when_available(self):
         answers = {
             **BASE_ANSWERS,
             "food_groups": [
@@ -64,14 +64,14 @@ class HybridScreeningTests(unittest.TestCase):
                     "age", "sex_female", "income_ratio", "household_size",
                     "education", "food_security", "meals_per_day",
                 ],
-                "threshold": 0.42,
+                "threshold": 0.47,
                 "target": "low_dietary_diversity",
                 "model": FakeModel(),
             },
             "metrics": {
                 "logistic_regression": {
-                    "precision": 0.452, "recall": 0.767, "f1": 0.568,
-                    "pr_auc": 0.568, "roc_auc": 0.686,
+                    "precision": 0.452, "recall": 0.748, "f1": 0.564,
+                    "pr_auc": 0.553, "roc_auc": 0.779,
                 }
             },
         }
@@ -81,9 +81,10 @@ class HybridScreeningTests(unittest.TestCase):
 
         self.assertGreater(result["probability"], 0.9)
         self.assertEqual(result["model"]["kind"], "trained_ml")
-        self.assertEqual(result["risk_level"], "Low")
+        self.assertEqual(result["risk_level"], "High")
+        self.assertEqual(result["risk_score"], 99)
         self.assertEqual(result["diversity_band"], "Good")
-        self.assertEqual(result["screen_basis"], "questionnaire_score")
+        self.assertEqual(result["screen_basis"], "model_estimate")
 
     def test_unknown_food_group_is_rejected(self):
         answers = {**BASE_ANSWERS, "food_groups": ["grains", "pizza"]}

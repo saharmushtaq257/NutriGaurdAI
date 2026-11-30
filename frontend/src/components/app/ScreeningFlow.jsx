@@ -206,7 +206,7 @@ export default function ScreeningFlow({ onSubmit, onExit, loading }) {
                     <div>
                       <div className="mb-5 flex items-start gap-2.5 rounded-xl bg-teal-50/70 px-4 py-3 text-[12px] leading-relaxed text-teal-900">
                         <Info size={15} className="mt-0.5 shrink-0 text-teal-600" />
-                        Select the food groups you eat <strong>regularly</strong> (most weeks). This is the core signal the model uses.
+                        Select the food groups you eat <strong>regularly</strong> (most weeks). These are shown as transparent context alongside your model result.
                       </div>
                       <div className="grid gap-2.5 sm:grid-cols-2">
                         {FOOD_GROUPS.map((g) => {

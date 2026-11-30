@@ -8,6 +8,7 @@ GET  /api/food-groups    questionnaire food-group catalogue
 POST /api/screening      run a screening and return risk + factors + recommendations
 """
 
+import os
 from typing import List
 
 from fastapi import FastAPI
@@ -23,14 +24,23 @@ app = FastAPI(
     description="Dietary diversity and food-affordability risk screening. Screening estimate only.",
 )
 
+# Local defaults plus any production frontend origins supplied at deploy time.
+# Example: NUTRIGUARD_CORS_ORIGINS=https://nutriguard.vercel.app
+default_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:4173",
+    "http://127.0.0.1:4173",
+]
+extra_origins = [
+    origin.strip()
+    for origin in os.environ.get("NUTRIGUARD_CORS_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "http://localhost:4173",
-        "http://127.0.0.1:4173",
-    ],
+    allow_origins=default_origins + extra_origins,
     allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],

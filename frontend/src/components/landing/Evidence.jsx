@@ -2,15 +2,15 @@ import { Database, FlaskConical, GitBranch, ShieldAlert, Info } from 'lucide-rea
 import Reveal from './Reveal'
 
 const metrics = [
-  { k: 'Recall', v: 0.767, hint: 'of at-risk people, share correctly flagged', tone: 'bg-teal-500' },
+  { k: 'Recall', v: 0.748, hint: 'of at-risk people, share correctly flagged', tone: 'bg-teal-500' },
   { k: 'Precision', v: 0.452, hint: 'of flagged people, share truly at risk', tone: 'bg-mint-500' },
-  { k: 'F1 score', v: 0.568, hint: 'balance of precision and recall', tone: 'bg-teal-400' },
-  { k: 'ROC-AUC', v: 0.686, hint: 'overall ranking ability vs 0.5 chance', tone: 'bg-amber-400' },
+  { k: 'F1 score', v: 0.564, hint: 'balance of precision and recall', tone: 'bg-teal-400' },
+  { k: 'ROC-AUC', v: 0.779, hint: 'overall ranking ability vs 0.5 chance', tone: 'bg-amber-400' },
 ]
 
 const notes = [
-  { icon: Database, t: 'Data', d: 'Public NHANES 2005–06 food records, demographics and the food-security module. Food records build the label; meal timing counts eating occasions. Food groups are never model inputs.' },
-  { icon: GitBranch, t: 'Two layers', d: 'The primary result scores your selected food groups directly. The trained model adds a separate, clearly labelled secondary probability.' },
+  { icon: Database, t: 'Data', d: 'Public NHANES 2005–06 two-day food records, demographics and the food-security module. Food records build the label; meal timing counts eating occasions. Food groups are never model inputs.' },
+  { icon: GitBranch, t: 'Model first', d: 'The trained model provides the primary screening estimate. Your food groups and affordability answers stay visible as transparent questionnaire context.' },
   { icon: GitBranch, t: 'Baseline first', d: 'A transparent rule baseline is compared against logistic regression and random forest on a held-out 20% test set.' },
   { icon: FlaskConical, t: 'Reproducible', d: 'Fixed seed, one deterministic split, thresholds tuned on training folds only, metrics saved to JSON.' },
   { icon: ShieldAlert, t: 'Population mismatch', d: 'NHANES is a US sample with fortified foods; performance may differ in South Asia. Stated openly in the model card.' },
@@ -19,7 +19,7 @@ const notes = [
 const limits = [
   'Screening estimate, not a medical diagnosis.',
   'NHANES is a US sample; dietary patterns differ elsewhere.',
-  'A single 24-hour recall is noisy and may not reflect usual intake.',
+  'Two recall days reduce single-day noise but still do not fully capture usual intake.',
   'Survey weights are not applied, so this is not a national prevalence estimate.',
   'Questionnaire habits are mapped onto model features with documented approximations.',
 ]
@@ -64,7 +64,7 @@ export default function Evidence() {
               <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
                 <div>
                   <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">Held-out test metrics</div>
-                  <div className="mt-0.5 text-[15.5px] font-semibold text-ink-900">Logistic regression · v1.0</div>
+                  <div className="mt-0.5 text-[15.5px] font-semibold text-ink-900">Logistic regression · v2.0</div>
                 </div>
                 <span className="rounded-full border border-teal-100 bg-teal-50 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-wider text-teal-700">trained</span>
               </div>
@@ -99,7 +99,7 @@ export default function Evidence() {
               </div>
 
               <div className="grid grid-cols-3 divide-x divide-slate-100 border-t border-slate-100">
-                {[['Dataset', 'NHANES 2005–06'], ['Target', 'Low diversity'], ['Cohort', '5,862']].map(([k, v]) => (
+                {[['Dataset', 'NHANES 2005–06'], ['Target', 'Low diversity'], ['Cohort', '5,265']].map(([k, v]) => (
                   <div key={k} className="px-5 py-3.5">
                     <div className="font-mono text-[9px] uppercase tracking-wider text-slate-400">{k}</div>
                     <div className="mt-1 text-[11.5px] font-medium text-ink-800">{v}</div>

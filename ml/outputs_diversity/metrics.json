@@ -1,66 +1,67 @@
 {
   "rule_baseline": {
-    "precision": 0.448,
-    "recall": 0.405,
-    "f1": 0.425,
+    "precision": 0.319,
+    "recall": 0.367,
+    "f1": 0.341,
     "confusion_matrix": [
       [
-        536,
-        212
+        557,
+        218
       ],
       [
-        253,
-        172
+        176,
+        102
       ]
     ],
-    "note": "income<1.3 (median 2.24) OR food_security>=2"
+    "note": "income<1.3 (median 2.25) OR food_security>=2"
   },
   "logistic_regression": {
-    "threshold": 0.42,
+    "threshold": 0.47,
     "precision": 0.452,
-    "recall": 0.767,
-    "f1": 0.568,
-    "pr_auc": 0.568,
-    "roc_auc": 0.686,
+    "recall": 0.748,
+    "f1": 0.564,
+    "pr_auc": 0.553,
+    "roc_auc": 0.779,
     "confusion_matrix": [
       [
-        352,
-        396
+        523,
+        252
       ],
       [
-        99,
-        326
+        70,
+        208
       ]
     ]
   },
   "random_forest": {
-    "threshold": 0.41,
-    "precision": 0.451,
-    "recall": 0.751,
-    "f1": 0.563,
-    "pr_auc": 0.556,
-    "roc_auc": 0.679,
+    "threshold": 0.42,
+    "precision": 0.433,
+    "recall": 0.716,
+    "f1": 0.539,
+    "pr_auc": 0.539,
+    "roc_auc": 0.764,
     "confusion_matrix": [
       [
-        359,
-        389
+        514,
+        261
       ],
       [
-        106,
-        319
+        79,
+        199
       ]
     ]
   },
   "info": {
-    "n_total": 5862,
-    "n_train": 4689,
-    "n_test": 1173,
-    "positive_rate": 0.362,
+    "n_total": 5265,
+    "n_train": 4212,
+    "n_test": 1053,
+    "positive_rate": 0.264,
     "cv_roc_auc": {
-      "logistic_regression": 0.712,
-      "random_forest": 0.706
+      "logistic_regression": 0.759,
+      "random_forest": 0.75
     },
     "best_model": "logistic_regression",
+    "threshold_selection": "max F2 on training folds with precision >= 0.42; test set untouched",
     "features": [
       "age",
       "sex_female",
@@ -70,7 +71,7 @@
       "food_security",
       "meals_per_day"
     ],
-    "label": "low dietary diversity (<=4 of 8 food groups)",
-    "data_source": "NHANES 2005-06 DR1IFF/DEMO/FSQ"
+    "label": "low dietary diversity (mean <=4 of 8 food groups across two recalls)",
+    "data_source": "NHANES 2005-06 DR1IFF/DR2IFF/DEMO/FSQ"
   }
 }

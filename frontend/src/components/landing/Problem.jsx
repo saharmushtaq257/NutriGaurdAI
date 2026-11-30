@@ -20,7 +20,7 @@ const cards = [
     icon: Wallet,
     title: 'Affordability drives risk',
     body: 'Cost and access are among the strongest drivers of poor diet. Any honest screening tool has to measure them directly, not guess.',
-    stat: '0.69',
+    stat: '0.78',
     statLabel: 'ROC-AUC for affordability-aware risk screening',
   },
 ]

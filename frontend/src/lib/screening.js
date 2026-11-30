@@ -1,7 +1,6 @@
-// Transparent fallback screening logic (used when the API is offline).
-// Mirrors the backend's primary scoring layer: a WDDS-style dietary diversity score +
-// HFIAS-style food insecurity items + meal-frequency context. The trained model is
-// unavailable offline, so probability is null. SCREENING ESTIMATE ONLY - NOT A DIAGNOSIS.
+// Transparent fallback screening logic (used when the API or trained model is offline).
+// The live API's trained model is primary; this WDDS/HFIAS-style rule scorer is the
+// documented fallback. Probability is null offline. SCREENING ESTIMATE ONLY - NOT A DIAGNOSIS.
 
 export const FOOD_GROUPS = [
   { id: 'grains', label: 'Grains & staples', example: 'Rice, roti, bread, maize, oats', nutrient: 'Energy, B vitamins' },
@@ -147,7 +146,7 @@ export function localScreening(a) {
       kind: 'transparent_rules',
       dataset: 'WDDS-style food groups + HFIAS-style items',
       metrics: null,
-      notes: 'Primary score comes from your questionnaire answers; no trained model is available offline.',
+      notes: 'Fallback score comes from your questionnaire answers; no trained model is available offline.',
     },
     disclaimer: 'NutriGuard AI is a screening tool, not a medical diagnosis. Results are estimates from self-reported answers and do not diagnose any deficiency or disease. If you are concerned about your health, please consult a qualified healthcare professional.',
     offline: true,
