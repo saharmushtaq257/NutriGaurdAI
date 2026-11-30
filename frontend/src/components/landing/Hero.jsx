@@ -46,7 +46,7 @@ export default function Hero({ onStart }) {
           </motion.p>
 
           <motion.div {...fade(0.18)} className="mt-8 flex flex-wrap items-center gap-3">
-            <button onClick={onStart} className="group inline-flex items-center gap-2 rounded-xl bg-teal-600 px-6 py-3.5 text-[14px] font-semibold text-white shadow-lg shadow-teal-600/25 transition hover:bg-teal-700">
+            <button onClick={onStart} className="btn-sweep group inline-flex items-center gap-2 rounded-xl bg-teal-600 px-6 py-3.5 text-[14px] font-semibold text-white shadow-lg shadow-teal-600/25 transition hover:bg-teal-700">
               Start free screening
               <ArrowRight size={17} className="transition-transform group-hover:translate-x-0.5" />
             </button>
@@ -73,6 +73,13 @@ export default function Hero({ onStart }) {
                 <div className="mt-0.5 text-[10.5px] leading-tight text-slate-500">{l}</div>
               </div>
             ))}
+          </motion.div>
+
+          <motion.div {...fade(0.36)} className="mt-8 hidden items-center gap-3 lg:flex">
+            <span className="relative block h-9 w-[2px] overflow-hidden rounded-full bg-slate-200">
+              <span className="scroll-line absolute inset-x-0 top-0 h-4 rounded-full bg-teal-500" />
+            </span>
+            <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">Scroll to explore</span>
           </motion.div>
         </div>
 

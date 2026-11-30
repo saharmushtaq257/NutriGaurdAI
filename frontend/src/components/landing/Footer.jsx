@@ -1,73 +1,121 @@
-import { Activity } from 'lucide-react'
+import { Activity, ArrowUp, Database, Lock, ShieldCheck } from 'lucide-react'
 
-export default function Footer() {
+const columns = [
+  {
+    title: 'Product',
+    links: [
+      ['Platform', '#platform'], ['How it works', '#method'], ['Data', '#data'],
+      ['Food guide', '#foods'],
+    ],
+  },
+  {
+    title: 'Evidence',
+    links: [
+      ['Model card', '#evidence'], ['Test metrics', '#evidence'], ['FAQ', '#faq'],
+    ],
+  },
+  {
+    title: 'Sources',
+    links: [
+      ['CDC / NHANES', '#data'], ['WHO · FAO', '#evidence'], ['UNICEF', '#evidence'],
+      ['WDDS · HFIAS', '#data'],
+    ],
+  },
+  {
+    title: 'Stack',
+    links: [
+      ['React · Tailwind', '#about'], ['FastAPI', '#about'], ['Scikit-learn', '#evidence'],
+      ['Open methodology', '#about'],
+    ],
+  },
+]
+
+const badges = [
+  { icon: Database, text: 'NHANES 2005–06' },
+  { icon: ShieldCheck, text: 'Metrics published' },
+  { icon: Lock, text: 'No account needed' },
+]
+
+export default function Footer({ onNavigate }) {
+  const handleLink = (e, href) => {
+    if (!onNavigate) return
+    e.preventDefault()
+    onNavigate()
+    window.setTimeout(() => document.querySelector(href)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 160)
+  }
+
   return (
-    <footer className="border-t border-slate-200 bg-white">
-      <div className="shell py-12">
-        <div className="grid gap-9 lg:grid-cols-[1.25fr_2fr]">
+    <footer className="relative border-t border-slate-200 bg-white">
+      <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-teal-600 via-teal-400 to-mint-400" />
+
+      <div className="shell py-12 sm:py-14">
+        <div className="grid gap-10 lg:grid-cols-[1.15fr_2fr] lg:gap-16">
           <div className="max-w-sm">
             <div className="flex items-center gap-2.5">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-teal-500 to-mint-500 text-white">
-                <Activity size={16} strokeWidth={2.5} />
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-teal-500 to-mint-500 text-white shadow-sm shadow-teal-500/25">
+                <Activity size={17} strokeWidth={2.5} />
               </span>
-              <span className="text-[15px] font-semibold text-ink-900">NutriGuard<span className="text-teal-600"> AI</span></span>
+              <span className="text-[16px] font-semibold tracking-tight text-ink-900">NutriGuard<span className="text-teal-600"> AI</span></span>
             </div>
-            <p className="mt-4 text-[12px] leading-relaxed text-slate-500">
-              Dietary diversity and food-affordability risk screening. Built as a transparent AI pipeline:
-              questionnaire → validated API → explainable model → affordable guidance.
+
+            <p className="mt-4 text-[12.5px] leading-relaxed text-slate-500">
+              Dietary-diversity and food-affordability risk screening. A transparent pipeline:
+              questionnaire → validated API → explainable model → practical food guidance.
             </p>
-            <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-[10px] text-slate-500">
-              <span className="h-1.5 w-1.5 rounded-full bg-mint-500" />
-              Model trained · metrics published
+
+            <div className="mt-5 flex flex-wrap gap-2">
+              {badges.map((b) => (
+                <span key={b.text} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10px] font-medium text-slate-600">
+                  <b.icon size={11} className="text-teal-600" /> {b.text}
+                </span>
+              ))}
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">
-            <div>
-              <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Product</div>
-              <div className="mt-3 space-y-2 text-[12px] text-slate-600">
-                <a href="#platform" className="block hover:text-teal-700">Platform</a>
-                <a href="#method" className="block hover:text-teal-700">How it works</a>
-                <a href="#data" className="block hover:text-teal-700">Data</a>
-                <a href="#foods" className="block hover:text-teal-700">Food guidance</a>
+          <div className="grid grid-cols-2 gap-x-8 gap-y-7 sm:grid-cols-4">
+            {columns.map((col) => (
+              <div key={col.title}>
+                <div className="text-[10px] font-bold uppercase tracking-[0.17em] text-slate-400">{col.title}</div>
+                <div className="mt-3.5 space-y-2.5">
+                  {col.links.map(([label, href]) => (
+                    <a
+                      key={label}
+                      href={href}
+                      onClick={(e) => handleLink(e, href)}
+                      className="group inline-flex items-center gap-1.5 text-[12px] text-slate-600 transition hover:text-teal-700"
+                    >
+                      <span className="h-px w-0 bg-teal-500 transition-all duration-200 group-hover:w-2.5" />
+                      {label}
+                    </a>
+                  ))}
+                </div>
               </div>
-            </div>
-            <div>
-              <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Evidence</div>
-              <div className="mt-3 space-y-2 text-[12px] text-slate-600">
-                <a href="#evidence" className="block hover:text-teal-700">Model card</a>
-                <a href="#evidence" className="block hover:text-teal-700">Metrics</a>
-                <a href="#faq" className="block hover:text-teal-700">FAQ</a>
-                <span className="block text-slate-400">Cleaning report</span>
-              </div>
-            </div>
-            <div>
-              <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Sources</div>
-              <div className="mt-3 space-y-2 text-[12px] text-slate-600">
-                <span className="block">CDC / NHANES</span>
-                <span className="block">WHO · FAO · UNICEF</span>
-                <span className="block">WDDS · HFIAS</span>
-                <span className="block">Scikit-learn</span>
-              </div>
-            </div>
-            <div>
-              <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Stack</div>
-              <div className="mt-3 space-y-2 text-[12px] text-slate-600">
-                <span className="block">React · Tailwind</span>
-                <span className="block">FastAPI · Python</span>
-                <span className="block">Scikit-learn</span>
-                <span className="block">Open methodology</span>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-3 border-t border-slate-200 pt-6 text-[10.5px] text-slate-400 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 NutriGuard AI. Educational screening tool.</p>
-          <p className="max-w-xl sm:text-right">
-            <span className="font-medium text-slate-500">Not a medical diagnosis.</span> NutriGuard does not diagnose deficiencies or disease.
-            Consult a qualified healthcare professional for medical advice.
-          </p>
+        <div className="mt-11 flex flex-col gap-4 border-t border-slate-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[10.5px] text-slate-400">
+            <span>© 2026 NutriGuard AI</span>
+            <span className="hidden h-3 w-px bg-slate-200 sm:block" />
+            <span>Educational screening tool · Built by Umar Akhtar</span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[10.5px]">
+            <a
+              href="#top"
+              onClick={(e) => {
+                if (!document.getElementById('top')) e.preventDefault()
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+              }}
+              className="inline-flex items-center gap-1.5 font-medium text-slate-500 transition hover:text-teal-700"
+            >
+              Back to top <ArrowUp size={12} />
+            </a>
+            <span className="text-slate-500">
+              <span className="font-semibold text-ink-800">Not a medical diagnosis.</span> Consult a professional.
+            </span>
+          </div>
         </div>
       </div>
     </footer>

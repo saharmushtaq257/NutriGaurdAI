@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { AnimatePresence } from 'framer-motion'
 import Nav from './components/landing/Nav'
 import Hero from './components/landing/Hero'
 import Marquee from './components/landing/Marquee'
@@ -13,13 +14,26 @@ import CTA from './components/landing/CTA'
 import Footer from './components/landing/Footer'
 import ScreeningFlow from './components/app/ScreeningFlow'
 import ResultsView from './components/app/ResultsView'
+import BackToTop from './components/ui/BackToTop'
+import { AppLoader, ScreeningLoader } from './components/ui/Loader'
 import { requestScreening } from './lib/api'
 import { localScreening } from './lib/screening'
+
+const MIN_SCREENING_MS = 1900
 
 function App() {
   const [view, setView] = useState('landing') // landing | screening | results
   const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(false)
+  const [booting, setBooting] = useState(
+    () => typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
+
+  useEffect(() => {
+    if (!booting) return undefined
+    const timer = window.setTimeout(() => setBooting(false), 950)
+    return () => window.clearTimeout(timer)
+  }, [booting])
 
   const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 
@@ -36,6 +50,7 @@ function App() {
   }, [])
 
   const handleSubmit = async (payload) => {
+    const started = Date.now()
     setLoading(true)
     let data
     try {
@@ -43,11 +58,14 @@ function App() {
     } catch {
       data = localScreening(payload)
     }
-    // small pause so the transition does not feel jarring
-    await new Promise((r) => setTimeout(r, 350))
+    // let the staged loader finish so the transition never snaps
+    const elapsed = Date.now() - started
+    if (elapsed < MIN_SCREENING_MS) {
+      await new Promise((r) => setTimeout(r, MIN_SCREENING_MS - elapsed))
+    }
     setResult(data)
-    setLoading(false)
     setView('results')
+    setLoading(false)
     setTimeout(scrollTop, 10)
   }
 
@@ -76,8 +94,16 @@ function App() {
       )}
 
       {view === 'results' && result && (
-        <ResultsView result={result} onRestart={startScreening} onHome={goHome} />
+        <>
+          <ResultsView result={result} onRestart={startScreening} onHome={goHome} />
+          <Footer onNavigate={goHome} />
+        </>
       )}
+
+      <BackToTop />
+
+      <AnimatePresence>{booting && <AppLoader key="boot" />}</AnimatePresence>
+      <AnimatePresence>{loading && <ScreeningLoader key="screening" />}</AnimatePresence>
     </div>
   )
 }
