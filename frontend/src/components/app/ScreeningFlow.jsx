@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  ArrowLeft, ArrowRight, Check, CheckCircle2, Info, Lock, ShieldCheck, Sparkles,
+  ArrowLeft, ArrowRight, Check, CheckCircle2, Clock, Info, Lock, ShieldCheck, Sparkles,
 } from 'lucide-react'
 import { FOOD_GROUPS } from '../../lib/screening'
 
@@ -125,6 +125,7 @@ export default function ScreeningFlow({ onSubmit, onExit, loading }) {
                 <div>
                   <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-600">Nutrition risk screening</div>
                   <h1 className="mt-1 text-[22px] font-semibold tracking-tight text-ink-900">{STEPS[step].title}</h1>
+                  <div className="mt-0.5 text-[11px] text-fog-400">Step {step + 1} of {STEPS.length} · about 3 minutes total</div>
                 </div>
                 <span className="hidden items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-[10.5px] font-medium text-amber-800 sm:inline-flex">
                   <ShieldCheck size={12} /> Not a diagnosis
@@ -142,41 +143,62 @@ export default function ScreeningFlow({ onSubmit, onExit, loading }) {
                   transition={{ duration: 0.25 }}
                 >
                   {step === 0 && (
-                    <div className="grid gap-5 sm:grid-cols-2">
-                      <Field label="Age" required>
-                        <input type="number" min="1" max="120" value={form.age} onChange={(e) => set('age', e.target.value)} className="field" placeholder="e.g. 27" />
-                      </Field>
-                      <Field label="Sex" required hint="Used only to match the NHANES dataset">
-                        <select value={form.sex} onChange={(e) => set('sex', e.target.value)} className="field">
-                          <option value="">Select…</option>
-                          <option value="female">Female</option>
-                          <option value="male">Male</option>
-                          <option value="other">Other / prefer not to say</option>
-                        </select>
-                        <p className="mt-1.5 text-[10.5px] leading-snug text-fog-400">
-                          The model was trained on binary sex coding; “Other / prefer not to say” is treated as the reference category.
-                        </p>
-                      </Field>
-                      <Field label="Household size" hint="Optional">
-                        <input type="number" min="1" max="50" value={form.household_size} onChange={(e) => set('household_size', e.target.value)} className="field" placeholder="e.g. 5" />
-                      </Field>
-                      <Field label="Meals per day">
-                        <select value={form.meals_per_day} onChange={(e) => set('meals_per_day', e.target.value)} className="field">
-                          <option value="1">1 or fewer</option>
-                          <option value="2">2 meals</option>
-                          <option value="3">3 meals</option>
-                          <option value="4">4 or more</option>
-                        </select>
-                      </Field>
-                      <Field label="Highest education level" hint="Optional">
-                        <select value={form.education} onChange={(e) => set('education', e.target.value)} className="field sm:col-span-2">
-                          <option value="1">Less than high school</option>
-                          <option value="2">Some high school</option>
-                          <option value="3">High school / equivalent</option>
-                          <option value="4">Some college</option>
-                          <option value="5">College graduate</option>
-                        </select>
-                      </Field>
+                    <div>
+                      <div className="mb-6 rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50/80 to-white p-4 sm:p-5">
+                        <div className="flex items-start gap-3">
+                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-teal-600 shadow-sm ring-1 ring-teal-100">
+                            <Sparkles size={17} />
+                          </span>
+                          <div>
+                            <h2 className="text-[14px] font-semibold text-ink-900">Let’s start with the basics</h2>
+                            <p className="mt-1 text-[12px] leading-relaxed text-slate-600">
+                              A few details help us compare your answers fairly with the NHANES dataset. No name, email, or account needed.
+                            </p>
+                          </div>
+                        </div>
+                        <div className="mt-4 flex flex-wrap gap-2">
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[10.5px] font-medium text-teal-800 ring-1 ring-teal-100"><Clock size={12} /> ~3 minutes</span>
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[10.5px] font-medium text-teal-800 ring-1 ring-teal-100"><Lock size={12} /> Private</span>
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[10.5px] font-medium text-teal-800 ring-1 ring-teal-100"><ShieldCheck size={12} /> Screening only</span>
+                        </div>
+                      </div>
+
+                        <div className="grid gap-5 sm:grid-cols-2">
+                          <Field label="Age" required>
+                            <input type="number" inputMode="numeric" min="1" max="120" value={form.age} onChange={(e) => set('age', e.target.value)} className="field" placeholder="e.g. 27" />
+                          </Field>
+                          <Field label="Sex" required hint="Used only to match the NHANES dataset">
+                            <select value={form.sex} onChange={(e) => set('sex', e.target.value)} className="field">
+                              <option value="">Select…</option>
+                              <option value="female">Female</option>
+                              <option value="male">Male</option>
+                              <option value="other">Other / prefer not to say</option>
+                            </select>
+                            <p className="mt-1.5 text-[10.5px] leading-snug text-fog-400">
+                              The model was trained on binary sex coding; “Other / prefer not to say” is treated as the reference category.
+                            </p>
+                          </Field>
+                          <Field label="Household size" hint="Optional">
+                            <input type="number" inputMode="numeric" min="1" max="50" value={form.household_size} onChange={(e) => set('household_size', e.target.value)} className="field" placeholder="e.g. 5" />
+                          </Field>
+                          <Field label="Meals per day">
+                            <select value={form.meals_per_day} onChange={(e) => set('meals_per_day', e.target.value)} className="field">
+                              <option value="1">1 or fewer</option>
+                              <option value="2">2 meals</option>
+                              <option value="3">3 meals</option>
+                              <option value="4">4 or more</option>
+                            </select>
+                          </Field>
+                          <Field label="Highest education level" hint="Dataset context">
+                            <select value={form.education} onChange={(e) => set('education', e.target.value)} className="field sm:col-span-2">
+                              <option value="1">Less than high school</option>
+                              <option value="2">Some high school</option>
+                              <option value="3">High school / equivalent</option>
+                              <option value="4">Some college</option>
+                              <option value="5">College graduate</option>
+                            </select>
+                          </Field>
+                        </div>
                     </div>
                   )}
 
@@ -234,31 +256,30 @@ export default function ScreeningFlow({ onSubmit, onExit, loading }) {
 
                   {step === 2 && (
                     <div className="space-y-7">
-                      <Field label="In the past month, how often could you not afford balanced meals?">
+                      <Question label="In the past month, how often could you not afford balanced meals?">
                         <div className="grid gap-2.5 sm:grid-cols-3">
                           {[['never', 'Never'], ['sometimes', 'Sometimes'], ['often', 'Often']].map(([v, l]) => (
                             <Choice key={v} active={form.affordability === v} onClick={() => set('affordability', v)} label={l} />
                           ))}
                         </div>
-                      </Field>
+                      </Question>
 
-                      <Field label="How easy is it to get fresh food near you?">
+                      <Question label="How easy is it to get fresh food near you?">
                         <div className="grid gap-2.5 sm:grid-cols-3">
                           {[['easy', 'Easy'], ['moderate', 'Moderate'], ['difficult', 'Difficult']].map(([v, l]) => (
                             <Choice key={v} active={form.access === v} onClick={() => set('access', v)} label={l} />
                           ))}
                         </div>
-                      </Field>
+                      </Question>
 
-                      <Field label="Do you skip meals because of cost or availability?">
+                      <Question label="Do you skip meals because of cost or availability?">
                         <div className="grid gap-2.5 sm:grid-cols-2">
                           <Choice active={!form.skip_meals} onClick={() => set('skip_meals', false)} label="No" />
                           <Choice active={form.skip_meals} onClick={() => set('skip_meals', true)} label="Yes" />
                         </div>
-                      </Field>
+                      </Question>
 
-                      <div>
-                        <div className="mb-2 text-[13px] font-medium text-ink-800">Any of these in the last few weeks? <span className="font-normal text-fog-400">(optional)</span></div>
+                      <Question label="Any of these in the last few weeks?" hint="(optional)">
                         <div className="flex flex-wrap gap-2">
                           {SYMPTOMS.map((s) => {
                             const active = form.symptoms.includes(s)
@@ -271,7 +292,7 @@ export default function ScreeningFlow({ onSubmit, onExit, loading }) {
                           })}
                         </div>
                         <p className="mt-2 text-[11px] leading-relaxed text-fog-400">These are non-specific and are used as context only — they never trigger a diagnosis.</p>
-                      </div>
+                      </Question>
                     </div>
                   )}
 
@@ -354,6 +375,17 @@ function Field({ label, required, hint, children }) {
       </span>
       {children}
     </label>
+  )
+}
+
+function Question({ label, hint, children }) {
+  return (
+    <div>
+      <div className="mb-2 text-[13px] font-medium text-ink-800">
+        {label}{hint && <span className="ml-1 text-[11px] font-normal text-fog-400">{hint}</span>}
+      </div>
+      {children}
+    </div>
   )
 }
 
