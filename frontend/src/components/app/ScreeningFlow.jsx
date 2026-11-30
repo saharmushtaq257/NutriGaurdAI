@@ -14,6 +14,17 @@ const STEPS = [
 
 const SYMPTOMS = ['Fatigue', 'Hair loss', 'Brittle nails', 'Pale skin', 'Mouth sores', 'Poor wound healing']
 
+const LABELS = {
+  sex: { female: 'Female', male: 'Male', other: 'Other / prefer not to say' },
+  education: { 1: 'Less than high school', 2: 'Some high school', 3: 'High school / equivalent', 4: 'Some college', 5: 'College graduate' },
+  fruits_veg: { daily: 'Daily', sometimes: 'A few times a week', rarely: 'Rarely' },
+  protein_frequency: { daily: 'Daily', sometimes: 'A few times a week', rarely: 'Rarely' },
+  affordability: { never: 'Never', sometimes: 'Sometimes', often: 'Often' },
+  access: { easy: 'Easy', moderate: 'Moderate', difficult: 'Difficult' },
+  meals: { 1: '1 or fewer', 2: '2 meals', 3: '3 meals', 4: '4 or more' },
+}
+const label = (key, value) => LABELS[key]?.[value] ?? value ?? '—'
+
 const initial = {
   age: '', sex: '', household_size: '', education: '3',
   meals_per_day: '3',
@@ -35,7 +46,11 @@ export default function ScreeningFlow({ onSubmit, onExit, loading }) {
     setForm((f) => ({ ...f, [k]: f[k].includes(v) ? f[k].filter((x) => x !== v) : [...f[k], v] }))
 
   const canContinue = useMemo(() => {
-    if (step === 0) return form.age !== '' && Number(form.age) > 0 && form.sex !== ''
+    if (step === 0) {
+      const age = Number(form.age)
+      const household = form.household_size === '' ? null : Number(form.household_size)
+      return age > 0 && age <= 120 && form.sex !== '' && (household === null || (household >= 1 && household <= 50))
+    }
     if (step === 1) return form.food_groups.length > 0
     if (step === 2) return true
     return true
@@ -43,6 +58,7 @@ export default function ScreeningFlow({ onSubmit, onExit, loading }) {
 
   const next = () => setStep((s) => Math.min(STEPS.length - 1, s + 1))
   const back = () => (step === 0 ? onExit() : setStep((s) => s - 1))
+  const jump = (s) => setStep(s)
 
   const submit = () => {
     onSubmit({
@@ -130,16 +146,19 @@ export default function ScreeningFlow({ onSubmit, onExit, loading }) {
                       <Field label="Age" required>
                         <input type="number" min="1" max="120" value={form.age} onChange={(e) => set('age', e.target.value)} className="field" placeholder="e.g. 27" />
                       </Field>
-                      <Field label="Sex" required>
+                      <Field label="Sex" required hint="Used only to match the NHANES dataset">
                         <select value={form.sex} onChange={(e) => set('sex', e.target.value)} className="field">
                           <option value="">Select…</option>
                           <option value="female">Female</option>
                           <option value="male">Male</option>
                           <option value="other">Other / prefer not to say</option>
                         </select>
+                        <p className="mt-1.5 text-[10.5px] leading-snug text-fog-400">
+                          The model was trained on binary sex coding; “Other / prefer not to say” is treated as the reference category.
+                        </p>
                       </Field>
                       <Field label="Household size" hint="Optional">
-                        <input type="number" min="1" max="30" value={form.household_size} onChange={(e) => set('household_size', e.target.value)} className="field" placeholder="e.g. 5" />
+                        <input type="number" min="1" max="50" value={form.household_size} onChange={(e) => set('household_size', e.target.value)} className="field" placeholder="e.g. 5" />
                       </Field>
                       <Field label="Meals per day">
                         <select value={form.meals_per_day} onChange={(e) => set('meals_per_day', e.target.value)} className="field">
@@ -174,6 +193,7 @@ export default function ScreeningFlow({ onSubmit, onExit, loading }) {
                             <button
                               key={g.id}
                               type="button"
+                              aria-pressed={active}
                               onClick={() => toggleArr('food_groups', g.id)}
                               className={`flex items-start gap-3 rounded-xl border p-3.5 text-left transition ${active ? 'border-teal-500 bg-teal-50/70 ring-1 ring-teal-500' : 'border-slate-200 bg-white hover:border-teal-200 hover:bg-slate-50'}`}
                             >
@@ -188,11 +208,9 @@ export default function ScreeningFlow({ onSubmit, onExit, loading }) {
                           )
                         })}
                       </div>
-                      <div className="mt-4 flex items-center justify-between text-[11.5px] text-fog-500">
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-fog-500">
                         <span>{form.food_groups.length} of {FOOD_GROUPS.length} selected</span>
-                        <span className={form.food_groups.length >= 6 ? 'text-mint-600' : 'text-amber-600'}>
-                          {form.food_groups.length >= 6 ? 'Good variety' : 'Aim for 6+'}
-                        </span>
+                        <span>More variety generally means lower dietary-diversity risk.</span>
                       </div>
 
                       <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -245,7 +263,7 @@ export default function ScreeningFlow({ onSubmit, onExit, loading }) {
                           {SYMPTOMS.map((s) => {
                             const active = form.symptoms.includes(s)
                             return (
-                              <button key={s} type="button" onClick={() => toggleArr('symptoms', s)}
+                              <button key={s} type="button" onClick={() => toggleArr('symptoms', s)} aria-pressed={active}
                                 className={`rounded-full border px-3.5 py-1.5 text-[12px] transition ${active ? 'border-ink-800 bg-ink-900 text-white' : 'border-slate-200 bg-white text-fog-600 hover:border-slate-300'}`}>
                                 {s}
                               </button>
@@ -258,21 +276,30 @@ export default function ScreeningFlow({ onSubmit, onExit, loading }) {
                   )}
 
                   {step === 3 && (
-                    <div>
-                      <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="space-y-5">
+                      <ReviewSection title="About you" onEdit={() => jump(0)}>
                         <Summary label="Age" value={form.age} />
-                        <Summary label="Sex" value={form.sex} />
+                        <Summary label="Sex" value={label('sex', form.sex)} />
                         <Summary label="Household size" value={form.household_size || '—'} />
-                        <Summary label="Meals per day" value={form.meals_per_day} />
-                        <Summary label="Food groups" value={`${form.food_groups.length} / ${FOOD_GROUPS.length}`} />
-                        <Summary label="Fruit & veg" value={form.fruits_veg} />
-                        <Summary label="Protein frequency" value={form.protein_frequency} />
-                        <Summary label="Affordability" value={form.affordability} />
-                        <Summary label="Fresh food access" value={form.access} />
-                        <Summary label="Skips meals (cost)" value={form.skip_meals ? 'Yes' : 'No'} />
-                      </div>
+                        <Summary label="Meals per day" value={label('meals', form.meals_per_day)} />
+                        <Summary label="Education" value={label('education', form.education)} />
+                      </ReviewSection>
 
-                      <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[12px] leading-relaxed text-amber-900">
+                      <ReviewSection title="Dietary diversity" onEdit={() => jump(1)}>
+                        <Summary label="Food groups" value={`${form.food_groups.length} / ${FOOD_GROUPS.length}`} />
+                        <Summary label="Selected groups" value={form.food_groups.map((id) => FOOD_GROUPS.find((g) => g.id === id)?.label).filter(Boolean).join(', ')} wide />
+                        <Summary label="Fruit & veg" value={label('fruits_veg', form.fruits_veg)} />
+                        <Summary label="Protein foods" value={label('protein_frequency', form.protein_frequency)} />
+                      </ReviewSection>
+
+                      <ReviewSection title="Access & affordability" onEdit={() => jump(2)}>
+                        <Summary label="Cannot afford balanced meals" value={label('affordability', form.affordability)} />
+                        <Summary label="Fresh food access" value={label('access', form.access)} />
+                        <Summary label="Skips meals due to cost" value={form.skip_meals ? 'Yes' : 'No'} />
+                        <Summary label="Symptoms noted" value={form.symptoms.length ? form.symptoms.join(', ') : 'None reported'} wide />
+                      </ReviewSection>
+
+                      <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[12px] leading-relaxed text-amber-900">
                         <ShieldCheck size={15} className="mt-0.5 shrink-0 text-amber-600" />
                         <span><strong>Before you continue:</strong> this produces a screening estimate from your answers. It is not a medical diagnosis and does not replace a healthcare professional.</span>
                       </div>
@@ -332,18 +359,32 @@ function Field({ label, required, hint, children }) {
 
 function Choice({ active, onClick, label }) {
   return (
-    <button type="button" onClick={onClick}
+    <button type="button" onClick={onClick} aria-pressed={active}
       className={`rounded-xl border px-3.5 py-3 text-[13px] font-medium transition ${active ? 'border-teal-500 bg-teal-50/70 text-teal-900 ring-1 ring-teal-500' : 'border-slate-200 bg-white text-fog-600 hover:border-teal-200'}`}>
       {label}
     </button>
   )
 }
 
-function Summary({ label, value }) {
+function ReviewSection({ title, onEdit, children }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
+    <section>
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <h2 className="text-[13px] font-semibold text-ink-900">{title}</h2>
+        <button onClick={onEdit} className="rounded-lg px-2 py-1 text-[11.5px] font-medium text-teal-700 transition hover:bg-teal-50">
+          Edit
+        </button>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">{children}</div>
+    </section>
+  )
+}
+
+function Summary({ label, value, wide = false }) {
+  return (
+    <div className={`rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 ${wide ? 'sm:col-span-2' : ''}`}>
       <div className="text-[11px] text-fog-500">{label}</div>
-      <div className="mt-0.5 text-[13px] font-medium capitalize text-ink-900">{String(value || '—')}</div>
+      <div className="mt-0.5 text-[13px] font-medium leading-snug text-ink-900">{String(value || '—')}</div>
     </div>
   )
 }
