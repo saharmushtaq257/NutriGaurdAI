@@ -1,5 +1,6 @@
-export const API_BASE =
-  import.meta.env.VITE_API_BASE?.replace(/\/$/, '') || 'http://127.0.0.1:8000'
+// Same-origin by default: Vite proxies /api to the backend in dev, and a
+// single-origin tunnel works without CORS. Set VITE_API_BASE for production.
+export const API_BASE = import.meta.env.VITE_API_BASE?.replace(/\/$/, '') || ''
 
 /**
  * Ask the FastAPI backend for a screening result.
