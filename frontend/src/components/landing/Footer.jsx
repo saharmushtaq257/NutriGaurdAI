@@ -30,14 +30,17 @@ export default function Footer({ onNavigate, onStart }) {
   }
 
   return (
-    <footer className="relative mx-3 mb-3 overflow-hidden rounded-[28px] bg-ink-900 text-slate-50 sm:mx-5 lg:mx-6">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_65%_at_90%_0%,rgba(20,184,166,0.16),transparent_70%)]" />
+    <footer
+      style={{ background: 'linear-gradient(160deg, #061219 0%, #0b1a22 45%, #0f3d3a 100%)' }}
+      className="relative mx-3 mb-3 overflow-hidden rounded-[28px] text-slate-50 sm:mx-5 lg:mx-6"
+    >
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_65%_at_90%_0%,rgba(20,184,166,0.18),transparent_70%)]" />
 
       <div className="relative mx-auto max-w-[1200px] px-6 pt-14 sm:px-10 sm:pt-20">
         <div className="grid gap-11 lg:grid-cols-[1.15fr_2fr] lg:gap-16">
           <div className="max-w-sm">
             <div className="flex items-center gap-2.5">
-              <img src="/brand/nutriguard-logo-light.svg" alt="" className="h-11 w-11" />
+              <img src="/logo.png" alt="" className="h-12 w-12 object-contain drop-shadow-[0_0_10px_rgba(94,234,212,.25)]" />
               <span className="font-sans text-[22px] font-medium tracking-tight text-slate-50">
                 NutriGuard <span className="text-teal-300">AI</span>
               </span>
