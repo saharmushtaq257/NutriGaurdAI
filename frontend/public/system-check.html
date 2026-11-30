@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NutriGuard AI — Live System Check</title>
+    <style>
+      :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      body { margin: 0; background: #f5f8f7; color: #102a31; }
+      .wrap { max-width: 760px; margin: 0 auto; padding: 40px 20px 64px; }
+      h1 { font-size: 26px; margin: 0 0 6px; }
+      p.sub { margin: 0 0 24px; color: #5b7278; font-size: 14px; line-height: 1.6; }
+      .card { background: #fff; border: 1px solid #dfe8e6; border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(16,42,49,.04); }
+      .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .name { font-weight: 700; font-size: 15px; }
+      .badge { font-size: 11px; font-weight: 800; letter-spacing: .05em; padding: 5px 10px; border-radius: 999px; }
+      .pass { background: #d1fae5; color: #065f46; }
+      .fail { background: #fee2e2; color: #991b1b; }
+      .wait { background: #e2e8f0; color: #475569; }
+      .detail { margin-top: 10px; font-size: 13px; line-height: 1.6; color: #3d565c; }
+      code { background: #eef4f3; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+      pre { margin: 12px 0 0; max-height: 180px; overflow: auto; background: #102a31; color: #b7f7e4; padding: 12px; border-radius: 8px; font-size: 11px; line-height: 1.5; }
+      .footer { margin-top: 22px; font-size: 12px; color: #7b8f94; }
+      a { color: #0f766e; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>NutriGuard AI — Live System Check</h1>
+      <p class="sub">
+        This page talks to the live backend on this same site. If all three checks pass, the
+        website, API and trained ML model are working together. No answers are stored.
+      </p>
+      <div id="checks"></div>
+      <p class="footer">
+        Backend docs: <a href="/docs" target="_blank" rel="noopener">/docs</a> ·
+        Screening estimate only, not a medical diagnosis.
+      </p>
+    </div>
+
+    <script>
+      const checks = [
+        {
+          name: '1. Backend reachable',
+          run: async () => {
+            const d = await get('/api/health')
+            const ok = d.status === 'ok' && d.service === 'nutriguard-ai'
+            return { ok, detail: `status: <code>${d.status}</code> · service: <code>${d.service}</code> · version: <code>${d.version}</code>`, raw: d }
+          },
+        },
+        {
+          name: '2. Trained AI/ML model loaded',
+          run: async () => {
+            const d = await get('/api/model')
+            const ok = d.trained === true && d.version === '2.0' && Number(d.metrics?.roc_auc) > 0.7
+            return {
+              ok,
+              detail: `trained: <code>${d.trained}</code> · model version: <code>${d.version}</code> · ROC-AUC: <code>${d.metrics?.roc_auc}</code> · recall: <code>${d.metrics?.recall}</code><br>dataset: ${d.dataset}`,
+              raw: d,
+            }
+          },
+        },
+        {
+          name: '3. Screening uses the model (end-to-end)',
+          run: async () => {
+            const payload = {
+              age: 30, sex: 'female', household_size: 4, education: 3, meals_per_day: 3,
+              food_groups: ['grains', 'legumes', 'fruit'],
+              fruits_veg: 'sometimes', protein_frequency: 'sometimes',
+              affordability: 'sometimes', skip_meals: false, access: 'moderate', symptoms: [],
+            }
+            const d = await post('/api/screening', payload)
+            const ok = d.screen_basis === 'model_estimate' && d.model?.kind === 'trained_ml' && d.probability > 0
+            return {
+              ok,
+              detail: `screen_basis: <code>${d.screen_basis}</code> · model: <code>${d.model?.kind}</code> · probability: <code>${(d.probability * 100).toFixed(1)}%</code> · risk: <code>${d.risk_level}</code> (${d.risk_score})`,
+              raw: { screen_basis: d.screen_basis, probability: d.probability, risk_level: d.risk_level, risk_score: d.risk_score, model: d.model, offline: d.offline },
+            }
+          },
+        },
+      ]
+
+      async function get(path) {
+        const res = await fetch(path)
+        if (!res.ok) throw new Error(`${path} returned HTTP ${res.status}`)
+        return res.json()
+      }
+      async function post(path, payload) {
+        const res = await fetch(path, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        })
+        if (!res.ok) throw new Error(`${path} returned HTTP ${res.status}: ${await res.text()}`)
+        return res.json()
+      }
+
+      const root = document.getElementById('checks')
+      checks.forEach((check, i) => {
+        const el = document.createElement('div')
+        el.className = 'card'
+        el.innerHTML = `<div class="row"><span class="name">${check.name}</span><span class="badge wait" id="b${i}">CHECKING</span></div><div class="detail" id="d${i}">Contacting backend…</div>`
+        root.appendChild(el)
+      })
+
+      checks.forEach(async (check, i) => {
+        const badge = document.getElementById(`b${i}`)
+        const detail = document.getElementById(`d${i}`)
+        try {
+          const result = await check.run()
+          badge.textContent = result.ok ? 'PASS' : 'FAIL'
+          badge.className = `badge ${result.ok ? 'pass' : 'fail'}`
+          detail.innerHTML = result.detail + `<pre>${JSON.stringify(result.raw, null, 2)}</pre>`
+        } catch (err) {
+          badge.textContent = 'FAIL'
+          badge.className = 'badge fail'
+          detail.innerHTML = `<code>${String(err.message || err)}</code><br>The backend may be offline.`
+        }
+      })
+    </script>
+  </body>
+</html>
