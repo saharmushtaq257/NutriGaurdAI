@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="g" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#F3ECDC"/>
-      <stop offset="1" stop-color="#D9C48A"/>
+    <linearGradient id="ng" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F6F9FB"/>
+      <stop offset="1" stop-color="#5EEAD4"/>
     </linearGradient>
   </defs>
-  <path d="M32 3 57 13v18c0 15-10.4 25.3-25 30C17.4 56.3 7 46 7 31V13L32 3Z" stroke="url(#g)" stroke-width="2.6" stroke-linejoin="round"/>
-  <path d="M17 33h8l4-9 6 17 4-8h8" stroke="url(#g)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M21 44c6 4 16 4 22 0" stroke="url(#g)" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+  <path d="M32 3 57 13v18c0 15-10.4 25.3-25 30C17.4 56.3 7 46 7 31V13L32 3Z" stroke="url(#ng)" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M17 33h8l4-9 6 17 4-8h8" stroke="url(#ng)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M21 44c6 4 16 4 22 0" stroke="url(#ng)" stroke-width="2" stroke-linecap="round" opacity=".55"/>
 </svg>

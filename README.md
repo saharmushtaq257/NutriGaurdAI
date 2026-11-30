@@ -42,7 +42,7 @@ npm run dev
 ```
 
 Open <http://127.0.0.1:5173>, click **Start screening**, and complete the four steps.
-The landing page also includes an 8-second landscape walkthrough video (real screens of the flow)
+The landing page also includes a short landscape walkthrough video (branded intro, real screens, captions and outro)
 with a custom pause / play control: `frontend/public/media/nutriguard-demo.mp4`.
 If the API is unavailable, the frontend automatically falls back to the same transparent rule
 engine used as the model baseline; the result is marked **Offline rules**.
