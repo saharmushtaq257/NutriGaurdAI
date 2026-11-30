@@ -1,8 +1,9 @@
 import { motion } from 'framer-motion'
 import {
-  AlertTriangle, ArrowLeft, CheckCircle2, Cpu, Database, Leaf, RefreshCw,
+  AlertTriangle, ArrowLeft, CheckCircle2, Cpu, Database, Download, Leaf, RefreshCw,
   ShieldCheck, Sparkles, TrendingUp, WifiOff,
 } from 'lucide-react'
+import { exportScreeningPdf } from '../../lib/reportPdf'
 
 const RISK = {
   Low: {
@@ -77,6 +78,12 @@ export default function ResultsView({ result, onRestart, onHome }) {
                 <WifiOff size={12} /> Offline rules
               </span>
             )}
+            <button
+              onClick={() => exportScreeningPdf(result)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5 text-[12.5px] font-semibold text-teal-800 transition hover:bg-teal-100"
+            >
+              <Download size={13} /> Download PDF
+            </button>
             <button onClick={onRestart} className="inline-flex items-center gap-1.5 rounded-xl bg-ink-950 px-4 py-2.5 text-[12.5px] font-semibold text-white transition hover:bg-ink-900">
               <RefreshCw size={13} /> Retake
             </button>

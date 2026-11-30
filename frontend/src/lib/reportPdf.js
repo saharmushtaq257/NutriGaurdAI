@@ -1,0 +1,222 @@
+// The standard PDF fonts are WinAnsi, so normalise typographic characters.
+const safe = (value) =>
+  String(value ?? '')
+    .replace(/[—–−]/g, '-')
+    .replace(/[’‘]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/≤/g, '<=')
+    .replace(/≥/g, '>=')
+    .replace(/·/g, '-')
+    .replace(/₹/g, 'Rs ')
+    .replace(/[^\x20-\x7E\n]/g, '')
+
+const PAGE_W = 595.28
+const PAGE_H = 841.89
+const M = 50
+const CONTENT_W = PAGE_W - M * 2
+
+export async function exportScreeningPdf(result) {
+  // Loaded only when the user clicks Download PDF.
+  const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib')
+  const color = (r, g, b) => rgb(r / 255, g / 255, b / 255)
+  const TEAL = color(15, 118, 110)
+  const INK = color(16, 42, 49)
+  const MUTED = color(91, 114, 120)
+  const LIGHT = color(245, 248, 247)
+  const RED = color(153, 27, 27)
+  const AMBER = color(146, 64, 14)
+  const GREEN = color(6, 95, 70)
+  const BORDER = color(223, 232, 230)
+  const WHITE = color(255, 255, 255)
+
+  const pdfDoc = await PDFDocument.create()
+  const regular = await pdfDoc.embedFont(StandardFonts.Helvetica)
+  const bold = await pdfDoc.embedFont(StandardFonts.HelveticaBold)
+  let page = pdfDoc.addPage([PAGE_W, PAGE_H])
+  let y = 0
+
+  const wrap = (text, font, size, maxWidth) => {
+    const words = safe(text).split(/\s+/).filter(Boolean)
+    const lines = []
+    let current = ''
+    words.forEach((word) => {
+      const candidate = current ? `${current} ${word}` : word
+      if (font.widthOfTextAtSize(candidate, size) <= maxWidth) {
+        current = candidate
+      } else {
+        if (current) lines.push(current)
+        current = word
+      }
+    })
+    if (current) lines.push(current)
+    return lines.length ? lines : ['']
+  }
+
+  const newPage = () => {
+    page = pdfDoc.addPage([PAGE_W, PAGE_H])
+    y = PAGE_H - 55
+    page.drawText('NUTRIGUARD AI - SCREENING REPORT (CONTINUED)', {
+      x: M, y, size: 8, font: bold, color: TEAL,
+    })
+    y -= 16
+  }
+
+  const ensure = (needed) => {
+    if (y - needed < 55) newPage()
+  }
+
+  const text = (value, {
+    size = 10, strong = false, tone = INK, gap = 3, x = M, width = CONTENT_W,
+  } = {}) => {
+    const font = strong ? bold : regular
+    wrap(value, font, size, width).forEach((lineText) => {
+      ensure(size * 1.5)
+      page.drawText(lineText, { x, y: y - size, size, font, color: tone })
+      y -= size * 1.45
+    })
+    y -= gap
+  }
+
+  const rule = () => {
+    page.drawLine({ start: { x: M, y }, end: { x: PAGE_W - M, y }, thickness: 0.6, color: BORDER })
+    y -= 12
+  }
+
+  const section = (title) => {
+    ensure(40)
+    page.drawText(safe(title).toUpperCase(), { x: M, y: y - 11, size: 11, font: bold, color: TEAL })
+    y -= 18
+    rule()
+  }
+
+  // ---- header ----
+  page.drawRectangle({ x: 0, y: PAGE_H - 86, width: PAGE_W, height: 86, color: TEAL })
+  page.drawText('NutriGuard AI', { x: M, y: PAGE_H - 42, size: 20, font: bold, color: WHITE })
+  page.drawText('Dietary-diversity and food-affordability screening report', {
+    x: M, y: PAGE_H - 60, size: 9, font: regular, color: color(220, 245, 238),
+  })
+  const stamp = safe(new Date().toLocaleString())
+  page.drawText(stamp, {
+    x: PAGE_W - M, y: PAGE_H - 60, size: 8, font: regular,
+    color: color(220, 245, 238),
+  })
+  y = PAGE_H - 110
+
+  // ---- headline result ----
+  const risk = safe(result.risk_level || 'Moderate')
+  const score = Math.max(0, Math.min(100, Math.round(result.risk_score ?? 0)))
+  const probability = result.probability == null ? null : Math.round(result.probability * 100)
+  const modelPrimary = result.screen_basis === 'model_estimate' && !result.offline
+  const tone = risk === 'High' ? RED : risk === 'Low' ? GREEN : AMBER
+
+  const boxH = 122
+  const boxY = y - boxH
+  page.drawRectangle({
+    x: M, y: boxY, width: CONTENT_W, height: boxH,
+    color: LIGHT, borderColor: TEAL, borderWidth: 1,
+  })
+  page.drawText('YOUR SCREENING RESULT', { x: M + 14, y: y - 18, size: 8, font: bold, color: MUTED })
+  page.drawText(`${risk} risk`, { x: M + 14, y: y - 48, size: 22, font: bold, color: tone })
+  page.drawText(`Screening score: ${score} / 100`, { x: M + 14, y: y - 70, size: 9, font: regular, color: INK })
+  page.drawText(`Basis: ${modelPrimary ? 'Trained ML model' : 'Questionnaire rules'}`, {
+    x: M + 14, y: y - 84, size: 9, font: regular, color: INK,
+  })
+  page.drawText(`Food groups: ${Math.round(result.diversity_score ?? 0)} of 10 (${safe(result.diversity_band || 'Moderate')})`, {
+    x: 300, y: y - 70, size: 9, font: regular, color: INK,
+  })
+  page.drawText(`Model probability: ${probability == null ? 'not available' : `${probability}%`}`, {
+    x: 300, y: y - 84, size: 9, font: regular, color: INK,
+  })
+  y = boxY - 22
+
+  // ---- current picture ----
+  section('Your current screening picture')
+  text(
+    modelPrimary
+      ? 'A trained model produced the primary screening estimate from demographics, food-affordability signals and meal frequency. The food groups you selected and affordability answers are shown as transparent supporting context.'
+      : 'The trained model was unavailable, so transparent questionnaire rules produced this screening estimate. No model probability is shown.',
+    { size: 9.5, gap: 4 },
+  )
+  const model = result.model || {}
+  const metrics = model.metrics || {}
+  const facts = [
+    `Model: ${model.name || 'NutriGuard rule engine'} (${model.kind === 'trained_ml' ? 'trained ML' : 'rules fallback'})`,
+    `Model version: ${model.version || '1.0'}`,
+    `Data basis: ${model.dataset || `NHANES / WDDS${result.offline ? ' - offline' : ''}`}`,
+    `Target: ${safe(result.target || 'low dietary diversity risk')}`,
+  ]
+  if (metrics.precision != null || metrics.recall != null || metrics.roc_auc != null) {
+    facts.push(
+      `Published held-out metrics: precision ${metrics.precision ?? '-'}, recall ${metrics.recall ?? '-'}, F1 ${metrics.f1 ?? '-'}, PR-AUC ${metrics.pr_auc ?? '-'}, ROC-AUC ${metrics.roc_auc ?? '-'}`,
+    )
+  }
+  facts.forEach((fact) => text(`- ${fact}`, { size: 9, gap: 1, tone: MUTED }))
+
+  // ---- factors ----
+  section('Why this result - contributing factors')
+  const factors = result.factors || []
+  if (!factors.length) {
+    text('No individual factors were reported for this screening.', { size: 9, tone: MUTED })
+  } else {
+    factors.forEach((factor) => {
+      ensure(30)
+      const sev = String(factor.severity || 'medium').toUpperCase()
+      const sevTone = sev === 'HIGH' ? RED : sev === 'LOW' ? GREEN : AMBER
+      page.drawText(`[${sev}]`, { x: M, y: y - 9, size: 9, font: bold, color: sevTone })
+      page.drawText(safe(factor.name), { x: M + 42, y: y - 9, size: 9.5, font: bold, color: INK })
+      y -= 15
+      text(safe(factor.detail), { size: 9, gap: 2, tone: MUTED, x: M + 42, width: CONTENT_W - 42 })
+    })
+  }
+
+  // ---- recommendations ----
+  section('Recommended next steps')
+  const recommendations = result.recommendations || []
+  if (!recommendations.length) {
+    text('No specific recommendations were generated for this screening.', { size: 9, tone: MUTED })
+  } else {
+    recommendations.forEach((rec, index) => {
+      ensure(50)
+      text(`${index + 1}. ${safe(rec.title)}`, { size: 10, strong: true, tone: TEAL, gap: 2 })
+      text(safe(rec.text), { size: 9, gap: 1 })
+      if (rec.tag) text(`Focus: ${safe(rec.tag)}`, { size: 8.5, tone: MUTED, gap: 1 })
+      if (Array.isArray(rec.foods) && rec.foods.length) {
+        text(`Affordable options: ${rec.foods.map(safe).join(', ')}`, { size: 8.5, tone: MUTED, gap: 4 })
+      }
+    })
+  }
+
+  // ---- disclaimer ----
+  section('Important disclaimer')
+  text(
+    result.disclaimer ||
+      'NutriGuard AI is a screening tool, not a medical diagnosis. Results are estimates from self-reported answers and do not diagnose any deficiency or disease. If you are concerned about your health, please consult a qualified healthcare professional.',
+    { size: 9, gap: 2 },
+  )
+  text('This report was generated on your device. Your answers are not stored or sent anywhere except for this screening request.', {
+    size: 8.5, tone: MUTED, gap: 2,
+  })
+
+  // ---- footers ----
+  const pages = pdfDoc.getPages()
+  pages.forEach((p, index) => {
+    p.drawText('NutriGuard AI - Screening estimate only, not a medical diagnosis - www.cdc.gov/nchs/nhanes', {
+      x: M, y: 24, size: 7.5, font: regular, color: MUTED,
+    })
+    const label = `Page ${index + 1} of ${pages.length}`
+    p.drawText(label, {
+      x: PAGE_W - M - regular.widthOfTextAtSize(label, 7.5), y: 24, size: 7.5, font: regular, color: MUTED,
+    })
+  })
+
+  const bytes = await pdfDoc.save()
+  const blob = new Blob([bytes], { type: 'application/pdf' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `NutriGuard-Screening-Report-${new Date().toISOString().slice(0, 10)}.pdf`
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  URL.revokeObjectURL(url)
+}
