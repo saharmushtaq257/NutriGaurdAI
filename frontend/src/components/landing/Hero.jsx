@@ -49,7 +49,7 @@ export default function Hero({ onStart, ready = true }) {
           <motion.div {...fade(0)} className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-white px-3.5 py-1.5 text-[12px] font-medium text-teal-800 shadow-sm">
             <Sparkles size={13} className="text-teal-600" />
             AI nutrition-risk screening
-            <span className="ml-1 rounded-full bg-mint-100 px-2 py-0.5 text-[10px] font-semibold text-mint-600">v1.0</span>
+            <span className="ml-1 rounded-full bg-mint-100 px-2 py-0.5 text-[10px] font-semibold text-mint-600">v2.0</span>
           </motion.div>
 
           <motion.h1 {...fade(0.06)} className="mt-6 text-[2.2rem] font-semibold leading-[1.08] tracking-[-0.03em] text-ink-900 sm:text-[3rem] lg:text-[3.5rem]">
