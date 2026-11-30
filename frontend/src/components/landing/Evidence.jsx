@@ -2,14 +2,14 @@ import { Database, FlaskConical, GitBranch, ShieldAlert, Info } from 'lucide-rea
 import Reveal from './Reveal'
 
 const metrics = [
-  { k: 'Recall', v: 0.739, hint: 'of at-risk people, share correctly flagged', tone: 'bg-teal-500' },
-  { k: 'Precision', v: 0.437, hint: 'of flagged people, share truly at risk', tone: 'bg-mint-500' },
-  { k: 'F1 score', v: 0.549, hint: 'balance of precision and recall', tone: 'bg-teal-400' },
-  { k: 'ROC-AUC', v: 0.646, hint: 'overall ranking ability vs 0.5 chance', tone: 'bg-amber-400' },
+  { k: 'Recall', v: 0.767, hint: 'of at-risk people, share correctly flagged', tone: 'bg-teal-500' },
+  { k: 'Precision', v: 0.452, hint: 'of flagged people, share truly at risk', tone: 'bg-mint-500' },
+  { k: 'F1 score', v: 0.568, hint: 'balance of precision and recall', tone: 'bg-teal-400' },
+  { k: 'ROC-AUC', v: 0.686, hint: 'overall ranking ability vs 0.5 chance', tone: 'bg-amber-400' },
 ]
 
 const notes = [
-  { icon: Database, t: 'Data', d: 'Public NHANES 2005–06 food records, demographics and the food-security module. Food records build the label; they are never model inputs.' },
+  { icon: Database, t: 'Data', d: 'Public NHANES 2005–06 food records, demographics and the food-security module. Food records build the label; meal timing counts eating occasions. Food groups are never model inputs.' },
   { icon: GitBranch, t: 'Baseline first', d: 'A transparent rule baseline is compared against logistic regression and random forest on a held-out 20% test set.' },
   { icon: FlaskConical, t: 'Reproducible', d: 'Fixed seed, one deterministic split, thresholds tuned on training folds only, metrics saved to JSON.' },
   { icon: ShieldAlert, t: 'Population mismatch', d: 'NHANES is a US sample with fortified foods; performance may differ in South Asia. Stated openly in the model card.' },

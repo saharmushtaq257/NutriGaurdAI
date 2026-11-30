@@ -18,7 +18,8 @@ in the day-1 individual food file (DR1IFF_D):
 
 Features (all available from the questionnaire)
 -----------------------------------------------
-age, sex_female, income_ratio, household_size, education, food_security(0-3)
+age, sex_female, income_ratio, household_size, education, food_security(0-3),
+meals_per_day (distinct NHANES eating occasions, clipped to 1-6)
 
 Usage
 -----
@@ -52,7 +53,7 @@ GROUP_NAMES = {
     5: "nuts_seeds", 6: "grains", 7: "fruit", 8: "vegetables",
 }
 
-FEATURES = ["age", "sex_female", "income_ratio", "household_size", "education", "food_security"]
+FEATURES = ["age", "sex_female", "income_ratio", "household_size", "education", "food_security", "meals_per_day"]
 
 FEATURE_LABELS = {
     "age": "Age",
@@ -61,6 +62,7 @@ FEATURE_LABELS = {
     "household_size": "Household size",
     "education": "Education level",
     "food_security": "Food insecurity score",
+    "meals_per_day": "Meal occasions per day",
 }
 
 DISCLAIMER = "Screening estimate only. Not a medical diagnosis. Consult a healthcare professional."
@@ -101,6 +103,13 @@ def build(data_dir):
     df["education"] = df["education"].where(~df["education"].isin([7, 9]))
     log.append("DEMO_D: " + str(len(df)))
 
+    # ---- meal occasions per day (DR1_030Z: breakfast/lunch/dinner/snack) ----
+    # Computed from all recall lines before the food-group filter so snacks count too.
+    meals = iff.assign(meal=pd.to_numeric(iff.get("DR1_030Z"), errors="coerce")).dropna(subset=["meal"])
+    meals = meals.groupby("SEQN")["meal"].nunique().clip(1, 6).rename("meals_per_day")
+    df = df.merge(meals, on="SEQN", how="left")
+    log.append("meal occasions joined: " + str(int(df["meals_per_day"].notna().sum())))
+
     # ---- diversity score from individual foods ----
     iff = iff.drop_duplicates(subset=["SEQN", "DR1ILINE"])
     iff["grp"] = (iff["DR1IFDCD"].astype("int64") // 10_000_000).astype(int)
@@ -128,6 +137,7 @@ def build(data_dir):
     df = df[df["diversity_score"] > 0]
     df["income_ratio"] = df["income_ratio"].clip(0, 5)
     df["food_security"] = df["food_security"].fillna(0)
+    df["meals_per_day"] = df["meals_per_day"].fillna(3).clip(1, 6)
 
     df["y"] = (df["diversity_score"] <= 4).astype(int)
     log.append("label positive rate (score<=4): " + str(round(float(df["y"].mean()), 3)))

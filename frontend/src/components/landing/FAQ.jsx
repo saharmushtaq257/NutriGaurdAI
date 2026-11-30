@@ -14,10 +14,10 @@ const items = [
   },
   {
     q: 'Where does the training data come from?',
-    a: 'Public NHANES 2005–06 files from the US CDC: demographics (DEMO_D), individual food records (DR1IFF_D) and the food-security module (FSQ_D). Food records build the label but are never used as model inputs, which prevents data leakage.',
+    a: 'Public NHANES 2005–06 files from the US CDC: demographics (DEMO_D), individual food records (DR1IFF_D) and the food-security module (FSQ_D). Food records build the label; meal-timing metadata counts eating occasions. Food groups and nutrients are never model inputs, which prevents leakage.',
   },
   {
-    q: 'Why is the recall 0.74 but precision 0.44?',
+    q: 'Why is the recall 0.77 but precision 0.45?',
     a: 'The threshold is tuned to catch more at-risk people, because missing someone at risk is usually worse than an extra false alarm in a screening context. That trade-off raises recall and lowers precision. Both numbers are published openly so you can judge the trade-off.',
   },
   {

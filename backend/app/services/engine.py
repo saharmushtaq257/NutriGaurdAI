@@ -204,6 +204,8 @@ def _ml_result(req, artifact: dict) -> Optional[dict]:
             "household_size": req.household_size or 4,
             "education": req.education or 3,
             "food_security": _food_security_score(req),
+            # Questionnaire offers "4 or more"; NHANES occasion counts centre near 5.
+            "meals_per_day": 5 if req.meals_per_day >= 4 else max(1, req.meals_per_day),
             **intakes,
         }
         features = bundle.get("features", [])

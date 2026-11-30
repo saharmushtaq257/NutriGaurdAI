@@ -110,18 +110,19 @@ Public **NHANES 2005–06** files from the US CDC / National Center for Health S
 Cleaning flow: **10,348 → 9,347** with a food record → **5,862** adults aged 15+ → 4,689 train /
 1,173 test (stratified 80/20). Positive rate: **36.2%**.
 
-Food records are used **only to build the label**. Model inputs are questionnaire-collectable
-signals, which prevents leakage:
+Food records are used **only to build the label**. Meal occasions are counted from the recall
+metadata (`DR1_030Z`), not from the food groups that define the label. Model inputs are
+questionnaire-collectable signals, which prevents leakage:
 
-`age · sex · income-to-poverty ratio · household size · education · food-security score`
+`age · sex · income-to-poverty ratio · household size · education · food-security score · meals per day`
 
 ### Results (held-out test set, n = 1,173)
 
 | Model | Precision | Recall | F1 | PR-AUC | ROC-AUC |
 | --- | --- | --- | --- | --- | --- |
 | Rule baseline | 0.448 | 0.405 | 0.425 | — | — |
-| **Logistic regression (selected)** | **0.437** | **0.739** | **0.549** | **0.482** | **0.646** |
-| Random forest | 0.434 | 0.727 | 0.544 | 0.452 | 0.620 |
+| **Logistic regression (selected)** | **0.452** | **0.767** | **0.568** | **0.568** | **0.686** |
+| Random forest | 0.451 | 0.751 | 0.563 | 0.556 | 0.679 |
 
 The threshold is tuned on training folds to favour recall, because missing an at-risk person is
 costlier than a false alarm in a screening context. Metrics are produced by
@@ -136,10 +137,11 @@ model's features:
   (`backend/app/services/mapping.py`). This mapping is an explicit, documented assumption.
 - Affordability answer → income-to-poverty-ratio proxy.
 - Affordability + meal skipping + fresh-food access → a 0–3 food-insecurity score.
+- Meals per day → NHANES eating-occasion count (`4 or more` is mapped to 5).
 - Education is collected directly from the form.
 
-The diversity model itself uses only demographics and the food-security score; nutrient mapping is
-retained for the optional iron-marker model and for nutrient-adequacy style explanations.
+The diversity model uses demographics, the food-security score, and meal frequency. Nutrient mapping
+is retained for the optional iron-marker model and for nutrient-adequacy style explanations.
 
 ---
 
@@ -177,8 +179,8 @@ Response (abridged):
   "model": {
     "name": "NutriGuard diversity model",
     "kind": "trained_ml",
-    "dataset": "NHANES 2005-06",
-    "metrics": { "precision": 0.437, "recall": 0.739, "f1": 0.549, "roc_auc": 0.646 }
+    "dataset": "NHANES 2005–06",
+    "metrics": { "precision": 0.452, "recall": 0.767, "f1": 0.568, "roc_auc": 0.686 }
   },
   "disclaimer": "…screening tool, not a medical diagnosis…"
 }
@@ -230,7 +232,7 @@ decision is auditable.
    other settings may differ.
 3. **Single 24-hour recall.** The label is built from one day of food records and is therefore noisy.
 4. **No survey weights.** Metrics describe this sample, not national prevalence.
-5. **Modest performance.** ROC-AUC 0.646 is better than the rule baseline but far from clinical-grade.
+5. **Modest performance.** ROC-AUC 0.686 is better than the rule baseline but far from clinical-grade.
    It is published deliberately rather than hidden.
 6. **Approximate mapping.** Questionnaire habits are converted into model features with documented
    assumptions.

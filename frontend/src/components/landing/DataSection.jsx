@@ -14,12 +14,12 @@ const files = [
   { name: 'FSQ_D', rows: '~8k', use: 'Household food-security score (0–3)' },
 ]
 
-const features = ['Age', 'Sex', 'Income ratio', 'Household size', 'Education', 'Food security']
+const features = ['Age', 'Sex', 'Income ratio', 'Household size', 'Education', 'Food security', 'Meals/day']
 
 const metrics = [
   { model: 'Rule baseline', note: 'income < 1.3 or food security ≥ 2', precision: 0.448, recall: 0.405, f1: 0.425, pr: null, roc: null },
-  { model: 'Logistic regression', note: 'selected · class-balanced', precision: 0.437, recall: 0.739, f1: 0.549, pr: 0.482, roc: 0.646, best: true },
-  { model: 'Random forest', note: '400 trees · balanced subsample', precision: 0.434, recall: 0.727, f1: 0.544, pr: 0.452, roc: 0.620 },
+  { model: 'Logistic regression', note: 'selected · class-balanced', precision: 0.452, recall: 0.767, f1: 0.568, pr: 0.568, roc: 0.686, best: true },
+  { model: 'Random forest', note: '400 trees · balanced subsample', precision: 0.451, recall: 0.751, f1: 0.563, pr: 0.556, roc: 0.679 },
 ]
 
 const distribution = [
@@ -87,7 +87,7 @@ export default function DataSection() {
                   ))}
                 </div>
                 <p className="mt-2.5 text-[11px] leading-relaxed text-slate-400">
-                  Food records build the label only — they are never used as model inputs, which prevents leakage.
+                  Food records build the label only; meal timing counts eating occasions. Food groups are never model inputs, which prevents leakage.
                 </p>
               </div>
             </div>
