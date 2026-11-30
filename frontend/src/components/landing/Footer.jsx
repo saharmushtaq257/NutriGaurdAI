@@ -1,4 +1,4 @@
-import { Activity, ArrowUp, Database, ExternalLink, Lock, ShieldCheck } from 'lucide-react'
+import { Activity, ArrowUp, Database, Lock, ShieldCheck } from 'lucide-react'
 
 const columns = [
   {
@@ -71,19 +71,6 @@ export default function Footer({ onNavigate }) {
               ))}
             </div>
 
-            <a
-              href="https://mfarhanbhai.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group mt-5 inline-flex cursor-pointer items-center gap-2 rounded-lg text-[11.5px] font-medium text-slate-500 transition hover:text-teal-700"
-            >
-              <span className="grid h-6 w-6 place-items-center rounded-md bg-teal-50 text-teal-600 transition group-hover:bg-teal-100">
-                <ExternalLink size={12} />
-              </span>
-              <span className="underline decoration-teal-300 decoration-1 underline-offset-4 transition group-hover:decoration-teal-600">
-                Built by mfarhanbhai.com
-              </span>
-            </a>
           </div>
 
           <div className="grid grid-cols-2 gap-x-8 gap-y-7 sm:grid-cols-4">
