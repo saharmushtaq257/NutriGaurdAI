@@ -76,7 +76,10 @@ class ModelInfo(BaseModel):
 class ScreeningResponse(BaseModel):
     risk_level: Literal["Low", "Moderate", "High"]
     risk_score: int = Field(..., ge=0, le=100)
-    probability: float = Field(..., ge=0.0, le=1.0)
+    diversity_score: int = Field(..., ge=0, le=10, description="Food groups selected, out of 10")
+    diversity_band: Literal["Low", "Moderate", "Good"]
+    screen_basis: Literal["questionnaire_score", "model_estimate"] = "questionnaire_score"
+    probability: Optional[float] = Field(default=None, ge=0.0, le=1.0, description="Secondary trained-model estimate")
     target: str
     factors: List[Factor]
     recommendations: List[Recommendation]

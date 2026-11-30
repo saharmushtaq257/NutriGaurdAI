@@ -10,6 +10,7 @@ const metrics = [
 
 const notes = [
   { icon: Database, t: 'Data', d: 'Public NHANES 2005–06 food records, demographics and the food-security module. Food records build the label; meal timing counts eating occasions. Food groups are never model inputs.' },
+  { icon: GitBranch, t: 'Two layers', d: 'The primary result scores your selected food groups directly. The trained model adds a separate, clearly labelled secondary probability.' },
   { icon: GitBranch, t: 'Baseline first', d: 'A transparent rule baseline is compared against logistic regression and random forest on a held-out 20% test set.' },
   { icon: FlaskConical, t: 'Reproducible', d: 'Fixed seed, one deterministic split, thresholds tuned on training folds only, metrics saved to JSON.' },
   { icon: ShieldAlert, t: 'Population mismatch', d: 'NHANES is a US sample with fortified foods; performance may differ in South Asia. Stated openly in the model card.' },

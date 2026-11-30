@@ -4,8 +4,9 @@
 A screening estimate — **not** a medical diagnosis.
 
 NutriGuard AI is a working full-stack screening tool. A short questionnaire is validated by a
-FastAPI backend, mapped onto the feature space of a model trained on public NHANES data, and
-returned as a risk band with the factors behind it and affordable, food-group-level next steps.
+FastAPI backend, scored directly from the food groups and affordability answers people provide,
+and enriched with a secondary probability from a model trained on public NHANES data. Results
+include the factors behind the band and affordable, food-group-level next steps.
 
 The repository ships with the trained model, the cleaning report, the evaluation metrics, and the
 frontend that consumes them.
@@ -16,13 +17,15 @@ frontend that consumes them.
 
 | It does | It does not |
 | --- | --- |
-| Estimate the likelihood of **low dietary diversity** | Diagnose a vitamin or mineral deficiency |
-| Include **food-affordability / food-insecurity** signals | Diagnose disease or a medical condition |
-| Show the questionnaire factors that drove the result | Replace a clinical assessment or blood test |
-| Suggest affordable foods from missing food groups | Prescribe supplements or treatment |
-| Publish held-out test metrics and limitations | Claim clinical validation |
+| Score the **food groups you report** into a transparent diversity score | Diagnose a vitamin or mineral deficiency |
+| Include **food-affordability / food-insecurity** signals in the risk band | Diagnose disease or a medical condition |
+| Add a clearly labelled **secondary model probability** | Replace a clinical assessment or blood test |
+| Show the questionnaire factors that drove the result | Prescribe supplements or treatment |
+| Suggest affordable foods from missing food groups | Claim clinical validation |
+| Publish held-out test metrics and limitations | Claim 90% medical accuracy |
 
-The label is built from food records, and the claim on the website matches that label exactly:
+The direct score describes the person's own answers; the secondary model was trained against a
+label built from food records. The claim on the website matches that label exactly:
 **low dietary diversity / food-affordability risk**. No deficiency claims are made anywhere in the
 product or the copy.
 
@@ -44,10 +47,18 @@ npm run dev
 Open <http://127.0.0.1:5173>, click **Start screening**, and complete the four steps.
 The landing page also includes a narrated landscape walkthrough video (branded intro, real screens, captions and outro)
 with a custom pause / play control: `frontend/public/media/nutriguard-demo.mp4`.
-If the API is unavailable, the frontend automatically falls back to the same transparent rule
-engine used as the model baseline; the result is marked **Offline rules**.
+If the API is unavailable, the frontend automatically falls back to the same transparent
+questionnaire scoring; the primary score still works, the secondary probability is shown as a dash,
+and the result is marked **Offline rules**.
 
 Interactive API docs: <http://127.0.0.1:8000/docs>
+
+Quick checks:
+
+```bash
+cd frontend && npm run lint && npm run build
+cd ../backend && ../.venv/bin/python -m unittest discover -s tests -v
+```
 
 ---
 
@@ -58,7 +69,7 @@ frontend/  React 19 + Vite + Tailwind CSS v4
    │  POST /api/screening  (JSON questionnaire answers)
    ▼
 backend/   FastAPI + Pydantic
-   │  validation → feature mapping → model inference → factors + recommendations
+   │  validation → direct questionnaire score → secondary model estimate → factors + recommendations
    ▼
 ml/        NHANES pipeline + trained scikit-learn model + metrics
 ```
@@ -69,11 +80,11 @@ NutriGuardAI/
     src/components/landing/   # white clinical landing page (data, method, model card, FAQ)
     src/components/app/       # 4-step questionnaire + results dashboard
     src/lib/api.js            # API client with timeout + graceful fallback
-    src/lib/screening.js      # transparent offline rule engine
+    src/lib/screening.js      # transparent offline questionnaire scoring
   backend/
     app/main.py               # API routes
     app/schemas.py            # request/response contract + validation
-    app/services/engine.py    # rule engine, model loading, risk bands
+    app/services/engine.py    # direct scoring, risk bands, secondary model estimate
     app/services/mapping.py   # questionnaire → nutrient features (documented approximation)
     app/services/recommendations.py
   ml/
@@ -86,9 +97,20 @@ NutriGuardAI/
 
 ---
 
-## Model
+## Scoring and model
 
-### Target
+### Two layers
+
+1. **Primary — direct questionnaire score.** The result dashboard shows the number of food groups
+   selected (`0–10`), a diversity band, and a transparent risk index built from those groups plus
+   affordability, access, meal frequency and symptoms. This layer is explainable without a model.
+2. **Secondary — trained model estimate.** A scikit-learn model adds a population-based probability.
+   It is labelled **Model probability** and never overrides the direct score's risk band.
+
+This split keeps the demo honest: the direct score is accurate at describing the answers entered,
+while the ML metrics below describe only the trained model.
+
+### Secondary model target
 
 **Low dietary diversity**, defined as **four or fewer of eight food groups** present in a day-1
 individual food record:
@@ -172,6 +194,9 @@ Response (abridged):
 {
   "risk_level": "High",
   "risk_score": 58,
+  "diversity_score": 3,
+  "diversity_band": "Low",
+  "screen_basis": "questionnaire_score",
   "probability": 0.576,
   "target": "low_dietary_diversity",
   "factors": [{ "name": "Very low dietary diversity", "severity": "high", "weight": 29 }],
@@ -185,6 +210,9 @@ Response (abridged):
   "disclaimer": "…screening tool, not a medical diagnosis…"
 }
 ```
+
+`risk_level`, `risk_score` and `diversity_score` come from questionnaire scoring. `probability`
+is the trained model's separate estimate and may be `null` offline.
 
 Other endpoints:
 
@@ -238,6 +266,26 @@ decision is auditable.
    assumptions.
 7. **No persistent storage in the demo.** Answers are used only to compute the result.
 
+### What would improve performance honestly
+
+More rows with the same six or seven columns will not reach 90% accuracy. With the current inputs,
+the best achievable accuracy is about **0.69**, and the "always low risk" baseline is already **0.64**.
+To improve the secondary model, research needs better labels and stronger, non-leaking inputs:
+
+- **Repeated diet assessment:** 2–3 non-consecutive 24-hour recalls or several days of diet records,
+  not one day.
+- **Habitual intake from a separate instrument:** a food-frequency questionnaire that is not the same
+  record used to create the label.
+- **Richer socioeconomic features:** income components, food-assistance participation, education,
+  household dependency ratio, pregnancy status, and local food-access items.
+- **Population fit:** ethically collected data from the target population (for example, South Asia)
+  with consent and clear inclusion criteria.
+- **Honest evaluation:** keep a held-out test set, tune thresholds on training folds only, calibrate
+  probabilities, and publish the final metrics.
+
+A higher number is plausible only if the target is changed to something the questionnaire directly
+measures, such as affordability risk. That requires changing the product claim to match.
+
 ---
 
 ## References
@@ -254,7 +302,7 @@ decision is auditable.
 
 ## Status
 
-- [x] Working questionnaire → validated API → trained model → results flow
+- [x] Working questionnaire → validated API → direct score + secondary model → results flow
 - [x] Real NHANES download, cleaning, training, held-out evaluation
 - [x] Model card, published metrics, limitations, screening disclaimer
 - [x] Light clinical UI with dataset, method, food guidance and FAQ sections

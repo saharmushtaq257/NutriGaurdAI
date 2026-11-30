@@ -1,7 +1,7 @@
 // Transparent fallback screening logic (used when the API is offline).
-// Mirrors the backend's rule engine: a WDDS-style dietary diversity score +
-// HFIAS-style food insecurity items + nutrient-adequacy proxies.
-// SCREENING ESTIMATE ONLY - NOT A MEDICAL DIAGNOSIS.
+// Mirrors the backend's primary scoring layer: a WDDS-style dietary diversity score +
+// HFIAS-style food insecurity items + meal-frequency context. The trained model is
+// unavailable offline, so probability is null. SCREENING ESTIMATE ONLY - NOT A DIAGNOSIS.
 
 export const FOOD_GROUPS = [
   { id: 'grains', label: 'Grains & staples', example: 'Rice, roti, bread, maize, oats', nutrient: 'Energy, B vitamins' },
@@ -127,10 +127,17 @@ export function localScreening(a) {
   score = Math.max(0, Math.min(100, Math.round(score)))
   const risk_level = score >= 60 ? 'High' : score >= 32 ? 'Moderate' : 'Low'
 
+  // Primary signal: the food groups the person actually selected.
+  const diversity_score = groups.length
+  const diversity_band = diversity_score <= 3 ? 'Low' : diversity_score <= 6 ? 'Moderate' : 'Good'
+
   return {
     risk_level,
     risk_score: score,
-    probability: Math.round((score / 100) * 1000) / 1000,
+    diversity_score,
+    diversity_band,
+    screen_basis: 'questionnaire_score',
+    probability: null,
     target: 'low_dietary_diversity_risk',
     factors: factors.sort((x, y) => ({ high: 0, medium: 1, low: 2 }[x.severity] - { high: 0, medium: 1, low: 2 }[y.severity])),
     recommendations: buildRecommendations(a, groups),
@@ -140,6 +147,7 @@ export function localScreening(a) {
       kind: 'transparent_rules',
       dataset: 'WDDS-style food groups + HFIAS-style items',
       metrics: null,
+      notes: 'Primary score comes from your questionnaire answers; no trained model is available offline.',
     },
     disclaimer: 'NutriGuard AI is a screening tool, not a medical diagnosis. Results are estimates from self-reported answers and do not diagnose any deficiency or disease. If you are concerned about your health, please consult a qualified healthcare professional.',
     offline: true,

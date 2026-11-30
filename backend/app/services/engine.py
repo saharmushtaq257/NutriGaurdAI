@@ -1,8 +1,8 @@
 """Screening engine.
 
-Two paths, one contract:
-  1. rule_engine  - always available, transparent WDDS/HFIAS-style scoring.
-  2. trained_ml   - used when an evaluated model artifact exists in ml/outputs.
+The primary result is transparent questionnaire scoring (WDDS-style food groups plus
+HFIAS-style affordability items). A trained model, when available, adds a clearly
+secondary population estimate; it never overrides the questionnaire risk band.
 
 The result is a SCREENING ESTIMATE. It is never a diagnosis.
 """
@@ -222,14 +222,21 @@ def _ml_result(req, artifact: dict) -> Optional[dict]:
 
 
 def screen(req) -> dict:
+    """Primary result is a direct score from the questionnaire; ML is secondary."""
     artifact = _load_artifact()
     rule = _rule_score(req)
     ml = _ml_result(req, artifact) if artifact else None
 
+    # Primary, transparent signal: count the food groups the person actually reported.
+    diversity_score = len(req.food_groups)
+    diversity_band = "Low" if diversity_score <= 3 else ("Moderate" if diversity_score <= 6 else "Good")
+
+    # The risk band and index come from the questionnaire score, never from the ML probability.
+    risk_score = rule["risk_score"]
+    risk_level = "High" if risk_score >= 60 else ("Moderate" if risk_score >= 32 else "Low")
+    probability = ml["probability"] if ml else None
+
     if ml:
-        risk_level = ml["risk_level"]
-        risk_score = ml["risk_score"]
-        probability = ml["probability"]
         is_diversity = ml.get("target") == "low_dietary_diversity"
         model = {
             "name": "NutriGuard diversity model" if is_diversity else "NutriGuard iron-status model",
@@ -237,26 +244,26 @@ def screen(req) -> dict:
             "kind": "trained_ml",
             "dataset": "NHANES 2005–06",
             "metrics": _best_metrics(artifact.get("metrics")),
-            "notes": "Questionnaire answers are mapped to model features with documented approximations.",
+            "notes": "Secondary population estimate only. The visible risk band comes from your questionnaire score.",
         }
         target = ml["target"]
     else:
-        risk_score = rule["risk_score"]
-        risk_level = "High" if risk_score >= 60 else ("Moderate" if risk_score >= 32 else "Low")
-        probability = round(risk_score / 100.0, 3)
         model = {
             "name": "NutriGuard rule engine",
             "version": "1.0",
             "kind": "rule_engine",
             "dataset": "WDDS-style food groups + HFIAS-style items",
             "metrics": _best_metrics((artifact or {}).get("metrics")),
-            "notes": "Transparent rules; a trained model can be plugged in without changing the API.",
+            "notes": "Transparent questionnaire scoring; no trained model available in this environment.",
         }
         target = "low_dietary_diversity_risk"
 
     return {
         "risk_level": risk_level,
         "risk_score": risk_score,
+        "diversity_score": diversity_score,
+        "diversity_band": diversity_band,
+        "screen_basis": "questionnaire_score",
         "probability": probability,
         "target": target,
         "factors": rule["factors"],
@@ -287,14 +294,15 @@ def model_card() -> dict:
         "name": "NutriGuard AI screening model",
         "version": "1.0",
         "task": "Low dietary diversity / food-affordability risk screening",
-        "dataset": "NHANES 2005–06 (intake + biomarkers)",
+        "dataset": "NHANES 2005–06 (food records, demographics, food security)",
         "trained": bool(artifact),
         "metrics": _best_metrics((artifact or {}).get("metrics")),
         "disclaimer": DISCLAIMER,
         "limitations": [
             "Screening estimate, not a diagnosis.",
+            "The visible risk band comes from questionnaire scoring; the trained model is secondary.",
             "NHANES is a US sample with fortified foods; performance may differ elsewhere.",
-            "Questionnaire answers are mapped to nutrient intakes with an approximate lookup table.",
+            "Meal-frequency answers are mapped to NHANES eating-occasion counts approximately.",
             "Single-day dietary recall is noisy and does not capture usual intake.",
             "Survey weights are not used, so results describe this sample, not national prevalence.",
         ],

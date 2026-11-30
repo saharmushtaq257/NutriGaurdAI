@@ -22,6 +22,21 @@ const RISK = {
   },
 }
 
+const DIVERSITY = {
+  Low: {
+    ring: '#ef4444', chip: 'bg-red-100 text-red-800', label: 'Low diversity',
+    copy: 'Your selected food groups cover only a small part of the 10-group reference. This is the main reason for the screening band.',
+  },
+  Moderate: {
+    ring: '#f59e0b', chip: 'bg-amber-100 text-amber-800', label: 'Moderate diversity',
+    copy: 'Your selected food groups cover a moderate range. Adding a few more groups would broaden the score.',
+  },
+  Good: {
+    ring: '#10b981', chip: 'bg-emerald-100 text-emerald-800', label: 'Good diversity',
+    copy: 'Your selected food groups cover a broad range. Affordability and access still shape the final band.',
+  },
+}
+
 const sevChip = {
   high: 'bg-red-100 text-red-700',
   medium: 'bg-amber-100 text-amber-700',
@@ -30,7 +45,8 @@ const sevChip = {
 
 export default function ResultsView({ result, onRestart, onHome }) {
   const s = RISK[result.risk_level] || RISK.Moderate
-  const score = Math.round(result.risk_score ?? 0)
+  const d = DIVERSITY[result.diversity_band] || DIVERSITY.Moderate
+  const diversity = Math.max(0, Math.min(10, Math.round(result.diversity_score ?? 0)))
   const C = 2 * Math.PI * 54
   const metrics = result.model?.metrics
 
@@ -48,7 +64,7 @@ export default function ResultsView({ result, onRestart, onHome }) {
             </div>
             <h1 className="mt-1.5 text-[26px] font-semibold tracking-tight text-ink-900 sm:text-[32px]">Your nutrition-risk result</h1>
             <p className="mt-1.5 max-w-xl text-[13.5px] text-fog-500">
-              Generated from your questionnaire answers. A screening estimate — not a medical diagnosis.
+              Your food-group answers drive the primary score; a trained model adds a secondary estimate. Screening only — not a medical diagnosis.
             </p>
           </div>
           <div className="flex items-center gap-2.5">
@@ -67,8 +83,12 @@ export default function ResultsView({ result, onRestart, onHome }) {
           {/* score */}
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="card-light self-start rounded-3xl p-6">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-fog-500">Risk band</span>
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-fog-500">Screening result</span>
               <span className={`rounded-full px-2.5 py-1 text-[10.5px] font-semibold ${s.chip}`}>{s.label}</span>
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <span className={`rounded-full px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-wide ${d.chip}`}>{d.label}</span>
+              <span className="text-[10.5px] text-fog-400">from your food-group answers</span>
             </div>
 
             <div className="mt-5 flex justify-center">
@@ -76,26 +96,28 @@ export default function ResultsView({ result, onRestart, onHome }) {
                 <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
                   <circle cx="60" cy="60" r="54" fill="none" stroke="#e9eff3" strokeWidth="9" />
                   <motion.circle
-                    cx="60" cy="60" r="54" fill="none" stroke={s.ring} strokeWidth="9" strokeLinecap="round"
+                    cx="60" cy="60" r="54" fill="none" stroke={d.ring} strokeWidth="9" strokeLinecap="round"
                     strokeDasharray={C}
                     initial={{ strokeDashoffset: C }}
-                    animate={{ strokeDashoffset: C - (score / 100) * C }}
+                    animate={{ strokeDashoffset: C - (diversity / 10) * C }}
                     transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
                   />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <div className="text-[34px] font-bold leading-none text-ink-900">{score}</div>
-                  <div className="mt-1 text-[10.5px] text-fog-400">screening index</div>
+                  <div className="text-[34px] font-bold leading-none text-ink-900">{diversity}</div>
+                  <div className="mt-1 text-[10.5px] text-fog-400">of 10 groups</div>
                 </div>
               </div>
             </div>
 
             <div className={`mt-5 rounded-xl border px-4 py-3 text-[12.5px] leading-relaxed ${s.bg} ${s.border} ${s.text}`}>
-              {s.copy}
+              <span className="font-semibold">{d.copy}</span>
+              <span className="mt-1 block">{s.copy}</span>
             </div>
 
             <div className="mt-4 space-y-2">
-              <Row icon={TrendingUp} label="Model probability" value={`${Math.round((result.probability ?? score / 100) * 100)}%`} />
+              <Row icon={Leaf} label="Food groups" value={`${diversity} of 10`} />
+              <Row icon={TrendingUp} label="Model probability" value={result.probability == null ? '—' : `${Math.round(result.probability * 100)}%`} />
               <Row icon={Cpu} label="Model" value={result.model?.kind === 'trained_ml' ? 'Trained ML' : 'Rule engine'} />
               <Row icon={Database} label="Dataset" value={result.model?.dataset || 'NHANES / WDDS'} />
             </div>
