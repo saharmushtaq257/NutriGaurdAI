@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronDown } from 'lucide-react'
 import Reveal from './Reveal'
 
@@ -33,6 +35,8 @@ const items = [
 ]
 
 export default function FAQ() {
+  const [open, setOpen] = useState(null)
+
   return (
     <section id="faq" className="relative bg-white py-20 sm:py-24">
       <div className="shell">
@@ -57,15 +61,42 @@ export default function FAQ() {
 
           <Reveal delay={0.06}>
             <div className="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-              {items.map((it) => (
-                <details key={it.q} className="group px-5 py-4 [&_summary::-webkit-details-marker]:hidden">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4">
-                    <span className="text-[13.5px] font-medium text-ink-900">{it.q}</span>
-                    <ChevronDown size={16} className="shrink-0 text-slate-400 transition group-open:rotate-180" />
-                  </summary>
-                  <p className="mt-2.5 pr-8 text-[12.5px] leading-relaxed text-slate-600">{it.a}</p>
-                </details>
-              ))}
+              {items.map((it, i) => {
+                const isOpen = open === i
+                return (
+                  <div key={it.q} className="px-5 py-4">
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpen(isOpen ? null : i)}
+                      className="flex w-full cursor-pointer items-center justify-between gap-4 text-left"
+                    >
+                      <span className="text-[13.5px] font-medium text-ink-900">{it.q}</span>
+                      <motion.span
+                        animate={{ rotate: isOpen ? 180 : 0 }}
+                        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                        className="shrink-0"
+                      >
+                        <ChevronDown size={16} className="text-slate-400" />
+                      </motion.span>
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          key="answer"
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ height: { duration: 0.32, ease: [0.22, 1, 0.36, 1] }, opacity: { duration: 0.22 } }}
+                          className="overflow-hidden"
+                        >
+                          <p className="mt-2.5 pr-8 text-[12.5px] leading-relaxed text-slate-600">{it.a}</p>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                )
+              })}
             </div>
           </Reveal>
         </div>
