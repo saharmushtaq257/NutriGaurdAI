@@ -85,7 +85,7 @@ export default function ResultsView({ result, onRestart, onHome }) {
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
                   <div className="text-[34px] font-bold leading-none text-ink-900">{score}</div>
-                  <div className="mt-1 text-[10.5px] text-fog-400">index / 100</div>
+                  <div className="mt-1 text-[10.5px] text-fog-400">screening index</div>
                 </div>
               </div>
             </div>
@@ -95,7 +95,7 @@ export default function ResultsView({ result, onRestart, onHome }) {
             </div>
 
             <div className="mt-4 space-y-2">
-              <Row icon={TrendingUp} label="Estimated probability" value={`${Math.round((result.probability ?? score / 100) * 100)}%`} />
+              <Row icon={TrendingUp} label="Model probability" value={`${Math.round((result.probability ?? score / 100) * 100)}%`} />
               <Row icon={Cpu} label="Model" value={result.model?.kind === 'trained_ml' ? 'Trained ML' : 'Rule engine'} />
               <Row icon={Database} label="Dataset" value={result.model?.dataset || 'NHANES / WDDS'} />
             </div>
@@ -196,10 +196,6 @@ export default function ResultsView({ result, onRestart, onHome }) {
           <div className="rounded-3xl bg-ink-900 p-6 text-slate-200">
             <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-slate-400"><ShieldCheck size={14} className="text-amber-400" /> Important disclaimer</div>
             <p className="mt-3 text-[12.5px] leading-relaxed text-slate-300">{result.disclaimer}</p>
-            <p className="mt-3 text-[12.5px] leading-relaxed text-slate-400">
-              NutriGuard does not diagnose vitamin or mineral deficiencies, diseases, or medical conditions.
-              If you are concerned about your health, please speak with a qualified healthcare professional.
-            </p>
           </div>
         </div>
       </div>

@@ -1,10 +1,10 @@
-import { Activity, ArrowRight, ShieldCheck } from 'lucide-react'
+import { ArrowRight, ShieldCheck } from 'lucide-react'
 
 const columns = [
   {
     title: 'Platform',
     links: [
-      ['Platform', '#platform'], ['How it works', '#method'], ['Data', '#data'], ['Food guide', '#foods'],
+      ['Overview', '#platform'], ['How it works', '#method'], ['Data', '#data'], ['Food guide', '#foods'],
     ],
   },
   {
@@ -105,7 +105,6 @@ export default function Footer({ onNavigate, onStart }) {
         </div>
 
         <p className="flex items-center gap-2 pb-8 pt-3 text-[11px] leading-relaxed text-slate-50/40">
-          <Activity size={12} className="shrink-0 text-teal-300" />
           NutriGuard does not diagnose deficiencies, diseases or medical conditions. If you are concerned about your health, consult a qualified professional.
         </p>
       </div>

@@ -18,6 +18,8 @@ export const FOOD_GROUPS = [
 
 export const GROUP_MAP = Object.fromEntries(FOOD_GROUPS.map((g) => [g.id, g]))
 
+const lowerFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1)
+
 export function localScreening(a) {
   const groups = a.food_groups || []
   const nGroups = groups.length
@@ -30,19 +32,19 @@ export function localScreening(a) {
   if (nGroups <= 3) {
     factors.push({
       name: 'Very low dietary diversity',
-      detail: `Only ${nGroups} of 10 food groups eaten regularly. Low diversity is strongly linked to inadequate micronutrient intake.`,
+      detail: `Only ${nGroups} of 10 food groups eaten regularly. Low diversity is associated with lower micronutrient intake in population studies.`,
       severity: 'high', weight: diversityRisk,
     })
   } else if (nGroups <= 5) {
     factors.push({
       name: 'Limited dietary diversity',
-      detail: `${nGroups} of 10 food groups eaten regularly. Adding 2-3 more groups would improve nutrient coverage.`,
+      detail: `${nGroups} of 10 food groups eaten regularly. Adding a few more groups would broaden nutrient coverage.`,
       severity: 'medium', weight: diversityRisk,
     })
   } else if (nGroups <= 7) {
     factors.push({
       name: 'Moderate dietary diversity',
-      detail: `${nGroups} of 10 food groups eaten regularly. Good base - a little more variety helps.`,
+      detail: `${nGroups} of 10 food groups eaten regularly. A good base — a little more variety may help.`,
       severity: 'low', weight: diversityRisk,
     })
   } else {
@@ -65,7 +67,7 @@ export function localScreening(a) {
       score += 5
       factors.push({
         name: `No regular ${label}`,
-        detail: `This group is a key source of ${GROUP_MAP[id].nutrient}. ${GROUP_MAP[id].example} are affordable options.`,
+        detail: `This group is a key source of ${lowerFirst(GROUP_MAP[id].nutrient)}. ${GROUP_MAP[id].example} are affordable options.`,
         severity: 'medium', weight: 5,
       })
     }
@@ -74,23 +76,23 @@ export function localScreening(a) {
   // 3. Fruit & vegetable frequency (0-10)
   if (a.fruits_veg === 'rarely') {
     score += 10
-    factors.push({ name: 'Rare fruit & vegetable intake', detail: 'Eating fruits and vegetables rarely reduces vitamin, mineral and fiber intake.', severity: 'high', weight: 10 })
+    factors.push({ name: 'Rare fruit & vegetable intake', detail: 'Eating fruits and vegetables rarely can lower vitamin, mineral and fiber intake.', severity: 'high', weight: 10 })
   } else if (a.fruits_veg === 'sometimes') {
     score += 5
-    factors.push({ name: 'Occasional fruit & vegetable intake', detail: 'Fruit and vegetables a few times a week - aim for daily where affordable.', severity: 'medium', weight: 5 })
+    factors.push({ name: 'Occasional fruit & vegetable intake', detail: 'Fruit and vegetables a few times a week — aim for daily where affordable.', severity: 'medium', weight: 5 })
   }
 
   // 4. Affordability / food insecurity (0-22)
   if (a.affordability === 'often') {
     score += 14
-    factors.push({ name: 'Food affordability pressure', detail: 'Often unable to afford balanced meals. Food insecurity is a major driver of nutritional risk.', severity: 'high', weight: 14 })
+    factors.push({ name: 'Food affordability pressure', detail: 'Often unable to afford balanced meals. Food insecurity is a known driver of dietary risk.', severity: 'high', weight: 14 })
   } else if (a.affordability === 'sometimes') {
     score += 7
     factors.push({ name: 'Occasional affordability pressure', detail: 'Sometimes unable to afford balanced meals.', severity: 'medium', weight: 7 })
   }
   if (a.skip_meals) {
     score += 8
-    factors.push({ name: 'Meals skipped due to cost', detail: 'Skipping meals because of cost or availability increases nutritional risk.', severity: 'high', weight: 8 })
+    factors.push({ name: 'Meals skipped due to cost', detail: 'Skipping meals because of cost or availability can increase dietary risk.', severity: 'high', weight: 8 })
   }
 
   // 5. Access (0-6)
@@ -139,7 +141,7 @@ export function localScreening(a) {
       dataset: 'WDDS-style food groups + HFIAS-style items',
       metrics: null,
     },
-    disclaimer: 'NutriGuard AI is a screening tool, not a medical diagnosis. Results are estimates from self-reported answers and do not diagnose any deficiency or disease.',
+    disclaimer: 'NutriGuard AI is a screening tool, not a medical diagnosis. Results are estimates from self-reported answers and do not diagnose any deficiency or disease. If you are concerned about your health, please consult a qualified healthcare professional.',
     offline: true,
   }
 }
@@ -163,8 +165,8 @@ function buildRecommendations(a, groups) {
   })
   if (!groups.includes('meat')) recs.push({
     title: 'Choose a low-cost protein source',
-    text: 'Eggs, small fish, poultry offal and lentils are affordable, nutrient-dense protein options. Even 2-3 times a week helps.',
-    tag: 'Protein', foods: ['Eggs', 'Small fish', 'Chicken liver'],
+    text: 'Eggs, small fish, chicken and lentils are affordable, nutrient-dense protein options. Two to three times a week can help. Liver is very rich in vitamin A, so keep it occasional.',
+    tag: 'Protein', foods: ['Eggs', 'Small fish', 'Chicken', 'Liver (occasional)'],
   })
   if (!groups.includes('dairy')) recs.push({
     title: 'Find a calcium source that fits your budget',

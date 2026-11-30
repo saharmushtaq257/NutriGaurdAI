@@ -35,6 +35,11 @@ FOOD_GROUPS = [
 ]
 GROUP_MAP = {g["id"]: g for g in FOOD_GROUPS}
 
+
+def _lower_first(text: str) -> str:
+    """Lowercase the first letter when a nutrient list sits mid-sentence."""
+    return text[:1].lower() + text[1:]
+
 ESSENTIAL = [
     ("legumes", "legume/pulse group"),
     ("dark_leafy", "dark leafy greens"),
@@ -96,19 +101,19 @@ def _rule_score(req) -> dict:
     if n <= 3:
         factors.append({
             "name": "Very low dietary diversity",
-            "detail": f"Only {n} of 10 food groups eaten regularly. Low diversity is strongly linked to inadequate micronutrient intake.",
+            "detail": f"Only {n} of 10 food groups eaten regularly. Low diversity is associated with lower micronutrient intake in population studies.",
             "severity": "high", "weight": diversity_risk,
         })
     elif n <= 5:
         factors.append({
             "name": "Limited dietary diversity",
-            "detail": f"{n} of 10 food groups eaten regularly. Adding 2-3 more groups would improve nutrient coverage.",
+            "detail": f"{n} of 10 food groups eaten regularly. Adding a few more groups would broaden nutrient coverage.",
             "severity": "medium", "weight": diversity_risk,
         })
     elif n <= 7:
         factors.append({
             "name": "Moderate dietary diversity",
-            "detail": f"{n} of 10 food groups eaten regularly. A good base - a little more variety helps.",
+            "detail": f"{n} of 10 food groups eaten regularly. A good base — a little more variety may help.",
             "severity": "low", "weight": diversity_risk,
         })
     else:
@@ -125,27 +130,27 @@ def _rule_score(req) -> dict:
             g = GROUP_MAP[gid]
             factors.append({
                 "name": f"No regular {label}",
-                "detail": f"This group is a key source of {g['nutrient']}. {g['example']} are affordable options.",
+                "detail": f"This group is a key source of {_lower_first(g['nutrient'])}. {g['example']} are affordable options.",
                 "severity": "medium", "weight": 5,
             })
 
     if req.fruits_veg == "rarely":
         score += 10
-        factors.append({"name": "Rare fruit & vegetable intake", "detail": "Eating fruits and vegetables rarely reduces vitamin, mineral and fiber intake.", "severity": "high", "weight": 10})
+        factors.append({"name": "Rare fruit & vegetable intake", "detail": "Eating fruits and vegetables rarely can lower vitamin, mineral and fiber intake.", "severity": "high", "weight": 10})
     elif req.fruits_veg == "sometimes":
         score += 5
-        factors.append({"name": "Occasional fruit & vegetable intake", "detail": "Fruit and vegetables a few times a week - aim for daily where affordable.", "severity": "medium", "weight": 5})
+        factors.append({"name": "Occasional fruit & vegetable intake", "detail": "Fruit and vegetables a few times a week — aim for daily where affordable.", "severity": "medium", "weight": 5})
 
     if req.affordability == "often":
         score += 14
-        factors.append({"name": "Food affordability pressure", "detail": "Often unable to afford balanced meals. Food insecurity is a major driver of nutritional risk.", "severity": "high", "weight": 14})
+        factors.append({"name": "Food affordability pressure", "detail": "Often unable to afford balanced meals. Food insecurity is a known driver of dietary risk.", "severity": "high", "weight": 14})
     elif req.affordability == "sometimes":
         score += 7
         factors.append({"name": "Occasional affordability pressure", "detail": "Sometimes unable to afford balanced meals.", "severity": "medium", "weight": 7})
 
     if req.skip_meals:
         score += 8
-        factors.append({"name": "Meals skipped due to cost", "detail": "Skipping meals because of cost or availability increases nutritional risk.", "severity": "high", "weight": 8})
+        factors.append({"name": "Meals skipped due to cost", "detail": "Skipping meals because of cost or availability can increase dietary risk.", "severity": "high", "weight": 8})
 
     if req.access == "difficult":
         score += 6
@@ -228,7 +233,7 @@ def screen(req) -> dict:
             "name": "NutriGuard diversity model" if is_diversity else "NutriGuard iron-status model",
             "version": "1.0",
             "kind": "trained_ml",
-            "dataset": "NHANES 2005-06" if is_diversity else "NHANES 2005-06",
+            "dataset": "NHANES 2005–06",
             "metrics": _best_metrics(artifact.get("metrics")),
             "notes": "Questionnaire answers are mapped to model features with documented approximations.",
         }
@@ -280,7 +285,7 @@ def model_card() -> dict:
         "name": "NutriGuard AI screening model",
         "version": "1.0",
         "task": "Low dietary diversity / food-affordability risk screening",
-        "dataset": "NHANES 2005-06 (intake + biomarkers)",
+        "dataset": "NHANES 2005–06 (intake + biomarkers)",
         "trained": bool(artifact),
         "metrics": _best_metrics((artifact or {}).get("metrics")),
         "disclaimer": DISCLAIMER,

@@ -41,9 +41,9 @@ LIBRARY: Dict[str, dict] = {
         "title": "Choose a low-cost protein source",
         "text": (
             "Eggs, small fish, chicken and lentils are affordable, nutrient-dense protein options. "
-            "Two to three times a week already improves protein and iron intake."
+            "Two to three times a week can help improve protein and iron intake."
         ),
-        "foods": ["Eggs", "Small fish", "Chicken", "Liver"],
+        "foods": ["Eggs", "Small fish", "Chicken", "Liver (occasional)"],
     },
     "dairy": {
         "tag": "Calcium",
