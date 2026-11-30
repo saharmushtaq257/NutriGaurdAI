@@ -77,6 +77,10 @@ body {
 #root { min-height: 100vh; }
 ::selection { background: #ccfbf1; color: #0b1a22; }
 
+/* every interactive control gets a clear pointer cursor */
+button:not(:disabled), a[href], select, label, [role='button']:not(:disabled) { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+
 .shell { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 1.5rem; }
 
 /* soft page wash */

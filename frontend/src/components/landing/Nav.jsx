@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Activity, ArrowRight, Menu, ShieldCheck, X } from 'lucide-react'
+import { Activity, ArrowRight, ExternalLink, Menu, ShieldCheck, X } from 'lucide-react'
 
 const links = [
   { href: '#platform', label: 'Platform' },
@@ -65,17 +65,30 @@ export default function Nav({ onStart, onHome, solid = false }) {
       }`}
     >
       <div className="shell flex h-[72px] items-center justify-between gap-4">
-        <button onClick={onHome} className="group flex shrink-0 items-center gap-3" aria-label="NutriGuard AI home">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-teal-500 to-mint-500 text-white shadow-sm shadow-teal-500/30 transition group-hover:shadow-md group-hover:shadow-teal-500/40">
-            <Activity size={18} strokeWidth={2.4} />
-          </span>
-          <span className="text-left leading-none">
-            <span className="block text-[16px] font-semibold tracking-tight text-ink-900">
-              NutriGuard<span className="text-teal-600"> AI</span>
+        <div className="group flex shrink-0 items-center gap-2.5">
+          <button onClick={onHome} className="flex cursor-pointer items-center gap-3 rounded-lg" aria-label="NutriGuard AI home">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-teal-500 to-mint-500 text-white shadow-sm shadow-teal-500/30 transition duration-300 group-hover:-rotate-6 group-hover:shadow-md group-hover:shadow-teal-500/40">
+              <Activity size={18} strokeWidth={2.4} />
             </span>
-            <span className="mt-1 block text-[9.5px] font-medium uppercase tracking-[0.2em] text-slate-400">Risk screening</span>
-          </span>
-        </button>
+            <span className="text-left leading-none">
+              <span className="block text-[16px] font-semibold tracking-tight text-ink-900 transition-colors group-hover:text-teal-700">
+                NutriGuard<span className="text-teal-600"> AI</span>
+              </span>
+              <span className="mt-1 block text-[9.5px] font-medium uppercase tracking-[0.2em] text-slate-400">Risk screening</span>
+            </span>
+          </button>
+
+          {/* credit link revealed on logo hover / keyboard focus */}
+          <a
+            href="https://mfarhanbhai.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Visit mfarhanbhai.com"
+            className="ml-1 hidden cursor-pointer items-center gap-1 rounded-full border border-teal-200 bg-teal-50/80 px-2.5 py-1 text-[10px] font-medium text-teal-700 opacity-0 transition-all duration-300 hover:border-teal-400 hover:bg-teal-100 hover:underline focus-visible:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100 sm:inline-flex"
+          >
+            by mfarhanbhai.com <ExternalLink size={10} />
+          </a>
+        </div>
 
         <nav className="hidden items-center gap-6 lg:flex" aria-label="Main navigation">
           {(solid ? links.slice(0, 3) : links).map((l) => {
@@ -85,7 +98,7 @@ export default function Nav({ onStart, onHome, solid = false }) {
                 key={l.href}
                 href={l.href}
                 onClick={(e) => goSection(e, l.href)}
-                className={`relative py-2 text-[12.5px] font-medium transition-colors ${isActive ? 'text-teal-700' : 'text-slate-500 hover:text-ink-900'}`}
+                className={`relative cursor-pointer py-2 text-[12.5px] font-medium transition-colors ${isActive ? 'text-teal-700' : 'text-slate-500 hover:text-ink-900'}`}
               >
                 {l.label}
                 {isActive && (
@@ -107,14 +120,14 @@ export default function Nav({ onStart, onHome, solid = false }) {
           </span>
           <button
             onClick={onStart}
-            className="btn-sweep hidden items-center gap-2 rounded-xl bg-ink-900 px-4 py-2.5 text-[12.5px] font-semibold text-white transition hover:bg-ink-800 sm:inline-flex"
+            className="btn-sweep hidden cursor-pointer items-center gap-2 rounded-xl bg-ink-900 px-4 py-2.5 text-[12.5px] font-semibold text-white transition hover:bg-ink-800 sm:inline-flex"
           >
             Start screening
             <ArrowRight size={14} />
           </button>
           <button
             onClick={() => setOpen((v) => !v)}
-            className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 bg-white text-ink-800 transition hover:border-teal-300 lg:hidden"
+            className="grid h-9 w-9 cursor-pointer place-items-center rounded-lg border border-slate-200 bg-white text-ink-800 transition hover:border-teal-300 lg:hidden"
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
           >
@@ -147,20 +160,28 @@ export default function Nav({ onStart, onHome, solid = false }) {
                   initial={{ opacity: 0, x: -8 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: i * 0.035 }}
-                  className={`rounded-lg px-3 py-2.5 text-[13px] font-medium transition ${active === l.href ? 'bg-teal-50 text-teal-700' : 'text-slate-600 hover:bg-slate-50'}`}
+                  className={`cursor-pointer rounded-lg px-3 py-2.5 text-[13px] font-medium transition ${active === l.href ? 'bg-teal-50 text-teal-700' : 'text-slate-600 hover:bg-slate-50'}`}
                 >
                   {l.label}
                 </motion.a>
               ))}
               <button
                 onClick={() => { setOpen(false); onStart() }}
-                className="btn-sweep mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-ink-900 px-4 py-3 text-[13px] font-semibold text-white"
+                className="btn-sweep mt-2 inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-ink-900 px-4 py-3 text-[13px] font-semibold text-white"
               >
                 Start screening <ArrowRight size={15} />
               </button>
               <div className="mt-2 flex items-center justify-center gap-1.5 text-[10px] text-slate-400">
                 <ShieldCheck size={12} className="text-teal-600" /> Screening estimate, not a diagnosis
               </div>
+              <a
+                href="https://mfarhanbhai.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1 inline-flex cursor-pointer items-center justify-center gap-1.5 self-center rounded-full px-2 py-1 text-[10px] font-medium text-teal-700 underline-offset-2 transition hover:underline"
+              >
+                Built by mfarhanbhai.com <ExternalLink size={10} />
+              </a>
             </div>
           </motion.div>
         )}
