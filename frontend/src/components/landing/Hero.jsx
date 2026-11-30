@@ -46,7 +46,7 @@ export default function Hero({ onStart }) {
           </motion.p>
 
           <motion.div {...fade(0.18)} className="mt-8 flex flex-wrap items-center gap-3">
-            <button onClick={onStart} className="btn-sweep group inline-flex items-center gap-2 rounded-xl bg-teal-600 px-6 py-3.5 text-[14px] font-semibold text-white shadow-lg shadow-teal-600/25 transition hover:bg-teal-700">
+            <button onClick={onStart} className="btn-sweep group inline-flex items-center gap-2 rounded-xl bg-teal-700 px-6 py-3.5 text-[14px] font-semibold text-white shadow-lg shadow-teal-700/25 transition hover:bg-teal-800">
               Start free screening
               <ArrowRight size={17} className="transition-transform group-hover:translate-x-0.5" />
             </button>

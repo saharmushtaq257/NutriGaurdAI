@@ -104,7 +104,7 @@ export default function DemoVideo() {
                 aria-label="Play demo video"
                 className="absolute inset-0 grid cursor-pointer place-items-center bg-ink-900/25 transition hover:bg-ink-900/35"
               >
-                <span className="grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-teal-400 to-mint-400 text-ink-950 shadow-2xl transition-transform hover:scale-105">
+                <span className="grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-teal-700 to-teal-600 text-white shadow-2xl transition-transform hover:scale-105">
                   <Play size={24} fill="currentColor" className="ml-0.5" />
                 </span>
               </button>

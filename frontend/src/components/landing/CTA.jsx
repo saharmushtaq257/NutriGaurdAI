@@ -33,7 +33,7 @@ export default function CTA({ onStart }) {
               </div>
               <button
                 onClick={onStart}
-                className="btn-sweep group inline-flex shrink-0 items-center gap-2 rounded-xl bg-ink-900 px-7 py-4 text-[14px] font-semibold text-white shadow-lg shadow-ink-900/15 transition hover:bg-ink-800"
+                className="btn-sweep group inline-flex shrink-0 items-center gap-2 rounded-xl bg-ink-950 px-7 py-4 text-[14px] font-semibold text-white shadow-lg shadow-ink-950/25 transition hover:bg-ink-900"
               >
                 Start screening
                 <ArrowRight size={17} className="transition-transform group-hover:translate-x-0.5" />

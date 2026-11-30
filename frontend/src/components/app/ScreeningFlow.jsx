@@ -292,7 +292,7 @@ export default function ScreeningFlow({ onSubmit, onExit, loading }) {
                   <button
                     onClick={next}
                     disabled={!canContinue}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-ink-900 px-5 py-2.5 text-[13px] font-semibold text-white transition hover:bg-ink-800 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-ink-950 px-5 py-2.5 text-[13px] font-semibold text-white transition hover:bg-ink-900 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     Continue <ArrowRight size={15} />
                   </button>
@@ -300,7 +300,7 @@ export default function ScreeningFlow({ onSubmit, onExit, loading }) {
                   <button
                     onClick={submit}
                     disabled={loading}
-                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-500 to-mint-500 px-5 py-2.5 text-[13px] font-semibold text-white shadow-lg shadow-teal-500/25 transition hover:brightness-105 disabled:opacity-60"
+                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-700 to-teal-600 px-5 py-2.5 text-[13px] font-semibold text-white shadow-lg shadow-teal-700/25 transition hover:brightness-110 disabled:opacity-60"
                   >
                     {loading ? 'Screening…' : <><Sparkles size={15} /> Get my result</>}
                   </button>

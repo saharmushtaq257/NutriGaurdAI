@@ -57,7 +57,7 @@ export default function ResultsView({ result, onRestart, onHome }) {
                 <WifiOff size={12} /> Offline rules
               </span>
             )}
-            <button onClick={onRestart} className="inline-flex items-center gap-1.5 rounded-xl bg-ink-900 px-4 py-2.5 text-[12.5px] font-semibold text-white transition hover:bg-ink-800">
+            <button onClick={onRestart} className="inline-flex items-center gap-1.5 rounded-xl bg-ink-950 px-4 py-2.5 text-[12.5px] font-semibold text-white transition hover:bg-ink-900">
               <RefreshCw size={13} /> Retake
             </button>
           </div>

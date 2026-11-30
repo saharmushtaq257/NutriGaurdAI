@@ -122,7 +122,7 @@ export default function Nav({ onStart, onHome, solid = false }) {
             <div className="hidden items-center justify-end lg:flex">
               <button
                 onClick={onStart}
-                className="group inline-flex cursor-pointer items-center gap-2 self-center rounded-full bg-gradient-to-br from-teal-600 to-teal-500 px-5 py-2.5 text-[13px] font-semibold leading-none text-white shadow-[0_10px_22px_-12px_rgba(13,148,136,.85)] transition hover:-translate-y-0.5 hover:from-teal-700 hover:to-teal-600"
+                className="group inline-flex cursor-pointer items-center gap-2 self-center rounded-full bg-gradient-to-br from-teal-700 to-teal-600 px-5 py-2.5 text-[13px] font-semibold leading-none text-white shadow-[0_10px_22px_-12px_rgba(13,148,136,.85)] transition hover:-translate-y-0.5 hover:from-teal-800 hover:to-teal-700"
               >
                 <span className="whitespace-nowrap">Start screening</span>
                 <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-0.5" />
@@ -172,7 +172,7 @@ export default function Nav({ onStart, onHome, solid = false }) {
                   ))}
                   <button
                     onClick={() => { setOpen(false); onStart() }}
-                    className="mt-2 inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-br from-teal-600 to-teal-500 px-4 py-2.5 text-[13px] font-semibold text-white shadow-[0_10px_22px_-12px_rgba(13,148,136,.85)]"
+                    className="mt-2 inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-br from-teal-700 to-teal-600 px-4 py-2.5 text-[13px] font-semibold text-white shadow-[0_10px_22px_-12px_rgba(13,148,136,.85)]"
                   >
                     <span>Start screening</span> <ArrowRight size={15} />
                   </button>
