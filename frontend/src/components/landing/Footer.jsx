@@ -1,42 +1,27 @@
-import { Activity, ArrowUp, Database, Lock, ShieldCheck } from 'lucide-react'
+import { Activity, ArrowRight, ShieldCheck } from 'lucide-react'
 
 const columns = [
   {
-    title: 'Product',
+    title: 'Platform',
     links: [
-      ['Platform', '#platform'], ['How it works', '#method'], ['Data', '#data'],
-      ['Food guide', '#foods'],
+      ['Platform', '#platform'], ['How it works', '#method'], ['Data', '#data'], ['Food guide', '#foods'],
     ],
   },
   {
     title: 'Evidence',
     links: [
-      ['Model card', '#evidence'], ['Test metrics', '#evidence'], ['FAQ', '#faq'],
+      ['Model card', '#evidence'], ['Test metrics', '#evidence'], ['FAQ', '#faq'], ['Sources', '#data'],
     ],
   },
   {
-    title: 'Sources',
+    title: 'Explore',
     links: [
-      ['CDC / NHANES', '#data'], ['WHO · FAO', '#evidence'], ['UNICEF', '#evidence'],
-      ['WDDS · HFIAS', '#data'],
-    ],
-  },
-  {
-    title: 'Stack',
-    links: [
-      ['React · Tailwind', '#about'], ['FastAPI', '#about'], ['Scikit-learn', '#evidence'],
-      ['Open methodology', '#about'],
+      ['Open methodology', '#about'], ['NHANES 2005–06', '#data'], ['WHO · FAO', '#evidence'], ['UNICEF', '#evidence'],
     ],
   },
 ]
 
-const badges = [
-  { icon: Database, text: 'NHANES 2005–06' },
-  { icon: ShieldCheck, text: 'Metrics published' },
-  { icon: Lock, text: 'No account needed' },
-]
-
-export default function Footer({ onNavigate }) {
+export default function Footer({ onNavigate, onStart }) {
   const handleLink = (e, href) => {
     if (!onNavigate) return
     e.preventDefault()
@@ -45,79 +30,81 @@ export default function Footer({ onNavigate }) {
   }
 
   return (
-    <footer className="relative border-t border-slate-200 bg-white">
-      <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-teal-600 via-teal-400 to-mint-400" />
+    <footer className="relative mx-3 mb-3 overflow-hidden rounded-[28px] bg-[#0b2c20] text-[#f3ecdc] sm:mx-5 lg:mx-6">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_65%_at_90%_0%,rgba(185,148,79,0.18),transparent_70%)]" />
 
-      <div className="shell py-12 sm:py-14">
-        <div className="grid gap-10 lg:grid-cols-[1.15fr_2fr] lg:gap-16">
+      <div className="relative mx-auto max-w-[1200px] px-6 pt-14 sm:px-10 sm:pt-20">
+        <div className="grid gap-11 lg:grid-cols-[1.15fr_2fr] lg:gap-16">
           <div className="max-w-sm">
             <div className="flex items-center gap-2.5">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-teal-500 to-mint-500 text-white shadow-sm shadow-teal-500/25">
-                <Activity size={17} strokeWidth={2.5} />
+              <img src="/brand/nutriguard-logo-light.svg" alt="" className="h-11 w-11" />
+              <span className="font-serif text-[22px] font-medium tracking-tight text-[#f3ecdc]">
+                NutriGuard <span className="text-[#d9c48a]">AI</span>
               </span>
-              <span className="text-[16px] font-semibold tracking-tight text-ink-900">NutriGuard<span className="text-teal-600"> AI</span></span>
             </div>
 
-            <p className="mt-4 text-[12.5px] leading-relaxed text-slate-500">
+            <p className="mt-5 text-[13.5px] leading-relaxed text-[#f3ecdc]/65">
               Dietary-diversity and food-affordability risk screening. A transparent pipeline:
               questionnaire → validated API → explainable model → practical food guidance.
             </p>
 
-            <div className="mt-5 flex flex-wrap gap-2">
-              {badges.map((b) => (
-                <span key={b.text} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10px] font-medium text-slate-600">
-                  <b.icon size={11} className="text-teal-600" /> {b.text}
-                </span>
-              ))}
-            </div>
-
+            <button
+              onClick={onStart}
+              className="btn-sweep mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d9c48a]/35 bg-white/[0.05] px-5 py-2.5 text-[12.5px] font-medium text-[#f3ecdc] backdrop-blur-sm transition hover:border-[#d9c48a]/70 hover:bg-white/10"
+            >
+              Start a free screening <ArrowRight size={14} className="text-[#d9c48a]" />
+            </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-8 gap-y-7 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-8 gap-y-9 sm:grid-cols-3">
             {columns.map((col) => (
-              <div key={col.title}>
-                <div className="text-[10px] font-bold uppercase tracking-[0.17em] text-slate-400">{col.title}</div>
-                <div className="mt-3.5 space-y-2.5">
+              <nav key={col.title} aria-label={col.title}>
+                <h4 className="mb-4 text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#d9c48a]">{col.title}</h4>
+                <ul className="space-y-2.5">
                   {col.links.map(([label, href]) => (
-                    <a
-                      key={label}
-                      href={href}
-                      onClick={(e) => handleLink(e, href)}
-                      className="group inline-flex cursor-pointer items-center gap-1.5 text-[12px] text-slate-600 transition hover:text-teal-700"
-                    >
-                      <span className="h-px w-0 bg-teal-500 transition-all duration-200 group-hover:w-2.5" />
-                      {label}
-                    </a>
+                    <li key={label}>
+                      <a
+                        href={href}
+                        onClick={(e) => handleLink(e, href)}
+                        className="group inline-flex cursor-pointer items-center gap-1.5 text-[13px] text-[#f3ecdc]/75 transition hover:text-[#d9c48a]"
+                      >
+                        <span className="h-px w-0 bg-[#d9c48a] transition-all duration-200 group-hover:w-2.5" />
+                        {label}
+                      </a>
+                    </li>
                   ))}
-                </div>
-              </div>
+                </ul>
+              </nav>
             ))}
           </div>
         </div>
 
-        <div className="mt-11 flex flex-col gap-4 border-t border-slate-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[10.5px] text-slate-400">
-            <span>© 2026 NutriGuard AI</span>
-            <span className="hidden h-3 w-px bg-slate-200 sm:block" />
-            <span>Educational screening tool · Built by Umar Akhtar</span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[10.5px]">
-            <a
-              href="#top"
-              onClick={(e) => {
-                if (!document.getElementById('top')) e.preventDefault()
-                window.scrollTo({ top: 0, behavior: 'smooth' })
-              }}
-              className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-slate-500 transition hover:text-teal-700"
-            >
-              Back to top <ArrowUp size={12} />
-            </a>
-            <span className="text-slate-500">
-              <span className="font-semibold text-ink-800">Not a medical diagnosis.</span> Consult a professional.
-            </span>
+        {/* oversized gradient wordmark, like the reference footer */}
+        <div className="mt-12 overflow-hidden border-t border-[#d9c48a]/15 pt-8">
+          <div
+            className="whitespace-nowrap text-center font-serif font-medium leading-[0.9] tracking-[-0.04em] text-transparent"
+            style={{
+              fontSize: 'clamp(34px, 9.5vw, 112px)',
+              backgroundImage: 'linear-gradient(180deg, rgba(232,213,163,.42), rgba(217,196,138,.03))',
+              WebkitBackgroundClip: 'text',
+              backgroundClip: 'text',
+            }}
+          >
+            NutriGuard AI
           </div>
         </div>
+
+        <div className="mt-7 flex flex-col gap-3 border-t border-[#d9c48a]/15 pt-6 text-[12px] text-[#f3ecdc]/55 sm:flex-row sm:items-center sm:justify-between">
+          <span>© 2026 NutriGuard AI · Built by Umar Akhtar</span>
+          <span className="inline-flex items-center gap-1.5">
+            <ShieldCheck size={13} className="text-[#d9c48a]" /> Screening estimate, not a medical diagnosis.
+          </span>
+        </div>
+
+        <p className="flex items-center gap-2 pb-8 pt-3 text-[11px] leading-relaxed text-[#f3ecdc]/40">
+          <Activity size={12} className="shrink-0 text-[#d9c48a]" />
+          NutriGuard does not diagnose deficiencies, diseases or medical conditions. If you are concerned about your health, consult a qualified professional.
+        </p>
       </div>
     </footer>
   )

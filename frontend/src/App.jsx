@@ -5,6 +5,7 @@ import Hero from './components/landing/Hero'
 import Marquee from './components/landing/Marquee'
 import Problem from './components/landing/Problem'
 import Method from './components/landing/Method'
+import DemoVideo from './components/landing/DemoVideo'
 import DataSection from './components/landing/DataSection'
 import Preview from './components/landing/Preview'
 import FoodGuidance from './components/landing/FoodGuidance'
@@ -79,13 +80,14 @@ function App() {
           <Marquee />
           <Problem />
           <Method />
+          <DemoVideo />
           <DataSection />
           <Preview />
           <FoodGuidance />
           <Evidence />
           <FAQ />
           <CTA onStart={startScreening} />
-          <Footer />
+          <Footer onNavigate={goHome} onStart={startScreening} />
         </main>
       )}
 
@@ -96,7 +98,7 @@ function App() {
       {view === 'results' && result && (
         <>
           <ResultsView result={result} onRestart={startScreening} onHome={goHome} />
-          <Footer onNavigate={goHome} />
+          <Footer onNavigate={goHome} onStart={startScreening} />
         </>
       )}
 
