@@ -53,9 +53,9 @@ export default function FoodGuidance() {
             <div className="card overflow-hidden">
               <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
                 <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
-                  <Wallet size={13} className="text-teal-600" /> Budget picks
+                  <Wallet size={13} className="text-teal-600" /> Nutrient-dense picks
                 </div>
-                <span className="text-[10px] text-slate-400">Affordable nutrient density</span>
+                <span className="text-[10px] text-slate-400">Budget-aware, nutrient-dense</span>
               </div>
               <div className="divide-y divide-slate-100">
                 {budget.map((b) => (

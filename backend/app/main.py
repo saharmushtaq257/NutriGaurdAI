@@ -21,7 +21,7 @@ from .services import engine
 app = FastAPI(
     title="NutriGuard AI API",
     version="1.0.0",
-    description="Dietary diversity and food-affordability risk screening. Screening estimate only.",
+    description="Early nutritional risk screening from dietary intake patterns. Screening estimate only.",
 )
 
 # Local defaults plus any production frontend origins supplied at deploy time.

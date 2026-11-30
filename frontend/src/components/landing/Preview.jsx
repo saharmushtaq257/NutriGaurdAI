@@ -108,7 +108,7 @@ export default function Preview() {
 
                 <div className="mt-3 rounded-xl border border-slate-100 bg-white p-3">
                   <div className="flex items-center justify-between">
-                    <div className="text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-400">Affordable next steps</div>
+                    <div className="text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-400">Food-based next steps</div>
                     <span className="text-[9px] font-medium text-teal-600">View all</span>
                   </div>
                   <div className="mt-2 grid grid-cols-2 gap-2">

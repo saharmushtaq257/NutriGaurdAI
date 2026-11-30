@@ -208,7 +208,7 @@ export async function exportScreeningPdf(result) {
       text(safe(rec.text), { size: 9, gap: 1 })
       if (rec.tag) text(`Focus: ${safe(rec.tag)}`, { size: 8.5, tone: MUTED, gap: 1 })
       if (Array.isArray(rec.foods) && rec.foods.length) {
-        text(`Affordable options: ${rec.foods.map(safe).join(', ')}`, { size: 8.5, tone: MUTED, gap: 4 })
+        text(`Food options: ${rec.foods.map(safe).join(', ')}`, { size: 8.5, tone: MUTED, gap: 4 })
       }
     })
   }

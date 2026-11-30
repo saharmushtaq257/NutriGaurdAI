@@ -70,11 +70,11 @@
               affordability: 'sometimes', skip_meals: false, access: 'moderate', symptoms: [],
             }
             const d = await post('/api/screening', payload)
-            const ok = d.screen_basis === 'model_estimate' && d.model?.kind === 'trained_ml' && d.probability > 0
+            const ok = d.screen_basis === 'model_estimate' && d.model?.kind === 'trained_ml' && d.probability > 0 && (d.nutrient_risks?.length || 0) >= 6
             return {
               ok,
-              detail: `screen_basis: <code>${d.screen_basis}</code> · model: <code>${d.model?.kind}</code> · probability: <code>${(d.probability * 100).toFixed(1)}%</code> · risk: <code>${d.risk_level}</code> (${d.risk_score})`,
-              raw: { screen_basis: d.screen_basis, probability: d.probability, risk_level: d.risk_level, risk_score: d.risk_score, model: d.model, offline: d.offline },
+              detail: `screen_basis: <code>${d.screen_basis}</code> · model: <code>${d.model?.kind}</code> · probability: <code>${(d.probability * 100).toFixed(1)}%</code> · risk: <code>${d.risk_level}</code> (${d.risk_score}) · nutrients: <code>${d.nutrient_risks?.length || 0}</code>`,
+              raw: { screen_basis: d.screen_basis, probability: d.probability, risk_level: d.risk_level, risk_score: d.risk_score, nutrient_risks: d.nutrient_risks, model: d.model, offline: d.offline },
             }
           },
         },

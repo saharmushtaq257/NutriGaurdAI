@@ -23,12 +23,12 @@ frontend that consumes them.
 | Show **food groups you report** as transparent supporting context | Diagnose disease or a medical condition |
 | Include **food-affordability / food-insecurity** signals in the model inputs | Replace a clinical assessment or blood test |
 | Show the questionnaire factors that add context to the result | Prescribe supplements or treatment |
-| Suggest affordable foods from missing food groups | Claim clinical validation |
+| Suggest practical foods from missing food groups | Claim clinical validation |
 | Publish held-out test metrics and limitations | Claim 90% medical accuracy |
 
-The primary estimate comes from a model trained against a label built from food records. The claim
-on the website matches that label exactly: **low dietary diversity / food-affordability risk**.
-No deficiency claims are made anywhere in the product or the copy.
+The primary estimate comes from a model trained against a label built from food records. The website
+frames this as **early nutritional risk screening from dietary intake**: one overall risk band plus
+per-nutrient intake estimates. No deficiency claims are made anywhere in the product or the copy.
 
 ---
 
