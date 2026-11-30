@@ -22,6 +22,7 @@ const LABELS = {
   affordability: { never: 'Never', sometimes: 'Sometimes', often: 'Often' },
   access: { easy: 'Easy', moderate: 'Moderate', difficult: 'Difficult' },
   meals: { 1: '1 or fewer', 2: '2 meals', 3: '3 meals', 4: '4 or more' },
+  portion_size: { small: 'Small', medium: 'Medium', large: 'Large' },
 }
 const label = (key, value) => LABELS[key]?.[value] ?? value ?? '—'
 
@@ -35,6 +36,9 @@ const initial = {
   skip_meals: false,
   access: 'easy',
   symptoms: [],
+  // New optional fields for nutrient-specific screening. Old answers still work.
+  portion_size: 'medium',
+  supplement_use: false,
 }
 
 export default function ScreeningFlow({ onSubmit, onExit, loading }) {
@@ -206,7 +210,7 @@ export default function ScreeningFlow({ onSubmit, onExit, loading }) {
                     <div>
                       <div className="mb-5 flex items-start gap-2.5 rounded-xl bg-teal-50/70 px-4 py-3 text-[12px] leading-relaxed text-teal-900">
                         <Info size={15} className="mt-0.5 shrink-0 text-teal-600" />
-                        Select the food groups you eat <strong>regularly</strong> (most weeks). These are shown as transparent context alongside your model result.
+                        Select the food groups you eat <strong>regularly</strong> (most weeks). Portion size, frequency and supplement use help the nutrient-specific models estimate inadequate intake.
                       </div>
                       <div className="grid gap-2.5 sm:grid-cols-2">
                         {FOOD_GROUPS.map((g) => {
@@ -250,7 +254,23 @@ export default function ScreeningFlow({ onSubmit, onExit, loading }) {
                             <option value="rarely">Rarely</option>
                           </select>
                         </Field>
+                        <Field label="Typical portion size" hint="optional">
+                          <select value={form.portion_size} onChange={(e) => set('portion_size', e.target.value)} className="field">
+                            <option value="small">Small</option>
+                            <option value="medium">Medium (average)</option>
+                            <option value="large">Large</option>
+                          </select>
+                        </Field>
+                        <Field label="Multivitamin or supplements" hint="optional">
+                          <select value={form.supplement_use ? 'yes' : 'no'} onChange={(e) => set('supplement_use', e.target.value === 'yes')} className="field">
+                            <option value="no">No</option>
+                            <option value="yes">Yes, most days</option>
+                          </select>
+                        </Field>
                       </div>
+                      <p className="mt-3 text-[10.5px] leading-relaxed text-fog-400">
+                        Both questions are optional. Leaving the defaults keeps your answers compatible with earlier versions of the tool.
+                      </p>
                     </div>
                   )}
 
@@ -311,6 +331,8 @@ export default function ScreeningFlow({ onSubmit, onExit, loading }) {
                         <Summary label="Selected groups" value={form.food_groups.map((id) => FOOD_GROUPS.find((g) => g.id === id)?.label).filter(Boolean).join(', ')} wide />
                         <Summary label="Fruit & veg" value={label('fruits_veg', form.fruits_veg)} />
                         <Summary label="Protein foods" value={label('protein_frequency', form.protein_frequency)} />
+                        <Summary label="Typical portion" value={label('portion_size', form.portion_size)} />
+                        <Summary label="Supplements" value={form.supplement_use ? 'Most days' : 'No'} />
                       </ReviewSection>
 
                       <ReviewSection title="Access & context (secondary)" onEdit={() => jump(2)}>

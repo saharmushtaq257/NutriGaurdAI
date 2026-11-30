@@ -47,8 +47,9 @@ export default function DataSection() {
               </h2>
             </div>
             <p className="max-w-md text-[14.5px] leading-relaxed text-slate-600">
-              The label comes from actual food records, not opinions. Model inputs are limited to signals the
-              questionnaire can honestly collect.
+              The primary result now comes from eight nutrient-specific intake models. This section documents the
+              secondary overall-diversity model: its label comes from actual food records, and inputs are limited to
+              signals the questionnaire can honestly collect.
             </p>
           </div>
         </Reveal>
@@ -80,7 +81,7 @@ export default function DataSection() {
 
               <div className="mt-5 border-t border-slate-100 pt-4">
                 <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-                  <Target size={13} className="text-teal-600" /> Model inputs
+                  <Target size={13} className="text-teal-600" /> Diversity-model inputs (secondary)
                 </div>
                 <div className="mt-2.5 flex flex-wrap gap-1.5">
                   {features.map((f) => (
@@ -102,7 +103,7 @@ export default function DataSection() {
                   <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
                     <GitBranch size={13} className="text-teal-600" /> Held-out test set
                   </div>
-                  <h3 className="mt-1 text-[17px] font-semibold text-ink-900">Model comparison</h3>
+                  <h3 className="mt-1 text-[17px] font-semibold text-ink-900">Secondary diversity model</h3>
                 </div>
                 <span className="rounded-full border border-teal-100 bg-teal-50 px-2.5 py-1 text-[10px] font-semibold text-teal-700">n = 1,053</span>
               </div>

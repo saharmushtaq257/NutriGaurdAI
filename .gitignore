@@ -28,6 +28,7 @@ ml/outputs_diversity/*.csv
 *.joblib
 !ml/outputs/nutriguard_model.joblib
 !ml/outputs_diversity/nutriguard_diversity.joblib
+!ml/outputs_nutrients/nutriguard_nutrients.joblib
 *.h5
 
 # IDE

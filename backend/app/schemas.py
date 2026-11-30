@@ -30,6 +30,9 @@ class ScreeningRequest(BaseModel):
     skip_meals: bool = False
     access: Literal["easy", "moderate", "difficult"] = "easy"
     symptoms: List[str] = Field(default_factory=list)
+    # New optional fields for nutrient-specific models. Old clients keep working.
+    portion_size: Literal["small", "medium", "large"] = "medium"
+    supplement_use: bool = False
 
     @field_validator("food_groups")
     @classmethod
@@ -75,6 +78,9 @@ class NutrientRisk(BaseModel):
     coverage_pct: int
     missing_sources: List[str] = Field(default_factory=list)
     note: str
+    source: Literal["trained_nutrient_model", "intake_estimate"] = "intake_estimate"
+    probability: Optional[float] = Field(default=None, ge=0.0, le=1.0)
+    cycle: Optional[str] = None
 
 
 class ModelInfo(BaseModel):
@@ -96,6 +102,7 @@ class ScreeningResponse(BaseModel):
     target: str
     factors: List[Factor]
     nutrient_risks: List[NutrientRisk]
+    nutrient_basis: Literal["trained_nutrient_model", "intake_estimate"] = "intake_estimate"
     recommendations: List[Recommendation]
     model: ModelInfo
     disclaimer: str

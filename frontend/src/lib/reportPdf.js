@@ -106,7 +106,7 @@ export async function exportScreeningPdf(result) {
   const risk = safe(result.risk_level || 'Moderate')
   const score = Math.max(0, Math.min(100, Math.round(result.risk_score ?? 0)))
   const probability = result.probability == null ? null : Math.round(result.probability * 100)
-  const modelPrimary = result.screen_basis === 'model_estimate' && !result.offline
+  const nutrientPrimary = result.nutrient_basis === 'trained_nutrient_model'
   const tone = risk === 'High' ? RED : risk === 'Low' ? GREEN : AMBER
 
   const boxH = 122
@@ -118,7 +118,7 @@ export async function exportScreeningPdf(result) {
   page.drawText('YOUR SCREENING RESULT', { x: M + 14, y: y - 18, size: 8, font: bold, color: MUTED })
   page.drawText(`${risk} risk`, { x: M + 14, y: y - 48, size: 22, font: bold, color: tone })
   page.drawText(`Screening score: ${score} / 100`, { x: M + 14, y: y - 70, size: 9, font: regular, color: INK })
-  page.drawText(`Basis: ${modelPrimary ? 'Trained ML model' : 'Questionnaire rules'}`, {
+  page.drawText(`Basis: ${nutrientPrimary ? 'Trained nutrient models' : 'Intake estimates / questionnaire rules'}`, {
     x: M + 14, y: y - 84, size: 9, font: regular, color: INK,
   })
   page.drawText(`Food groups: ${Math.round(result.diversity_score ?? 0)} of 10 (${safe(result.diversity_band || 'Moderate')})`, {
@@ -132,9 +132,9 @@ export async function exportScreeningPdf(result) {
   // ---- current picture ----
   section('Your current screening picture')
   text(
-    modelPrimary
-      ? 'A trained model produced an early nutrition-risk estimate from demographics, meal pattern and supporting affordability context. The nutrient panel estimates inadequate intake from the foods you reported; affordability is secondary.'
-      : 'The trained model was unavailable, so transparent questionnaire rules produced this screening estimate. No model probability is shown.',
+    nutrientPrimary
+      ? 'Locally trained, nutrient-specific models produced the primary screening result from your reported diet, portion size, frequency, supplement use and demographics. Labels are based on dietary intake, not blood tests. Overall dietary diversity and affordability are secondary context.'
+      : 'Trained nutrient models were unavailable, so transparent intake estimates from your reported foods and questionnaire rules produced this result. Not a blood test or deficiency diagnosis.',
     { size: 9.5, gap: 4 },
   )
   const model = result.model || {}
@@ -143,7 +143,8 @@ export async function exportScreeningPdf(result) {
     `Model: ${model.name || 'NutriGuard rule engine'} (${model.kind === 'trained_ml' ? 'trained ML' : 'rules fallback'})`,
     `Model version: ${model.version || '1.0'}`,
     `Data basis: ${model.dataset || `NHANES / WDDS${result.offline ? ' - offline' : ''}`}`,
-    `Target: ${safe(result.target || 'low dietary diversity risk')}`,
+    `Nutrient basis: ${nutrientPrimary ? 'trained nutrient-specific models' : 'intake-pattern estimate'}`,
+    `Overall diversity model: ${safe(result.target || 'low dietary diversity risk')}`,
   ]
   if (metrics.precision != null || metrics.recall != null || metrics.roc_auc != null) {
     facts.push(
@@ -170,9 +171,11 @@ export async function exportScreeningPdf(result) {
   }
 
   // ---- nutrient intake risk ----
-  section('Nutrient intake risk - estimated from reported foods')
+  section('Nutrient intake risk - PRIMARY RESULT')
   text(
-    'These are intake-pattern estimates from the foods you reported. They are not blood tests, not nutrient levels in the body and not deficiency diagnoses.',
+    nutrientPrimary
+      ? 'One locally trained model per nutrient estimates the risk of inadequate dietary intake from your answers. Labels come from reported dietary intake, not blood tests. These are screening estimates, not deficiency diagnoses.'
+      : 'Trained nutrient models were unavailable, so these are intake-pattern estimates from the foods you reported. They are not blood tests, not nutrient levels in the body and not deficiency diagnoses.',
     { size: 9, gap: 3, tone: MUTED },
   )
   const nutrients = result.nutrient_risks || []
@@ -192,6 +195,10 @@ export async function exportScreeningPdf(result) {
       if (n.missing_sources?.length) {
         text(`Missing sources: ${n.missing_sources.map(safe).join(', ')}`, { size: 8.5, gap: 1, tone: MUTED, x: M + 12 })
       }
+      const basisLine = n.source === 'trained_nutrient_model'
+        ? `Source: trained intake-adequacy model (${Math.round((n.probability ?? 0) * 100)}% estimated risk of inadequate intake${n.cycle ? `, ${n.cycle}` : ''}).`
+        : 'Source: transparent intake estimate (trained model unavailable).'
+      text(basisLine, { size: 8.5, gap: 1, tone: MUTED, x: M + 12 })
       text(safe(n.note), { size: 8.5, gap: 3, tone: MUTED, x: M + 12, width: CONTENT_W - 12 })
     })
   }

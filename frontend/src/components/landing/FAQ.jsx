@@ -6,23 +6,23 @@ import Reveal from './Reveal'
 const items = [
   {
     q: 'Is this a medical diagnosis?',
-    a: 'No. NutriGuard is an early nutritional risk screening tool. A trained model estimates overall dietary risk, and a separate panel estimates inadequate intake of iron, folate, B12, vitamin D, calcium and vitamin A from the foods you report. It does not diagnose deficiencies, disease or any medical condition, and it is not a blood test. Always speak with a qualified healthcare professional about health concerns.',
+    a: 'No. NutriGuard is an early nutritional risk screening tool. Eight locally trained models estimate the risk of inadequate dietary intake for iron, folate, B12, vitamin D, vitamin C, vitamin A, B6 and calcium from the foods you report. Labels come from dietary intake, not blood tests. It does not diagnose deficiencies, disease or any medical condition. Always speak with a qualified healthcare professional about health concerns.',
   },
   {
     q: 'Is this AI or a rule score?',
-    a: 'AI first. When the API is available, the trained scikit-learn model provides the primary screening estimate, with its metrics published on this page. Transparent questionnaire rules take over only if the model or API is unavailable. We never describe the result as a medical prediction.',
+    a: 'AI first, locally. When the API is available, eight scikit-learn models — one per nutrient — provide the primary screening result, with metrics published in the model card and README. Transparent intake estimates and questionnaire rules take over only if the models or API are unavailable. No external AI service is used, and we never describe the result as a medical prediction.',
   },
   {
-    q: 'What does the primary model estimate?',
-    a: 'It estimates early dietary risk using a label of low dietary diversity: an average of four or fewer of eight food groups across two 24-hour recalls. It uses demographics, meal pattern and affordability context from NHANES, never the food groups used to build the label. The nutrient panel is a separate intake-pattern estimate from the foods you report.',
+    q: 'What do the nutrient models estimate?',
+    a: 'Each model estimates the risk that reported dietary intake falls below that nutrient’s EAR / adult reference value. The label is built from the average of two 24-hour dietary recalls — not from blood tests. Inputs are questionnaire-compatible: food groups, frequency, portion size, supplement use and basic demographics. The overall dietary-diversity band is secondary context.',
   },
   {
     q: 'Where does the training data come from?',
-    a: 'Public NHANES 2005–06 files from the US CDC: demographics (DEMO_D), two days of individual food records (DR1IFF_D and DR2IFF_D) and the food-security module (FSQ_D). Food records build the label; meal-timing metadata counts eating occasions. Food groups and nutrients are never model inputs, which prevents leakage.',
+    a: 'Public NHANES files from the US CDC. Iron, folate, B12, vitamin C, vitamin A and B6 use 2005–06; vitamin D and calcium use 2007–08 because the earlier total nutrient files lack vitamin D. Files include DEMO, DR1IFF, DR2IFF, DR1TOT, DR2TOT, FSQ and DSQ1, merged on SEQN. Two reliable recall days are required. Labels use dietary intake only — never blood tests or biomarkers.',
   },
   {
-    q: 'Why is the model recall 0.75 but precision 0.45?',
-    a: 'The threshold is tuned on training folds to catch more at-risk people while keeping precision near 0.45. Missing someone at risk is usually worse than an extra false alarm in a screening context. These numbers describe the trained model only and are published openly so you can judge the trade-off.',
+    q: 'Why do some nutrients show high recall but modest precision?',
+    a: 'Thresholds are tuned on training folds to catch more people with possible inadequate intake while keeping precision reasonable. Missing someone at risk is usually worse than an extra flag in screening. The nutrient models vary: vitamin C has ROC-AUC 0.785, while vitamin D is only 0.664 and B12 is weak. All metrics are published openly so you can judge the trade-off.',
   },
   {
     q: 'Does it work outside the United States?',
@@ -30,7 +30,7 @@ const items = [
   },
   {
     q: 'What happens if the API is unavailable?',
-    a: 'The frontend falls back to transparent questionnaire scoring. The screening still works, the model probability is shown as a dash, and the result is marked as offline rules so you always know which engine produced it.',
+    a: 'The frontend falls back to transparent intake estimates and questionnaire rules. The screening still works, model probabilities are shown as dashes, and the result is marked as offline rules so you always know which engine produced it.',
   },
   {
     q: 'Do you store my answers?',

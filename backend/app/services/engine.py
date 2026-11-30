@@ -11,9 +11,10 @@ The result is a SCREENING ESTIMATE. It is never a diagnosis.
 import json
 import os
 from pathlib import Path
-from typing import Optional
+from typing import List, Optional
 
-from .mapping import estimate_intakes, income_ratio_from_affordability, nutrient_risks
+from .mapping import (GROUP_LABELS, NUTRIENT_PANEL, estimate_intakes,
+                      income_ratio_from_affordability, nutrient_risks)
 from .recommendations import build_recommendations
 
 DISCLAIMER = (
@@ -88,6 +89,128 @@ def _load_artifact():
         _ARTIFACT = None
         print(f"[nutriguard] model artifact not loaded: {exc}")
     return _ARTIFACT
+
+
+# Nutrient-specific models trained on dietary intake (no biomarkers).
+NUTRIENT_DIR = Path(os.environ.get(
+    "NUTRIGUARD_NUTRIENT_DIR", Path(__file__).resolve().parents[3] / "ml" / "outputs_nutrients"
+))
+_NUTRIENT_ARTIFACT = None
+_NUTRIENT_LOADED = False
+
+# Broad WWEIA groups used by the nutrient models. Vegetables are one group in
+# NHANES 2005-08, so the three vegetable checkboxes map to the same feature.
+NUTRIENT_FG_COLS = [
+    "fg_dairy", "fg_meat", "fg_legumes", "fg_nuts", "fg_grains", "fg_fruit", "fg_vegetables"
+]
+PORTION_GRAMS = {"small": 120, "medium": 220, "large": 350}
+FREQUENCY_DAYS = {"daily": 2, "sometimes": 1, "rarely": 0}
+NUTRIENT_PRIORITY = ["iron_mg", "b12_mcg", "vitd_mcg", "folate_mcg"]
+
+
+def _load_nutrient_artifact():
+    """Load nutrient-specific intake-adequacy models once."""
+    global _NUTRIENT_ARTIFACT, _NUTRIENT_LOADED
+    if _NUTRIENT_LOADED:
+        return _NUTRIENT_ARTIFACT
+    _NUTRIENT_LOADED = True
+    path = NUTRIENT_DIR / "nutriguard_nutrients.joblib"
+    if not path.exists():
+        return None
+    try:
+        import joblib
+        _NUTRIENT_ARTIFACT = {"bundle": joblib.load(path), "path": str(path)}
+    except Exception as exc:  # pragma: no cover - defensive: never break the API
+        print(f"[nutriguard] nutrient models not loaded: {exc}")
+        _NUTRIENT_ARTIFACT = None
+    return _NUTRIENT_ARTIFACT
+
+
+def _nutrient_feature_row(req) -> dict:
+    """Map questionnaire answers onto the nutrient model feature space."""
+    groups = set(req.food_groups)
+    days = {col: 0 for col in NUTRIENT_FG_COLS}
+
+    def add(col, frequency):
+        days[col] = max(days[col], FREQUENCY_DAYS.get(frequency, 1))
+
+    if "dairy" in groups:
+        add("fg_dairy", req.protein_frequency)
+    if "meat" in groups:
+        add("fg_meat", req.protein_frequency)
+    if "legumes" in groups:
+        add("fg_legumes", req.protein_frequency)
+    if "nuts" in groups:
+        add("fg_nuts", "sometimes")
+    if "grains" in groups:
+        add("fg_grains", "sometimes")
+    if "fruit" in groups:
+        add("fg_fruit", req.fruits_veg)
+    if groups & {"dark_leafy", "vitamin_a", "other_veg"}:
+        add("fg_vegetables", req.fruits_veg)
+
+    row = {
+        "age": req.age,
+        "sex_female": 1 if req.sex == "female" else 0,
+        "education": req.education or 3,
+        "income_ratio": income_ratio_from_affordability(req.affordability),
+        "household_size": req.household_size or 4,
+        "meals_per_day": 5 if req.meals_per_day >= 4 else max(1, req.meals_per_day),
+        "portion_g": PORTION_GRAMS.get(req.portion_size, 220),
+        "supplement_use": 1 if req.supplement_use else 0,
+        "food_security": _food_security_score(req),
+        "food_group_count": len(groups),
+    }
+    for col in NUTRIENT_FG_COLS:
+        row[f"{col}_days"] = days[col]
+    return row
+
+
+def _model_nutrient_risks(req, artifact) -> Optional[List[dict]]:
+    """Use trained nutrient models when available; fall back to intake estimates."""
+    try:
+        import pandas as pd
+
+        bundle = artifact["bundle"]
+        features = bundle.get("features", [])
+        row = _nutrient_feature_row(req)
+        frame = pd.DataFrame([row]).reindex(columns=features)
+        fallback = {item["key"]: item for item in
+                    nutrient_risks(req.food_groups, req.fruits_veg, req.protein_frequency)}
+        panel_sources = {item["key"]: item for item in NUTRIENT_PANEL}
+        items = []
+        for key, spec in bundle["nutrients"].items():
+            prob = float(spec["model"].predict_proba(frame)[:, 1][0])
+            threshold = float(spec["threshold"])
+            band = "High" if prob >= threshold else ("Moderate" if prob >= 0.5 * threshold else "Low")
+            base = fallback.get(key, {})
+            sources = [GROUP_LABELS[s] for s in panel_sources.get(key, {}).get("sources", [])
+                       if s not in set(req.food_groups)]
+            note = spec.get("note") or (
+                "Trained model estimate of inadequate intake from your reported diet. "
+                "This is not a blood test or a deficiency diagnosis."
+            )
+            items.append({
+                "key": key,
+                "label": spec["label"],
+                "risk": band,
+                "estimated": base.get("estimated", 0.0),
+                "reference": spec["reference"] if not isinstance(spec["reference"], dict) else 0.0,
+                "unit": spec["unit"],
+                "coverage": base.get("coverage", 0.0),
+                "coverage_pct": base.get("coverage_pct", 0),
+                "missing_sources": sources[:3],
+                "note": note,
+                "source": "trained_nutrient_model",
+                "probability": round(prob, 3),
+                "cycle": spec.get("cycle"),
+            })
+        order = {key: i for i, key in enumerate(NUTRIENT_PRIORITY)}
+        items.sort(key=lambda x: (order.get(x["key"], 99), x["label"]))
+        return items
+    except Exception as exc:  # pragma: no cover - defensive: never break the API
+        print(f"[nutriguard] nutrient model inference failed, using intake estimate: {exc}")
+        return None
 
 
 def _rule_score(req) -> dict:
@@ -227,8 +350,21 @@ def _ml_result(req, artifact: dict) -> Optional[dict]:
 def screen(req) -> dict:
     """Primary result is the trained model when available; rules remain the fallback."""
     artifact = _load_artifact()
+    nutrient_artifact = _load_nutrient_artifact()
     rule = _rule_score(req)
     ml = _ml_result(req, artifact) if artifact else None
+    nutrient_items = (
+        _model_nutrient_risks(req, nutrient_artifact) if nutrient_artifact else None
+    )
+    if nutrient_items:
+        nutrient_basis = "trained_nutrient_model"
+    else:
+        nutrient_basis = "intake_estimate"
+        nutrient_items = nutrient_risks(req.food_groups, req.fruits_veg, req.protein_frequency)
+        for item in nutrient_items:
+            item["source"] = "intake_estimate"
+            item["probability"] = None
+            item["cycle"] = None
 
     # Transparent questionnaire context, always shown alongside the model estimate.
     diversity_score = len(req.food_groups)
@@ -248,9 +384,10 @@ def screen(req) -> dict:
             "dataset": "NHANES 2005–06 (two 24-hour recalls)",
             "metrics": _best_metrics(artifact.get("metrics")),
             "notes": (
-                "Primary early-risk estimate from the trained model. The nutrient panel "
-                "estimates inadequate intake from reported foods; affordability is secondary "
-                "context. Nothing here diagnoses a deficiency or disease."
+                "Nutrient-specific trained models are the primary screening output. The overall "
+                "dietary-diversity band below is secondary context. Nutrient risk is an estimate "
+                "of inadequate dietary intake, not a blood test or deficiency diagnosis. "
+                "Affordability is secondary context."
             ),
         }
         target = ml["target"]
@@ -279,7 +416,8 @@ def screen(req) -> dict:
         "probability": probability,
         "target": target,
         "factors": rule["factors"],
-        "nutrient_risks": nutrient_risks(req.food_groups, req.fruits_veg, req.protein_frequency),
+        "nutrient_risks": nutrient_items,
+        "nutrient_basis": nutrient_basis,
         "recommendations": build_recommendations(req.food_groups, req.affordability, req.meals_per_day),
         "model": model,
         "disclaimer": DISCLAIMER,
@@ -303,22 +441,32 @@ def _best_metrics(metrics: Optional[dict]) -> Optional[dict]:
 
 def model_card() -> dict:
     artifact = _load_artifact()
+    nutrient_artifact = _load_nutrient_artifact()
+    nutrient_bundle = (nutrient_artifact or {}).get("bundle") or {}
+    nutrient_models = nutrient_bundle.get("nutrients") or {}
     return {
-        "name": "NutriGuard AI screening model",
-        "version": "2.0",
-        "task": "Early nutritional risk screening from dietary intake patterns",
-        "dataset": "NHANES 2005–06 (two 24-hour recalls, demographics, food security)",
+        "name": "NutriGuard AI nutrient screening models",
+        "version": "3.0",
+        "task": "Nutrient-specific inadequate-intake screening from reported dietary intake",
+        "dataset": "NHANES 2005–06 (iron, folate, B12, vitamin C, vitamin A, B6) and 2007–08 (vitamin D, calcium); two 24-hour recalls",
         "trained": bool(artifact),
         "metrics": _best_metrics((artifact or {}).get("metrics")),
+        "nutrient_models_loaded": bool(nutrient_models),
+        "nutrient_count": len(nutrient_models),
+        "nutrient_metrics": nutrient_bundle.get("metrics") or {
+            key: spec.get("metrics") for key, spec in nutrient_models.items() if spec.get("metrics")
+        },
         "disclaimer": DISCLAIMER,
         "limitations": [
             "Screening estimate, not a diagnosis. No deficiency or disease is detected.",
-            "The trained model estimates early dietary risk from demographics, affordability and meal pattern; the offline fallback uses transparent rules.",
-            "Nutrient risks are intake-pattern estimates from reported food groups, not blood levels or biomarker predictions.",
+            "Eight locally trained logistic-regression models estimate INADEQUATE DIETARY INTAKE risk per nutrient; they do not predict blood levels or biomarkers.",
+            "Labels come from the average of two 24-hour dietary recalls compared with EAR / adult reference intake, not from lab tests.",
+            "Vitamin D and calcium use NHANES 2007–08 because the 2005–06 total nutrient files do not contain vitamin D intake.",
+            "Vitamin D dietary intake alone is below the reference for most people; sunlight, medication and medical conditions are not captured, so discrimination is modest (ROC-AUC ~0.66).",
+            "B12 and B6 models have weaker precision on this sample; treat their bands as weak signals, not reliable classifications.",
             "Affordability and access are secondary context, not the main prediction.",
-            "NHANES is a US sample with fortified foods; performance may differ elsewhere.",
-            "Meal-frequency answers are mapped to NHANES eating-occasion counts approximately.",
-            "The label averages two recall days, which reduces but does not remove day-to-day noise.",
+            "NHANES is a US sample with fortified foods; performance may differ elsewhere, including Pakistan.",
+            "Questionnaire answers (food groups, frequency, portion, supplements) are mapped approximately onto NHANES food-group features.",
             "Survey weights are not used, so results describe this sample, not national prevalence.",
         ],
     }

@@ -28,6 +28,7 @@ export const NUTRIENT_PANEL = [
   { key: 'vitd_mcg', label: 'Vitamin D', reference: 10, unit: 'mcg/day', sources: ['dairy', 'meat', 'oils'], note: 'Dietary sources only; sunlight and supplements are not included.' },
   { key: 'calcium_mg', label: 'Calcium', reference: 1000, unit: 'mg/day', sources: ['dairy', 'dark_leafy', 'nuts', 'legumes'] },
   { key: 'vita_rae', label: 'Vitamin A', reference: 700, unit: 'mcg RAE/day', sources: ['vitamin_a', 'dark_leafy', 'dairy', 'meat'] },
+  { key: 'b6_mg', label: 'Vitamin B6', reference: 1.1, unit: 'mg/day', sources: ['meat', 'legumes', 'grains', 'nuts'] },
 ]
 
 export const GROUP_LABELS = {
@@ -69,6 +70,7 @@ export function nutrientRisks(groups, fruitsVeg, proteinFrequency) {
       coverage: Math.round(ratio * 100) / 100,
       coverage_pct: Math.round(ratio * 100),
       missing_sources: missing, note,
+      source: 'intake_estimate', probability: null, cycle: null,
     }
   })
 }

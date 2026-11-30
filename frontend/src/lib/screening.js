@@ -141,6 +141,7 @@ export function localScreening(a) {
     target: 'low_dietary_diversity_risk',
     factors: factors.sort((x, y) => ({ high: 0, medium: 1, low: 2 }[x.severity] - { high: 0, medium: 1, low: 2 }[y.severity])),
     nutrient_risks: nutrientRisks(groups, a.fruits_veg, a.protein_frequency),
+    nutrient_basis: 'intake_estimate',
     recommendations: buildRecommendations(a, groups),
     model: {
       name: 'NutriGuard rule engine (fallback)',
@@ -148,7 +149,7 @@ export function localScreening(a) {
       kind: 'transparent_rules',
       dataset: 'WDDS-style food groups + HFIAS-style items',
       metrics: null,
-      notes: 'Fallback score comes from your questionnaire answers; no trained model is available offline. Screening only, not a diagnosis.',
+      notes: 'Trained nutrient-specific models are unavailable offline, so transparent intake estimates from your questionnaire answers are shown instead. Not a blood test, not a deficiency diagnosis. Affordability is secondary context.',
     },
     disclaimer: 'NutriGuard AI is a screening tool, not a medical diagnosis. Results are estimates from self-reported answers and do not diagnose any deficiency or disease. If you are concerned about your health, please consult a qualified healthcare professional.',
     offline: true,

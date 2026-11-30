@@ -1,0 +1,202 @@
+{
+  "iron_mg": {
+    "threshold": 0.27,
+    "precision": 0.361,
+    "recall": 0.943,
+    "f1": 0.522,
+    "pr_auc": 0.54,
+    "roc_auc": 0.773,
+    "confusion_matrix": [
+      [
+        246,
+        353
+      ],
+      [
+        12,
+        199
+      ]
+    ],
+    "n": 4050,
+    "n_train": 3240,
+    "n_test": 810,
+    "positive_rate": 0.26,
+    "cycle": "NHANES 2005\u20132006",
+    "label": "Iron",
+    "basis": "EAR adult (sex-specific)"
+  },
+  "folate_mcg": {
+    "threshold": 0.2,
+    "precision": 0.433,
+    "recall": 0.978,
+    "f1": 0.6,
+    "pr_auc": 0.678,
+    "roc_auc": 0.762,
+    "confusion_matrix": [
+      [
+        77,
+        412
+      ],
+      [
+        7,
+        314
+      ]
+    ],
+    "n": 4050,
+    "n_train": 3240,
+    "n_test": 810,
+    "positive_rate": 0.396,
+    "cycle": "NHANES 2005\u20132006",
+    "label": "Folate",
+    "basis": "EAR adult"
+  },
+  "b12_mcg": {
+    "threshold": 0.63,
+    "precision": 0.326,
+    "recall": 0.4,
+    "f1": 0.359,
+    "pr_auc": 0.333,
+    "roc_auc": 0.739,
+    "confusion_matrix": [
+      [
+        600,
+        95
+      ],
+      [
+        69,
+        46
+      ]
+    ],
+    "n": 4050,
+    "n_train": 3240,
+    "n_test": 810,
+    "positive_rate": 0.141,
+    "cycle": "NHANES 2005\u20132006",
+    "label": "Vitamin B12",
+    "basis": "EAR adult"
+  },
+  "vitc_mg": {
+    "threshold": 0.18,
+    "precision": 0.483,
+    "recall": 0.99,
+    "f1": 0.649,
+    "pr_auc": 0.756,
+    "roc_auc": 0.785,
+    "confusion_matrix": [
+      [
+        25,
+        404
+      ],
+      [
+        4,
+        377
+      ]
+    ],
+    "n": 4050,
+    "n_train": 3240,
+    "n_test": 810,
+    "positive_rate": 0.47,
+    "cycle": "NHANES 2005\u20132006",
+    "label": "Vitamin C",
+    "basis": "EAR adult (sex-specific)"
+  },
+  "vita_rae": {
+    "threshold": 0.15,
+    "precision": 0.557,
+    "recall": 1.0,
+    "f1": 0.715,
+    "pr_auc": 0.765,
+    "roc_auc": 0.731,
+    "confusion_matrix": [
+      [
+        7,
+        356
+      ],
+      [
+        0,
+        447
+      ]
+    ],
+    "n": 4050,
+    "n_train": 3240,
+    "n_test": 810,
+    "positive_rate": 0.552,
+    "cycle": "NHANES 2005\u20132006",
+    "label": "Vitamin A",
+    "basis": "EAR adult (sex-specific)"
+  },
+  "b6_mg": {
+    "threshold": 0.49,
+    "precision": 0.341,
+    "recall": 0.654,
+    "f1": 0.448,
+    "pr_auc": 0.458,
+    "roc_auc": 0.786,
+    "confusion_matrix": [
+      [
+        502,
+        172
+      ],
+      [
+        47,
+        89
+      ]
+    ],
+    "n": 4050,
+    "n_train": 3240,
+    "n_test": 810,
+    "positive_rate": 0.168,
+    "cycle": "NHANES 2005\u20132006",
+    "label": "Vitamin B6",
+    "basis": "EAR adult"
+  },
+  "vitd_mcg": {
+    "threshold": 0.11,
+    "precision": 0.93,
+    "recall": 0.996,
+    "f1": 0.962,
+    "pr_auc": 0.963,
+    "roc_auc": 0.664,
+    "confusion_matrix": [
+      [
+        0,
+        67
+      ],
+      [
+        4,
+        888
+      ]
+    ],
+    "n": 4791,
+    "n_train": 3832,
+    "n_test": 959,
+    "positive_rate": 0.93,
+    "cycle": "NHANES 2007\u20132008",
+    "label": "Vitamin D",
+    "basis": "RDA/AI; no EAR established"
+  },
+  "calcium_mg": {
+    "threshold": 0.19,
+    "precision": 0.555,
+    "recall": 0.97,
+    "f1": 0.706,
+    "pr_auc": 0.752,
+    "roc_auc": 0.745,
+    "confusion_matrix": [
+      [
+        83,
+        383
+      ],
+      [
+        15,
+        478
+      ]
+    ],
+    "n": 4791,
+    "n_train": 3832,
+    "n_test": 959,
+    "positive_rate": 0.514,
+    "cycle": "NHANES 2007\u20132008",
+    "label": "Calcium",
+    "basis": "EAR adult 19-50 (approximate)"
+  }
+}

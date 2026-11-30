@@ -23,6 +23,13 @@ BASE_ANSWERS = {
     "symptoms": [],
 }
 
+NUTRIENT_FEATURES = [
+    "age", "sex_female", "education", "income_ratio", "household_size",
+    "meals_per_day", "portion_g", "supplement_use", "food_security",
+    "food_group_count", "fg_dairy_days", "fg_meat_days", "fg_legumes_days",
+    "fg_nuts_days", "fg_grains_days", "fg_fruit_days", "fg_vegetables_days",
+]
+
 
 class FakeModel:
     """Always returns a high probability, regardless of input."""
@@ -31,12 +38,28 @@ class FakeModel:
         return np.array([[0.01, 0.99]])
 
 
+def fake_nutrient_artifact():
+    """A deterministic stand-in for the trained nutrient bundle."""
+    specs = {}
+    for key, label in [
+        ("iron_mg", "Iron"), ("folate_mcg", "Folate"), ("b12_mcg", "Vitamin B12"),
+        ("vitd_mcg", "Vitamin D"), ("vitc_mg", "Vitamin C"),
+        ("vita_rae", "Vitamin A"), ("b6_mg", "Vitamin B6"), ("calcium_mg", "Calcium"),
+    ]:
+        specs[key] = {
+            "model": FakeModel(), "threshold": 0.5, "label": label,
+            "reference": 10, "unit": "mg/day", "cycle": "d", "note": "",
+        }
+    return {"bundle": {"features": NUTRIENT_FEATURES, "nutrients": specs}}
+
+
 class HybridScreeningTests(unittest.TestCase):
     def test_direct_score_is_primary_when_model_is_unavailable(self):
         answers = {**BASE_ANSWERS, "food_groups": ["grains", "legumes", "fruit"]}
         req = ScreeningRequest(**answers)
 
-        with patch.object(engine, "_load_artifact", return_value=None):
+        with patch.object(engine, "_load_artifact", return_value=None), \
+             patch.object(engine, "_load_nutrient_artifact", return_value=None):
             result = engine.screen(req)
 
         self.assertEqual(result["screen_basis"], "questionnaire_score")
@@ -44,6 +67,8 @@ class HybridScreeningTests(unittest.TestCase):
         self.assertEqual(result["diversity_band"], "Low")
         self.assertIsNone(result["probability"])
         self.assertEqual(result["model"]["kind"], "rule_engine")
+        self.assertEqual(result["nutrient_basis"], "intake_estimate")
+        self.assertTrue(all(i["probability"] is None for i in result["nutrient_risks"]))
 
     def test_model_probability_drives_risk_band_when_available(self):
         answers = {
@@ -76,7 +101,8 @@ class HybridScreeningTests(unittest.TestCase):
             },
         }
 
-        with patch.object(engine, "_load_artifact", return_value=artifact):
+        with patch.object(engine, "_load_artifact", return_value=artifact), \
+             patch.object(engine, "_load_nutrient_artifact", return_value=None):
             result = engine.screen(req)
 
         self.assertGreater(result["probability"], 0.9)
@@ -95,7 +121,8 @@ class HybridScreeningTests(unittest.TestCase):
             "affordability": "often",
         }
         req = ScreeningRequest(**answers)
-        with patch.object(engine, "_load_artifact", return_value=None):
+        with patch.object(engine, "_load_artifact", return_value=None), \
+             patch.object(engine, "_load_nutrient_artifact", return_value=None):
             result = engine.screen(req)
 
         labels = [item["label"] for item in result["nutrient_risks"]]
@@ -106,6 +133,22 @@ class HybridScreeningTests(unittest.TestCase):
         self.assertTrue(b12["missing_sources"])
         self.assertTrue(any("dairy" in s or "meat" in s for s in b12["missing_sources"]))
         self.assertIn("not a diagnosis", result["model"]["notes"].lower())
+
+    def test_trained_nutrient_models_are_primary_when_available(self):
+        answers = {**BASE_ANSWERS, "food_groups": ["grains", "fruit"]}
+        req = ScreeningRequest(**answers)
+
+        with patch.object(engine, "_load_artifact", return_value=None), \
+             patch.object(engine, "_load_nutrient_artifact",
+                          return_value=fake_nutrient_artifact()):
+            result = engine.screen(req)
+
+        self.assertEqual(result["nutrient_basis"], "trained_nutrient_model")
+        self.assertEqual(len(result["nutrient_risks"]), 8)
+        for item in result["nutrient_risks"]:
+            self.assertEqual(item["source"], "trained_nutrient_model")
+            self.assertGreater(item["probability"], 0.9)
+            self.assertIn("not a blood test", item["note"].lower())
 
     def test_unknown_food_group_is_rejected(self):
         answers = {**BASE_ANSWERS, "food_groups": ["grains", "pizza"]}

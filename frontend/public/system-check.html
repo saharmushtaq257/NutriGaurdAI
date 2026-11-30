@@ -29,7 +29,7 @@
       <h1>NutriGuard AI — Live System Check</h1>
       <p class="sub">
         This page talks to the live backend on this same site. If all three checks pass, the
-        website, API and trained ML model are working together. No answers are stored.
+        website, API and the nutrient-specific trained models are working together. No answers are stored.
       </p>
       <div id="checks"></div>
       <p class="footer">
@@ -49,32 +49,34 @@
           },
         },
         {
-          name: '2. Trained AI/ML model loaded',
+          name: '2. Nutrient-specific trained models loaded',
           run: async () => {
             const d = await get('/api/model')
-            const ok = d.trained === true && d.version === '2.0' && Number(d.metrics?.roc_auc) > 0.7
+            const ok = d.nutrient_models_loaded === true && Number(d.nutrient_count) >= 8 && d.trained === true
             return {
               ok,
-              detail: `trained: <code>${d.trained}</code> · model version: <code>${d.version}</code> · ROC-AUC: <code>${d.metrics?.roc_auc}</code> · recall: <code>${d.metrics?.recall}</code><br>dataset: ${d.dataset}`,
+              detail: `nutrient models: <code>${d.nutrient_count}</code> · loaded: <code>${d.nutrient_models_loaded}</code><br>diversity ROC-AUC: <code>${d.metrics?.roc_auc}</code> · recall: <code>${d.metrics?.recall}</code><br>dataset: ${d.dataset}`,
               raw: d,
             }
           },
         },
         {
-          name: '3. Screening uses the model (end-to-end)',
+          name: '3. Screening uses nutrient models (end-to-end)',
           run: async () => {
             const payload = {
               age: 30, sex: 'female', household_size: 4, education: 3, meals_per_day: 3,
               food_groups: ['grains', 'legumes', 'fruit'],
               fruits_veg: 'sometimes', protein_frequency: 'sometimes',
               affordability: 'sometimes', skip_meals: false, access: 'moderate', symptoms: [],
+              portion_size: 'medium', supplement_use: false,
             }
             const d = await post('/api/screening', payload)
-            const ok = d.screen_basis === 'model_estimate' && d.model?.kind === 'trained_ml' && d.probability > 0 && (d.nutrient_risks?.length || 0) >= 6
+            const trainedNutrients = (d.nutrient_risks || []).filter((n) => n.source === 'trained_nutrient_model')
+            const ok = d.nutrient_basis === 'trained_nutrient_model' && trainedNutrients.length >= 8 && trainedNutrients.every((n) => typeof n.probability === 'number')
             return {
               ok,
-              detail: `screen_basis: <code>${d.screen_basis}</code> · model: <code>${d.model?.kind}</code> · probability: <code>${(d.probability * 100).toFixed(1)}%</code> · risk: <code>${d.risk_level}</code> (${d.risk_score}) · nutrients: <code>${d.nutrient_risks?.length || 0}</code>`,
-              raw: { screen_basis: d.screen_basis, probability: d.probability, risk_level: d.risk_level, risk_score: d.risk_score, nutrient_risks: d.nutrient_risks, model: d.model, offline: d.offline },
+              detail: `nutrient_basis: <code>${d.nutrient_basis}</code> · trained nutrients: <code>${trainedNutrients.length}</code> · overall diversity: <code>${d.diversity_band}</code> · risk: <code>${d.risk_level}</code> (${d.risk_score})`,
+              raw: { nutrient_basis: d.nutrient_basis, nutrient_risks: d.nutrient_risks, risk_level: d.risk_level, risk_score: d.risk_score, model: d.model, offline: d.offline },
             }
           },
         },

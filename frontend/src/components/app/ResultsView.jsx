@@ -73,9 +73,11 @@ export default function ResultsView({ result, onRestart, onHome }) {
             </div>
             <h1 className="mt-1.5 text-[26px] font-semibold tracking-tight text-ink-900 sm:text-[32px]">Your nutrition-risk result</h1>
             <p className="mt-1.5 max-w-xl text-[13.5px] text-fog-500">
-              {modelPrimary
-                ? 'A trained model provides the primary screening estimate; your questionnaire answers add transparent context. Screening only — not a medical diagnosis.'
-                : 'The trained model is unavailable, so transparent questionnaire rules provide the screening estimate. Screening only — not a medical diagnosis.'}
+              {result.nutrient_basis === 'trained_nutrient_model'
+                ? 'Trained nutrient-specific models provide the primary result. Overall dietary diversity is secondary context. Screening only — not a medical diagnosis.'
+                : modelPrimary
+                  ? 'The trained nutrient models are unavailable, so transparent intake estimates and questionnaire rules provide the result. Screening only — not a medical diagnosis.'
+                  : 'The trained models are unavailable, so transparent questionnaire rules provide the result. Screening only — not a medical diagnosis.'}
             </p>
           </div>
           <div className="flex items-center gap-2.5">
@@ -96,11 +98,74 @@ export default function ResultsView({ result, onRestart, onHome }) {
           </div>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-[300px_1fr] lg:grid-cols-[340px_1fr]">
+        {/* NUTRIENT-SPECIFIC RESULT - PRIMARY */}
+        <div className="card-light rounded-3xl p-6 sm:p-7">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-fog-500">Nutrient intake risk</span>
+                <span className={`rounded-full px-2.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-wide ${result.nutrient_basis === 'trained_nutrient_model' ? 'bg-teal-100 text-teal-700' : 'bg-slate-100 text-fog-600'}`}>
+                  {result.nutrient_basis === 'trained_nutrient_model' ? 'Primary - trained models' : 'Fallback - intake estimate'}
+                </span>
+              </div>
+              <h2 className="mt-1 text-[18px] font-semibold text-ink-900">Where your diet may fall short</h2>
+              <p className="mt-1.5 max-w-2xl text-[12.5px] leading-relaxed text-fog-500">
+                {result.nutrient_basis === 'trained_nutrient_model'
+                  ? 'One locally trained model per nutrient estimates the risk of inadequate dietary intake from your answers. Labels come from reported dietary intake, not blood tests. Screening only - not deficiency diagnoses.'
+                  : 'Trained nutrient models are unavailable here, so transparent intake estimates from your reported foods are shown. Not blood tests and not deficiency diagnoses.'}
+              </p>
+            </div>
+            <span className="text-[11px] text-fog-400">Adult dietary reference</span>
+          </div>
+
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {(result.nutrient_risks || []).map((n) => {
+              const tone = NUTRIENT[n.risk] || NUTRIENT.Moderate
+              return (
+                <motion.div
+                  key={n.key}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.35 }}
+                  className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-[13.5px] font-semibold text-ink-900">{n.label}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-wide ${tone.chip}`}>{n.risk} risk</span>
+                  </div>
+                  <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                    <div className={`h-1.5 rounded-full ${tone.bar}`} style={{ width: `${Math.min(100, Math.max(0, n.coverage_pct || 0))}%` }} />
+                  </div>
+                  <div className="mt-2 text-[11.5px] text-fog-500">
+                    {n.coverage_pct}% of reference ({n.estimated} / {n.reference} {n.unit})
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    <span className="rounded bg-white px-1.5 py-0.5 text-[9px] font-medium text-fog-500 ring-1 ring-slate-200">
+                      {n.source === 'trained_nutrient_model' ? `Model estimate ${Math.round((n.probability ?? 0) * 100)}%` : 'Intake estimate'}
+                    </span>
+                    {n.cycle && <span className="text-[9px] text-fog-400">{n.cycle}</span>}
+                  </div>
+                  {n.missing_sources?.length > 0 && (
+                    <div className="mt-2 text-[11px] leading-relaxed text-fog-400">
+                      Missing sources: {n.missing_sources.join(', ')}
+                    </div>
+                  )}
+                  <p className="mt-2 text-[11px] leading-relaxed text-fog-400">{n.note}</p>
+                </motion.div>
+              )
+            })}
+          </div>
+          <p className="mt-4 text-[10.5px] leading-relaxed text-fog-400">
+            Risk bands describe inadequate intake likelihood, not nutrient levels in your body. Sunlight, medication and medical conditions are not included.
+          </p>
+        </div>
+
+        {/* OVERALL DIVERSITY - SECONDARY CONTEXT */}
+        <div className="mt-5 grid gap-5 md:grid-cols-[300px_1fr] lg:grid-cols-[340px_1fr]">
           {/* score */}
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="card-light self-start rounded-3xl p-6">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-fog-500">Screening result</span>
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-fog-500">Overall diet diversity (secondary)</span>
               <span className={`rounded-full px-2.5 py-1 text-[10.5px] font-semibold ${s.chip}`}>{s.label}</span>
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -123,7 +188,7 @@ export default function ResultsView({ result, onRestart, onHome }) {
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
                   <div className="text-[34px] font-bold leading-none text-ink-900">{primaryScore}</div>
                   <div className="mt-1 text-[10.5px] text-fog-400">
-                    {modelPrimary ? 'primary model risk' : 'questionnaire score'}
+                    diversity context
                   </div>
                 </div>
               </div>
@@ -136,8 +201,8 @@ export default function ResultsView({ result, onRestart, onHome }) {
             </div>
 
             <div className="mt-4 space-y-2">
-              <Row icon={Cpu} label="Screen basis" value={modelPrimary ? 'Trained ML model' : 'Questionnaire rules'} />
-              <Row icon={TrendingUp} label="Model probability" value={result.probability == null ? '—' : `${Math.round(result.probability * 100)}%`} />
+              <Row icon={Cpu} label="Nutrient basis" value={result.nutrient_basis === 'trained_nutrient_model' ? '8 trained models' : 'Intake estimate'} />
+              <Row icon={TrendingUp} label="Diversity model" value={result.probability == null ? '—' : `${Math.round(result.probability * 100)}%`} />
               <Row icon={Leaf} label="Food groups" value={`${diversity} of 10`} />
               <Row icon={Database} label="Dataset" value={result.model?.dataset || 'NHANES / WDDS'} />
             </div>
@@ -148,7 +213,7 @@ export default function ResultsView({ result, onRestart, onHome }) {
             <div className="flex items-center justify-between">
               <div>
                 <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-fog-500">Contributing factors</div>
-                <h2 className="mt-1 text-[18px] font-semibold text-ink-900">Why this result</h2>
+                <h2 className="mt-1 text-[18px] font-semibold text-ink-900">Dietary patterns & context</h2>
               </div>
               <AlertTriangle size={18} className="text-amber-400" />
             </div>
@@ -174,53 +239,6 @@ export default function ResultsView({ result, onRestart, onHome }) {
               ))}
             </div>
           </motion.div>
-        </div>
-
-        {/* nutrient intake risk */}
-        <div className="mt-5 card-light rounded-3xl p-6 sm:p-7">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-fog-500">Nutrient intake risk</div>
-              <h2 className="mt-1 text-[18px] font-semibold text-ink-900">Where your diet may fall short</h2>
-              <p className="mt-1.5 max-w-2xl text-[12.5px] leading-relaxed text-fog-500">
-                Estimated from the foods you reported and how often you eat them. These are intake-pattern
-                estimates, not blood tests and not deficiency diagnoses.
-              </p>
-            </div>
-            <span className="text-[11px] text-fog-400">Adult reference intake</span>
-          </div>
-
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {(result.nutrient_risks || []).map((n) => {
-              const tone = NUTRIENT[n.risk] || NUTRIENT.Moderate
-              return (
-                <motion.div
-                  key={n.key}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.35 }}
-                  className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="text-[13.5px] font-semibold text-ink-900">{n.label}</span>
-                    <span className={`rounded-full px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-wide ${tone.chip}`}>{n.risk} risk</span>
-                  </div>
-                  <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
-                    <div className={`h-1.5 rounded-full ${tone.bar}`} style={{ width: `${Math.min(100, Math.max(0, n.coverage_pct || 0))}%` }} />
-                  </div>
-                  <div className="mt-2 text-[11.5px] text-fog-500">
-                    {n.coverage_pct}% of reference ({n.estimated} / {n.reference} {n.unit})
-                  </div>
-                  {n.missing_sources?.length > 0 && (
-                    <div className="mt-2 text-[11px] leading-relaxed text-fog-400">
-                      Missing sources: {n.missing_sources.join(', ')}
-                    </div>
-                  )}
-                  <p className="mt-2 text-[11px] leading-relaxed text-fog-400">{n.note}</p>
-                </motion.div>
-              )
-            })}
-          </div>
         </div>
 
         {/* recommendations */}

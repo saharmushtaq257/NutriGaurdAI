@@ -1,16 +1,18 @@
 import { Database, FlaskConical, GitBranch, ShieldAlert, Info } from 'lucide-react'
 import Reveal from './Reveal'
 
+// Worked example: the vitamin C intake-adequacy model. All eight nutrient
+// models have their own published metrics in ml/outputs_nutrients/metrics.json.
 const metrics = [
-  { k: 'Recall', v: 0.748, hint: 'of at-risk people, share correctly flagged', tone: 'bg-teal-500' },
-  { k: 'Precision', v: 0.452, hint: 'of flagged people, share truly at risk', tone: 'bg-mint-500' },
-  { k: 'F1 score', v: 0.564, hint: 'balance of precision and recall', tone: 'bg-teal-400' },
-  { k: 'ROC-AUC', v: 0.779, hint: 'overall ranking ability vs 0.5 chance', tone: 'bg-amber-400' },
+  { k: 'Recall', v: 0.990, hint: 'vitamin C model · at-risk share correctly flagged', tone: 'bg-teal-500' },
+  { k: 'Precision', v: 0.483, hint: 'vitamin C model · flagged share truly below reference', tone: 'bg-mint-500' },
+  { k: 'F1 score', v: 0.649, hint: 'vitamin C model · balance of precision and recall', tone: 'bg-teal-400' },
+  { k: 'ROC-AUC', v: 0.785, hint: 'vitamin C model · ranking ability vs 0.5 chance', tone: 'bg-amber-400' },
 ]
 
 const notes = [
-  { icon: Database, t: 'Data', d: 'Public NHANES 2005–06 two-day food records, demographics and the food-security module. Food records build the label; meal timing counts eating occasions. Food groups are never model inputs.' },
-  { icon: GitBranch, t: 'Model first', d: 'The trained model provides the primary early-risk estimate. The nutrient panel is an intake-pattern estimate from reported foods; affordability is secondary context.' },
+  { icon: Database, t: 'Dietary intake labels', d: 'Eight models use NHANES 2005–06 and 2007–08 two-day food records. Each label is inadequate intake versus EAR / adult reference — never a blood test or biomarker.' },
+  { icon: GitBranch, t: 'Nutrient models first', d: 'One trained model per nutrient (iron, B12, vitamin D, folate, vitamin C, vitamin A, B6, calcium) is the primary result. Overall diversity and affordability are secondary context.' },
   { icon: GitBranch, t: 'Baseline first', d: 'A transparent rule baseline is compared against logistic regression and random forest on a held-out 20% test set.' },
   { icon: FlaskConical, t: 'Reproducible', d: 'Fixed seed, one deterministic split, thresholds tuned on training folds only, metrics saved to JSON.' },
   { icon: ShieldAlert, t: 'Population mismatch', d: 'NHANES is a US sample with fortified foods; performance may differ in South Asia. Stated openly in the model card.' },
@@ -22,6 +24,7 @@ const limits = [
   'Two recall days reduce single-day noise but still do not fully capture usual intake.',
   'Survey weights are not applied, so this is not a national prevalence estimate.',
   'Nutrient risks estimate inadequate intake from reported foods; they are not blood tests or deficiency diagnoses.',
+  'Vitamin D (ROC-AUC 0.664) and B12 discriminate weakly; treat them as rough flags.',
   'Questionnaire habits are mapped onto model features with documented approximations.',
 ]
 
@@ -65,7 +68,7 @@ export default function Evidence() {
               <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
                 <div>
                   <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">Held-out test metrics</div>
-                  <div className="mt-0.5 text-[15.5px] font-semibold text-ink-900">Logistic regression · v2.0</div>
+                  <div className="mt-0.5 text-[15.5px] font-semibold text-ink-900">8 nutrient models · v3.0</div>
                 </div>
                 <span className="rounded-full border border-teal-100 bg-teal-50 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-wider text-teal-700">trained</span>
               </div>
@@ -100,7 +103,7 @@ export default function Evidence() {
               </div>
 
               <div className="grid grid-cols-3 divide-x divide-slate-100 border-t border-slate-100">
-                {[['Dataset', 'NHANES 2005–06'], ['Target', 'Low diversity'], ['Cohort', '5,265']].map(([k, v]) => (
+                {[['Dataset', 'NHANES 2005–08'], ['Target', 'Inadequate intake'], ['Cohort', '8,841']].map(([k, v]) => (
                   <div key={k} className="px-5 py-3.5">
                     <div className="font-mono text-[9px] uppercase tracking-wider text-slate-400">{k}</div>
                     <div className="mt-1 text-[11.5px] font-medium text-ink-800">{v}</div>
