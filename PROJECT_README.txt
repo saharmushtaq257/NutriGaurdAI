@@ -217,7 +217,8 @@ Important:
 - Frontend production build: passed.
 - Eight nutrient models trained from public NHANES files and saved.
 - /api/model: nutrient_models_loaded = true, nutrient_count = 8.
-- Live endpoints verified before the retrain; re-check after restart.
+- Live endpoints verified after the retrain: nutrient_basis =
+  trained_nutrient_model, 8 trained nutrient items returned.
 - GitHub repo: https://github.com/saharmushtaq257/NutriGaurdAI
 - Current branch: main.
 
