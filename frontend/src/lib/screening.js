@@ -1,0 +1,190 @@
+// Transparent fallback screening logic (used when the API is offline).
+// Mirrors the backend's rule engine: a WDDS-style dietary diversity score +
+// HFIAS-style food insecurity items + nutrient-adequacy proxies.
+// SCREENING ESTIMATE ONLY - NOT A MEDICAL DIAGNOSIS.
+
+export const FOOD_GROUPS = [
+  { id: 'grains', label: 'Grains & staples', example: 'Rice, roti, bread, maize, oats', nutrient: 'Energy, B vitamins' },
+  { id: 'legumes', label: 'Legumes & pulses', example: 'Lentils, beans, chickpeas', nutrient: 'Protein, iron, folate' },
+  { id: 'dairy', label: 'Dairy', example: 'Milk, yogurt, cheese', nutrient: 'Calcium, B12' },
+  { id: 'meat', label: 'Meat, fish & eggs', example: 'Chicken, fish, beef, eggs', nutrient: 'Protein, iron, B12' },
+  { id: 'dark_leafy', label: 'Dark leafy greens', example: 'Spinach, mustard greens, kale', nutrient: 'Iron, vitamin A, folate' },
+  { id: 'vitamin_a', label: 'Vitamin A rich fruit/veg', example: 'Carrot, pumpkin, mango, papaya', nutrient: 'Vitamin A' },
+  { id: 'other_veg', label: 'Other vegetables', example: 'Tomato, onion, okra, cabbage', nutrient: 'Fiber, vitamin C' },
+  { id: 'fruit', label: 'Fruit', example: 'Banana, apple, citrus, dates', nutrient: 'Vitamin C, fiber' },
+  { id: 'nuts', label: 'Nuts & seeds', example: 'Peanuts, almonds, sesame', nutrient: 'Healthy fats, zinc' },
+  { id: 'oils', label: 'Oils & fats', example: 'Cooking oil, ghee, butter', nutrient: 'Essential fats' },
+]
+
+export const GROUP_MAP = Object.fromEntries(FOOD_GROUPS.map((g) => [g.id, g]))
+
+export function localScreening(a) {
+  const groups = a.food_groups || []
+  const nGroups = groups.length
+  const factors = []
+  let score = 0
+
+  // 1. Dietary diversity (0-42) - WDDS style, 10 groups
+  const diversityRisk = Math.round(Math.max(0, (1 - nGroups / FOOD_GROUPS.length)) * 42)
+  score += diversityRisk
+  if (nGroups <= 3) {
+    factors.push({
+      name: 'Very low dietary diversity',
+      detail: `Only ${nGroups} of 10 food groups eaten regularly. Low diversity is strongly linked to inadequate micronutrient intake.`,
+      severity: 'high', weight: diversityRisk,
+    })
+  } else if (nGroups <= 5) {
+    factors.push({
+      name: 'Limited dietary diversity',
+      detail: `${nGroups} of 10 food groups eaten regularly. Adding 2-3 more groups would improve nutrient coverage.`,
+      severity: 'medium', weight: diversityRisk,
+    })
+  } else if (nGroups <= 7) {
+    factors.push({
+      name: 'Moderate dietary diversity',
+      detail: `${nGroups} of 10 food groups eaten regularly. Good base - a little more variety helps.`,
+      severity: 'low', weight: diversityRisk,
+    })
+  } else {
+    factors.push({
+      name: 'Good dietary diversity',
+      detail: `${nGroups} of 10 food groups eaten regularly.`,
+      severity: 'low', weight: diversityRisk,
+    })
+  }
+
+  // 2. Missing key protective groups (each 5)
+  const essential = [
+    ['legumes', 'legume/pulse group'],
+    ['dark_leafy', 'dark leafy greens'],
+    ['fruit', 'fruit group'],
+    ['meat', 'meat/fish/egg group'],
+  ]
+  for (const [id, label] of essential) {
+    if (!groups.includes(id)) {
+      score += 5
+      factors.push({
+        name: `No regular ${label}`,
+        detail: `This group is a key source of ${GROUP_MAP[id].nutrient}. ${GROUP_MAP[id].example} are affordable options.`,
+        severity: 'medium', weight: 5,
+      })
+    }
+  }
+
+  // 3. Fruit & vegetable frequency (0-10)
+  if (a.fruits_veg === 'rarely') {
+    score += 10
+    factors.push({ name: 'Rare fruit & vegetable intake', detail: 'Eating fruits and vegetables rarely reduces vitamin, mineral and fiber intake.', severity: 'high', weight: 10 })
+  } else if (a.fruits_veg === 'sometimes') {
+    score += 5
+    factors.push({ name: 'Occasional fruit & vegetable intake', detail: 'Fruit and vegetables a few times a week - aim for daily where affordable.', severity: 'medium', weight: 5 })
+  }
+
+  // 4. Affordability / food insecurity (0-22)
+  if (a.affordability === 'often') {
+    score += 14
+    factors.push({ name: 'Food affordability pressure', detail: 'Often unable to afford balanced meals. Food insecurity is a major driver of nutritional risk.', severity: 'high', weight: 14 })
+  } else if (a.affordability === 'sometimes') {
+    score += 7
+    factors.push({ name: 'Occasional affordability pressure', detail: 'Sometimes unable to afford balanced meals.', severity: 'medium', weight: 7 })
+  }
+  if (a.skip_meals) {
+    score += 8
+    factors.push({ name: 'Meals skipped due to cost', detail: 'Skipping meals because of cost or availability increases nutritional risk.', severity: 'high', weight: 8 })
+  }
+
+  // 5. Access (0-6)
+  if (a.access === 'difficult') {
+    score += 6
+    factors.push({ name: 'Limited fresh food access', detail: 'Difficulty accessing fresh food nearby limits dietary diversity.', severity: 'medium', weight: 6 })
+  } else if (a.access === 'moderate') {
+    score += 3
+  }
+
+  // 6. Meal frequency (0-8)
+  const meals = Number(a.meals_per_day || 3)
+  if (meals <= 1) {
+    score += 8
+    factors.push({ name: 'Very low meal frequency', detail: 'One or fewer meals a day can make nutrient needs hard to meet.', severity: 'high', weight: 8 })
+  } else if (meals === 2) {
+    score += 4
+    factors.push({ name: 'Low meal frequency', detail: 'Two meals a day may limit total nutrient intake.', severity: 'medium', weight: 4 })
+  }
+
+  // 7. Reported symptoms (0-8, context only)
+  const symptoms = a.symptoms || []
+  if (symptoms.length) {
+    score += Math.min(8, symptoms.length * 2)
+    factors.push({
+      name: 'Reported symptoms worth noting',
+      detail: `You reported: ${symptoms.join(', ')}. These are non-specific and not diagnostic, but can accompany poor nutritional status.`,
+      severity: 'medium', weight: Math.min(8, symptoms.length * 2),
+    })
+  }
+
+  score = Math.max(0, Math.min(100, Math.round(score)))
+  const risk_level = score >= 60 ? 'High' : score >= 32 ? 'Moderate' : 'Low'
+
+  return {
+    risk_level,
+    risk_score: score,
+    probability: Math.round((score / 100) * 1000) / 1000,
+    target: 'low_dietary_diversity_risk',
+    factors: factors.sort((x, y) => ({ high: 0, medium: 1, low: 2 }[x.severity] - { high: 0, medium: 1, low: 2 }[y.severity])),
+    recommendations: buildRecommendations(a, groups),
+    model: {
+      name: 'NutriGuard rule engine (fallback)',
+      version: '1.0-web',
+      kind: 'transparent_rules',
+      dataset: 'WDDS-style food groups + HFIAS-style items',
+      metrics: null,
+    },
+    disclaimer: 'NutriGuard AI is a screening tool, not a medical diagnosis. Results are estimates from self-reported answers and do not diagnose any deficiency or disease.',
+    offline: true,
+  }
+}
+
+function buildRecommendations(a, groups) {
+  const recs = []
+  if (!groups.includes('legumes')) recs.push({
+    title: 'Add affordable legumes 3-4x per week',
+    text: 'Lentils, chickpeas and beans are among the cheapest sources of protein, iron and folate. Dal, chana and bean curries count.',
+    tag: 'Budget protein', foods: ['Lentils (dal)', 'Chickpeas (chana)', 'Kidney beans'],
+  })
+  if (!groups.includes('dark_leafy')) recs.push({
+    title: 'Include dark leafy greens',
+    text: 'Spinach, mustard greens and other local greens are cheap, iron-rich and high in vitamin A and folate. Pair with vitamin C to improve iron absorption.',
+    tag: 'Micronutrients', foods: ['Spinach', 'Mustard greens', 'Amaranth leaves'],
+  })
+  if (!groups.includes('fruit') || a.fruits_veg === 'rarely') recs.push({
+    title: 'Add one fruit or vegetable daily',
+    text: 'Seasonal, local produce is usually the most affordable. Frozen or dried fruit also counts and reduces waste.',
+    tag: 'Diversity', foods: ['Banana', 'Guava', 'Seasonal citrus'],
+  })
+  if (!groups.includes('meat')) recs.push({
+    title: 'Choose a low-cost protein source',
+    text: 'Eggs, small fish, poultry offal and lentils are affordable, nutrient-dense protein options. Even 2-3 times a week helps.',
+    tag: 'Protein', foods: ['Eggs', 'Small fish', 'Chicken liver'],
+  })
+  if (!groups.includes('dairy')) recs.push({
+    title: 'Find a calcium source that fits your budget',
+    text: 'Milk, yogurt, small fish with bones, or fortified alternatives all contribute calcium. Choose what is available locally.',
+    tag: 'Calcium', foods: ['Yogurt', 'Milk', 'Small fish with bones'],
+  })
+  if (a.affordability !== 'never') recs.push({
+    title: 'Stretch your food budget',
+    text: 'Buy staples in bulk, plan meals around seasonal produce, cook in batches and reduce waste. Small, consistent changes add up.',
+    tag: 'Affordability', foods: ['Bulk rice/flour', 'Seasonal vegetables', 'Dried legumes'],
+  })
+  if (!groups.includes('nuts')) recs.push({
+    title: 'Use affordable nuts and seeds',
+    text: 'Peanuts and sesame are inexpensive and add healthy fats, zinc and protein. A small handful goes a long way.',
+    tag: 'Healthy fats', foods: ['Peanuts', 'Sesame', 'Sunflower seeds'],
+  })
+  if (recs.length < 3) recs.push({
+    title: 'Keep the variety going',
+    text: 'Your diet already covers many groups. Rotating foods within each group keeps nutrient intake broad over the week.',
+    tag: 'Maintenance', foods: ['Rotate staples', 'Try new vegetables', 'Mix protein sources'],
+  })
+  return recs.slice(0, 4)
+}

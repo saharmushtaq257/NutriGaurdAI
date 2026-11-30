@@ -21,8 +21,13 @@ coverage/
 # Data / models
 data/raw/
 data/processed/
+ml/nhanes_raw/
+ml/outputs/*.csv
+ml/outputs_diversity/*.csv
 *.pkl
 *.joblib
+!ml/outputs/nutriguard_model.joblib
+!ml/outputs_diversity/nutriguard_diversity.joblib
 *.h5
 
 # IDE

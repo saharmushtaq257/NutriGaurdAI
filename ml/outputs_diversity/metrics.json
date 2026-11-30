@@ -1,0 +1,75 @@
+{
+  "rule_baseline": {
+    "precision": 0.448,
+    "recall": 0.405,
+    "f1": 0.425,
+    "confusion_matrix": [
+      [
+        536,
+        212
+      ],
+      [
+        253,
+        172
+      ]
+    ],
+    "note": "income<1.3 (median 2.24) OR food_security>=2"
+  },
+  "logistic_regression": {
+    "threshold": 0.45,
+    "precision": 0.437,
+    "recall": 0.739,
+    "f1": 0.549,
+    "pr_auc": 0.482,
+    "roc_auc": 0.646,
+    "confusion_matrix": [
+      [
+        344,
+        404
+      ],
+      [
+        111,
+        314
+      ]
+    ]
+  },
+  "random_forest": {
+    "threshold": 0.43,
+    "precision": 0.434,
+    "recall": 0.727,
+    "f1": 0.544,
+    "pr_auc": 0.452,
+    "roc_auc": 0.62,
+    "confusion_matrix": [
+      [
+        345,
+        403
+      ],
+      [
+        116,
+        309
+      ]
+    ]
+  },
+  "info": {
+    "n_total": 5862,
+    "n_train": 4689,
+    "n_test": 1173,
+    "positive_rate": 0.362,
+    "cv_roc_auc": {
+      "logistic_regression": 0.653,
+      "random_forest": 0.637
+    },
+    "best_model": "logistic_regression",
+    "features": [
+      "age",
+      "sex_female",
+      "income_ratio",
+      "household_size",
+      "education",
+      "food_security"
+    ],
+    "label": "low dietary diversity (<=4 of 8 food groups)",
+    "data_source": "NHANES 2005-06 DR1IFF/DEMO/FSQ"
+  }
+}

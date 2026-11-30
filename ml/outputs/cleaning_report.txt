@@ -1,0 +1,14 @@
+DEMO_D participants: 10348
+DR1TOT_D: dropped 781 unreliable/incomplete recalls
+WARNING intake columns not found (skipped): ['DR1TVD']
+after joining dietary recall: 9169
+age >= 12: removed 2534
+implausible energy intake: removed 187
+pregnant at exam: removed 354
+iron_low (ferritin < 15 ng/mL (WHO)): measured=1879, low=293
+WARNING marker vitd_low: none of ['LBXVID'] found, skipped
+b12_low (serum B12 < 200 pg/mL): measured=5585, low=128
+folate_low (serum folate < 3 ng/mL): measured=5658, low=9
+WARNING marker b6_low: none of ['LBXB6', 'LBDB6'] found, skipped
+vita_low (retinol < 20 ug/dL): measured=5625, low=11
+vite_low (alpha-tocopherol < 500 ug/dL): measured=5625, low=56

@@ -1,0 +1,35 @@
+export const API_BASE =
+  import.meta.env.VITE_API_BASE?.replace(/\/$/, '') || 'http://127.0.0.1:8000'
+
+/**
+ * Ask the FastAPI backend for a screening result.
+ * Falls back to the transparent client-side rules if the API is unreachable,
+ * so the demo never breaks.
+ */
+export async function requestScreening(payload) {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 6000)
+  try {
+    const res = await fetch(`${API_BASE}/api/screening`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    })
+    if (!res.ok) throw new Error(`API ${res.status}`)
+    const data = await res.json()
+    return { ...data, offline: false }
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+export async function fetchModelCard() {
+  try {
+    const res = await fetch(`${API_BASE}/api/model`)
+    if (!res.ok) throw new Error('no model card')
+    return await res.json()
+  } catch {
+    return null
+  }
+}
