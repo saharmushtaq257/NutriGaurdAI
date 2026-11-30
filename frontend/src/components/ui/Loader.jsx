@@ -9,7 +9,7 @@ export function AppLoader() {
       className="fixed inset-0 z-[100] grid place-items-center bg-white"
       initial={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
     >
       <div className="pointer-events-none absolute inset-0 dot-grid opacity-40" />
       <div className="pointer-events-none absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-teal-100/50 blur-[90px]" />
@@ -33,7 +33,7 @@ export function AppLoader() {
             className="h-full rounded-full bg-gradient-to-r from-teal-500 to-mint-500"
             initial={{ width: '2%' }}
             animate={{ width: '100%' }}
-            transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
           />
         </div>
       </div>

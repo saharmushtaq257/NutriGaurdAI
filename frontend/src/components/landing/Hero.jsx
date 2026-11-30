@@ -12,20 +12,23 @@ const sev = {
   medium: 'bg-amber-50 text-amber-700 border-amber-100',
 }
 
-export default function Hero({ onStart }) {
+export default function Hero({ onStart, ready = true }) {
   const C = 2 * Math.PI * 42
   const reduce = useReducedMotion()
+  // the first-paint loader needs ~0.5s to fade out after `ready` flips
+  const offset = reduce ? 0 : 0.35
+  const ease = [0.25, 0.1, 0.25, 1]
 
-  // left copy slides in from the left; the preview slides in from the right
+  // Hold the entrance until the loader has cleared, so it is actually visible.
   const fade = (delay = 0) => ({
-    initial: { opacity: 0, x: reduce ? 0 : -46 },
-    animate: { opacity: 1, x: 0 },
-    transition: { duration: 0.75, delay, ease: [0.22, 1, 0.36, 1] },
+    initial: { opacity: 0, x: reduce ? 0 : -56 },
+    animate: ready ? { opacity: 1, x: 0 } : { opacity: 0, x: reduce ? 0 : -56 },
+    transition: { duration: 1.1, delay: ready ? delay + offset : 0, ease },
   })
   const fadeRight = (delay = 0) => ({
-    initial: { opacity: 0, x: reduce ? 0 : 70 },
-    animate: { opacity: 1, x: 0 },
-    transition: { duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] },
+    initial: { opacity: 0, x: reduce ? 0 : 90 },
+    animate: ready ? { opacity: 1, x: 0 } : { opacity: 0, x: reduce ? 0 : 90 },
+    transition: { duration: 1.2, delay: ready ? delay + offset : 0, ease },
   })
 
   return (

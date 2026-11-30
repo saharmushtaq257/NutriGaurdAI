@@ -32,7 +32,7 @@ function App() {
 
   useEffect(() => {
     if (!booting) return undefined
-    const timer = window.setTimeout(() => setBooting(false), 950)
+    const timer = window.setTimeout(() => setBooting(false), 420)
     return () => window.clearTimeout(timer)
   }, [booting])
 
@@ -76,7 +76,7 @@ function App() {
 
       {view === 'landing' && (
         <main>
-          <Hero onStart={startScreening} />
+          <Hero onStart={startScreening} ready={!booting} />
           <Marquee />
           <Problem />
           <Method />
