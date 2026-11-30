@@ -26,6 +26,13 @@ export default function Hero({ onStart }) {
       <div className="dot-grid absolute inset-0 opacity-60" />
       <div className="absolute -right-24 top-10 h-72 w-72 rounded-full bg-teal-200/30 blur-[90px]" />
       <div className="absolute -left-24 top-40 h-64 w-64 rounded-full bg-mint-200/30 blur-[90px]" />
+      <div className="absolute right-[12%] top-[18%] h-52 w-52 rounded-full bg-sky-100/40 blur-[80px]" />
+      <div className="absolute left-[38%] bottom-[8%] h-48 w-48 rounded-full bg-teal-100/50 blur-[80px]" />
+
+      {/* quiet concentric rings behind the product preview */}
+      <div className="hero-ring float-soft right-[6%] top-[14%] h-[420px] w-[420px] opacity-70" />
+      <div className="hero-ring float-slower right-[10%] top-[18%] h-[320px] w-[320px] opacity-60" />
+      <div className="hero-ring right-[14%] top-[22%] h-[220px] w-[220px] opacity-50" />
 
       <div className="shell relative grid items-center gap-12 py-16 lg:grid-cols-[1.02fr_0.98fr] lg:py-24">
         <div>
@@ -90,6 +97,15 @@ export default function Hero({ onStart }) {
           transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
           className="relative mx-auto w-full max-w-[480px]"
         >
+          <div className="float-soft absolute -left-5 top-12 z-10 hidden rounded-xl border border-teal-100 bg-white/85 px-3 py-2 shadow-lg shadow-teal-900/5 backdrop-blur-md sm:block">
+            <div className="text-[8px] font-semibold uppercase tracking-[0.14em] text-teal-600">Dataset</div>
+            <div className="mt-0.5 text-[11px] font-semibold text-ink-900">NHANES 2005–06</div>
+          </div>
+          <div className="float-slower absolute -right-4 bottom-16 z-10 hidden rounded-xl border border-teal-100 bg-white/85 px-3 py-2 shadow-lg shadow-teal-900/5 backdrop-blur-md sm:block">
+            <div className="text-[8px] font-semibold uppercase tracking-[0.14em] text-teal-600">Coverage</div>
+            <div className="mt-0.5 text-[11px] font-semibold text-ink-900">8 food groups</div>
+          </div>
+
           <div className="card relative overflow-hidden p-5 sm:p-6">
             <div className="flex items-center justify-between">
               <div>

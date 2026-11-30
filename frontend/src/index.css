@@ -83,13 +83,29 @@ button:disabled { cursor: not-allowed; }
 
 .shell { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 1.5rem; }
 
-/* soft page wash */
+/* soft, layered page wash */
 .page-wash {
   background:
-    radial-gradient(900px 460px at 85% -6%, rgba(20, 184, 166, 0.10), transparent 62%),
-    radial-gradient(700px 400px at 0% 4%, rgba(16, 185, 129, 0.07), transparent 58%),
+    radial-gradient(900px 460px at 85% -6%, rgba(20, 184, 166, 0.12), transparent 62%),
+    radial-gradient(700px 400px at 0% 4%, rgba(16, 185, 129, 0.09), transparent 58%),
+    radial-gradient(620px 520px at 50% 110%, rgba(94, 234, 212, 0.09), transparent 66%),
+    radial-gradient(420px 320px at 100% 55%, rgba(59, 130, 246, 0.045), transparent 65%),
+    linear-gradient(rgba(15, 118, 110, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 118, 110, 0.028) 1px, transparent 1px),
     #ffffff;
+  background-size: auto, auto, auto, auto, 52px 52px, 52px 52px, auto;
 }
+
+.hero-ring {
+  position: absolute;
+  border: 1px solid rgba(20, 184, 166, 0.16);
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+@keyframes float-soft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+.float-soft { animation: float-soft 6s ease-in-out infinite; }
+.float-slower { animation: float-soft 8s ease-in-out infinite; animation-delay: -3s; }
 
 .dot-grid {
   background-image: radial-gradient(circle at 1px 1px, rgba(15, 118, 110, 0.13) 1px, transparent 0);
@@ -215,7 +231,7 @@ button:disabled { cursor: not-allowed; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .float-slow, .float-slower, .marquee-track, .rise, .ticker-dot,
+  .float-soft, .float-slower, .float-slow, .marquee-track, .rise, .ticker-dot,
   .spin, .shimmer::after, .orbit, .breathe, .dot-bounce, .scroll-line, .btn-sweep::after {
     animation: none !important;
     transition: none !important;

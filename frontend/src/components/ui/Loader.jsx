@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { Activity, Check, ShieldCheck } from 'lucide-react'
+import { Check, ShieldCheck } from 'lucide-react'
 
 /** Brief brand loader shown once on first paint. */
 export function AppLoader() {
@@ -18,8 +18,8 @@ export function AppLoader() {
         <div className="relative grid h-16 w-16 place-items-center">
           <span className="orbit absolute inset-0 rounded-full border border-dashed border-teal-300" />
           <span className="breathe absolute inset-3 rounded-full bg-teal-100" />
-          <span className="relative grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-teal-500 to-mint-500 text-white shadow-lg shadow-teal-500/25">
-            <Activity size={20} strokeWidth={2.5} />
+          <span className="relative grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-teal-700 to-teal-600 text-white shadow-lg shadow-teal-700/25">
+            <img src="/logo.png" alt="" className="h-9 w-9 object-contain" />
           </span>
         </div>
 
@@ -74,8 +74,8 @@ export function ScreeningLoader() {
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
       >
         <div className="flex items-center gap-3">
-          <span className="spin grid h-10 w-10 place-items-center rounded-xl border-2 border-teal-100 border-t-teal-500">
-            <span className="h-2 w-2 rounded-full bg-teal-500" />
+          <span className="spin grid h-10 w-10 place-items-center rounded-xl border-2 border-teal-100 border-t-teal-600">
+            <img src="/logo.png" alt="" className="h-7 w-7 object-contain" />
           </span>
           <div>
             <div className="text-[15px] font-semibold text-ink-900">Screening your answers</div>
