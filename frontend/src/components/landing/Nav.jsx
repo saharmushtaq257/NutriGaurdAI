@@ -89,10 +89,10 @@ export default function Nav({ onStart, onHome, solid = false }) {
                 : 'border-teal-200/50 shadow-[0_14px_36px_-24px_rgba(6,18,25,.18)] backdrop-blur-xl'
             }`}
           >
-            <button onClick={onHome} className="group flex cursor-pointer items-center gap-2.5" aria-label="NutriGuard AI home">
+            <button onClick={onHome} className="group flex cursor-pointer items-center gap-1.5" aria-label="NutriGuard AI home">
               <img src="/logo.png" alt="" className="h-9 w-9 object-contain transition-transform duration-300 group-hover:-rotate-6" />
               <span className="text-left leading-none">
-                <span className="block whitespace-nowrap font-sans text-[18px] font-medium tracking-tight text-ink-900 transition-colors group-hover:text-teal-700">
+                <span className="block whitespace-nowrap font-sans text-[18px] font-bold tracking-tight text-ink-900 transition-colors group-hover:text-teal-700">
                   NutriGuard <span className="text-teal-600">AI</span>
                 </span>
                 <span className="mt-1 hidden text-[8.5px] font-semibold uppercase tracking-[0.2em] text-slate-500 sm:block">Risk screening</span>
@@ -122,12 +122,10 @@ export default function Nav({ onStart, onHome, solid = false }) {
             <div className="hidden items-center justify-end lg:flex">
               <button
                 onClick={onStart}
-                className="group inline-flex cursor-pointer items-center gap-3 self-center rounded-xl bg-gradient-to-br from-teal-600 to-teal-500 px-5 py-2.5 text-[13px] font-semibold leading-none text-white shadow-[0_10px_22px_-12px_rgba(13,148,136,.85)] transition hover:-translate-y-0.5 hover:from-teal-700 hover:to-teal-600"
+                className="group inline-flex cursor-pointer items-center gap-2 self-center rounded-full bg-gradient-to-br from-teal-600 to-teal-500 px-5 py-2.5 text-[13px] font-semibold leading-none text-white shadow-[0_10px_22px_-12px_rgba(13,148,136,.85)] transition hover:-translate-y-0.5 hover:from-teal-700 hover:to-teal-600"
               >
                 <span className="whitespace-nowrap">Start screening</span>
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-white/15 transition-colors group-hover:bg-white/25">
-                  <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-0.5" />
-                </span>
+                <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-0.5" />
               </button>
             </div>
 
@@ -174,7 +172,7 @@ export default function Nav({ onStart, onHome, solid = false }) {
                   ))}
                   <button
                     onClick={() => { setOpen(false); onStart() }}
-                    className="mt-2 inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-teal-600 to-teal-500 px-4 py-2.5 text-[13px] font-semibold text-white shadow-[0_10px_22px_-12px_rgba(13,148,136,.85)]"
+                    className="mt-2 inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-br from-teal-600 to-teal-500 px-4 py-2.5 text-[13px] font-semibold text-white shadow-[0_10px_22px_-12px_rgba(13,148,136,.85)]"
                   >
                     <span>Start screening</span> <ArrowRight size={15} />
                   </button>

@@ -19,7 +19,7 @@ export default function DemoVideo() {
   const [playing, setPlaying] = useState(false)
   const [muted, setMuted] = useState(true)
   const [current, setCurrent] = useState(0)
-  const [duration, setDuration] = useState(23.3)
+  const [duration, setDuration] = useState(21.2)
 
   useEffect(() => {
     const v = videoRef.current
@@ -50,7 +50,7 @@ export default function DemoVideo() {
   }
 
   const pct = duration ? Math.min(100, (current / duration) * 100) : 0
-  const step = Math.min(6, Math.floor((current / (duration || 23.3)) * 6) + 1)
+  const step = Math.min(6, Math.floor((current / (duration || 21.2)) * 6) + 1)
 
   return (
     <section id="demo" className="relative overflow-hidden bg-white py-20 sm:py-24">
@@ -87,7 +87,7 @@ export default function DemoVideo() {
               onClick={toggle}
               onPlay={() => setPlaying(true)}
               onPause={() => setPlaying(false)}
-              onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 23.3)}
+              onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 21.2)}
               onTimeUpdate={(e) => setCurrent(e.currentTarget.currentTime)}
               className="h-full w-full cursor-pointer object-cover"
               aria-label="NutriGuard AI product walkthrough"
