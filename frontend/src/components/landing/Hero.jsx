@@ -1,11 +1,5 @@
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, BarChart3, CheckCircle2, Clock, ShieldCheck, Sparkles } from 'lucide-react'
-
-const fade = (delay = 0) => ({
-  initial: { opacity: 0, y: 20 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] },
-})
 
 const factors = [
   { name: 'Limited dietary diversity', note: '4 of 10 food groups', sev: 'high' },
@@ -20,6 +14,19 @@ const sev = {
 
 export default function Hero({ onStart }) {
   const C = 2 * Math.PI * 42
+  const reduce = useReducedMotion()
+
+  // left copy slides in from the left; the preview slides in from the right
+  const fade = (delay = 0) => ({
+    initial: { opacity: 0, x: reduce ? 0 : -46 },
+    animate: { opacity: 1, x: 0 },
+    transition: { duration: 0.75, delay, ease: [0.22, 1, 0.36, 1] },
+  })
+  const fadeRight = (delay = 0) => ({
+    initial: { opacity: 0, x: reduce ? 0 : 70 },
+    animate: { opacity: 1, x: 0 },
+    transition: { duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] },
+  })
 
   return (
     <section className="page-wash relative overflow-hidden pt-[70px]">
@@ -92,9 +99,7 @@ export default function Hero({ onStart }) {
 
         {/* product preview */}
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+          {...fadeRight(0.1)}
           className="relative mx-auto w-full max-w-[480px]"
         >
           <div className="float-soft absolute -left-5 top-12 z-10 hidden rounded-xl border border-teal-100 bg-white/85 px-3 py-2 shadow-lg shadow-teal-900/5 backdrop-blur-md sm:block">
