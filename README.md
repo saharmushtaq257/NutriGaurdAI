@@ -52,6 +52,19 @@ and the result is marked **Offline rules**.
 
 Interactive API docs: <http://127.0.0.1:8000/docs>
 
+### Live verification and PDF export
+
+- `frontend/public/system-check.html` (served at `/system-check.html`) runs three live
+  checks in the browser: `/api/health`, `/api/model`, and a real `POST /api/screening`.
+  All three show **PASS** when the website, API and trained model are working together.
+- The result page has a **Download PDF** button (`frontend/src/lib/reportPdf.js`) that
+  exports a branded report with the current risk level, model probability, screen basis,
+  contributing factors, recommended next steps, model card and disclaimer. The `pdf-lib`
+  dependency is dynamically imported, so it only loads on click.
+- No external AI service is used. There is no Gemini/OpenAI/Anthropic key or paid API call:
+  prediction runs locally from `ml/outputs_diversity/nutriguard_diversity.joblib` inside
+  our own FastAPI backend. CDC NHANES files were downloaded once for training only.
+
 Quick checks:
 
 ```bash
@@ -251,8 +264,13 @@ Other endpoints:
 | --- | --- | --- |
 | GET | `/api/health` | Service status + whether a trained model is loaded |
 | GET | `/api/model` | Model card: task, metrics, limitations |
-| GET | `/api/food-groups` | Questionnaire food-group catalogue |
+| GET | `/api/food-groups` | Questionnaire food-group catalogue (available; the current UI hard-codes the same list) |
 | GET | `/docs` | OpenAPI documentation |
+
+The website calls `POST /api/screening` when a questionnaire is submitted; `frontend/src/lib/api.js`
+uses a same-origin `API_BASE` by default (Vite proxies `/api` to the backend in development), so one
+public URL can serve both the app and the model. For split hosting, set `VITE_API_BASE` on the
+frontend and `NUTRIGUARD_CORS_ORIGINS` on the backend.
 
 Validation is strict: unknown food-group ids, out-of-range ages and invalid enums return **HTTP 422**.
 
