@@ -10,7 +10,7 @@ const metrics = [
 
 const notes = [
   { icon: Database, t: 'Data', d: 'Public NHANES 2005–06 two-day food records, demographics and the food-security module. Food records build the label; meal timing counts eating occasions. Food groups are never model inputs.' },
-  { icon: GitBranch, t: 'Model first', d: 'The trained model provides the primary screening estimate. Your food groups and affordability answers stay visible as transparent questionnaire context.' },
+  { icon: GitBranch, t: 'Model first', d: 'The trained model provides the primary early-risk estimate. The nutrient panel is an intake-pattern estimate from reported foods; affordability is secondary context.' },
   { icon: GitBranch, t: 'Baseline first', d: 'A transparent rule baseline is compared against logistic regression and random forest on a held-out 20% test set.' },
   { icon: FlaskConical, t: 'Reproducible', d: 'Fixed seed, one deterministic split, thresholds tuned on training folds only, metrics saved to JSON.' },
   { icon: ShieldAlert, t: 'Population mismatch', d: 'NHANES is a US sample with fortified foods; performance may differ in South Asia. Stated openly in the model card.' },
@@ -21,6 +21,7 @@ const limits = [
   'NHANES is a US sample; dietary patterns differ elsewhere.',
   'Two recall days reduce single-day noise but still do not fully capture usual intake.',
   'Survey weights are not applied, so this is not a national prevalence estimate.',
+  'Nutrient risks estimate inadequate intake from reported foods; they are not blood tests or deficiency diagnoses.',
   'Questionnaire habits are mapped onto model features with documented approximations.',
 ]
 
@@ -44,7 +45,7 @@ export default function Evidence() {
                 <ShieldAlert size={14} /> Scope of the claim
               </div>
               <p className="mt-2 text-[12.5px] leading-relaxed text-amber-900/80">
-                NutriGuard estimates the likelihood of <strong className="font-semibold text-amber-900">low dietary diversity and food-affordability risk</strong>.
+                NutriGuard estimates the likelihood of <strong className="font-semibold text-amber-900">inadequate nutrient intake from dietary patterns</strong>.
                 It does not diagnose vitamin or mineral deficiencies, and it is not a substitute for clinical assessment.
               </p>
             </div>

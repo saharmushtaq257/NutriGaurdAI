@@ -1,6 +1,7 @@
 // Transparent fallback screening logic (used when the API or trained model is offline).
 // The live API's trained model is primary; this WDDS/HFIAS-style rule scorer is the
 // documented fallback. Probability is null offline. SCREENING ESTIMATE ONLY - NOT A DIAGNOSIS.
+import { nutrientRisks } from './nutrients'
 
 export const FOOD_GROUPS = [
   { id: 'grains', label: 'Grains & staples', example: 'Rice, roti, bread, maize, oats', nutrient: 'Energy, B vitamins' },
@@ -81,25 +82,25 @@ export function localScreening(a) {
     factors.push({ name: 'Occasional fruit & vegetable intake', detail: 'Fruit and vegetables a few times a week — aim for daily where affordable.', severity: 'medium', weight: 5 })
   }
 
-  // 4. Affordability / food insecurity (0-22)
+  // 4. Affordability / access are secondary context, not the main prediction.
   if (a.affordability === 'often') {
-    score += 14
-    factors.push({ name: 'Food affordability pressure', detail: 'Often unable to afford balanced meals. Food insecurity is a known driver of dietary risk.', severity: 'high', weight: 14 })
+    score += 6
+    factors.push({ name: 'Food affordability pressure (secondary)', detail: 'Often unable to afford balanced meals. This can shape food choices but is not the main prediction.', severity: 'low', weight: 6 })
   } else if (a.affordability === 'sometimes') {
-    score += 7
-    factors.push({ name: 'Occasional affordability pressure', detail: 'Sometimes unable to afford balanced meals.', severity: 'medium', weight: 7 })
+    score += 3
+    factors.push({ name: 'Occasional affordability pressure (secondary)', detail: 'Sometimes unable to afford balanced meals. Supporting context only.', severity: 'low', weight: 3 })
   }
   if (a.skip_meals) {
-    score += 8
-    factors.push({ name: 'Meals skipped due to cost', detail: 'Skipping meals because of cost or availability can increase dietary risk.', severity: 'high', weight: 8 })
+    score += 4
+    factors.push({ name: 'Meals skipped due to cost (secondary)', detail: 'Skipping meals for cost or availability can reduce total intake. Supporting context only.', severity: 'low', weight: 4 })
   }
 
-  // 5. Access (0-6)
+  // 5. Access (secondary context)
   if (a.access === 'difficult') {
-    score += 6
-    factors.push({ name: 'Limited fresh food access', detail: 'Difficulty accessing fresh food nearby limits dietary diversity.', severity: 'medium', weight: 6 })
-  } else if (a.access === 'moderate') {
     score += 3
+    factors.push({ name: 'Limited fresh food access (secondary)', detail: 'Difficulty accessing fresh food nearby can limit choices. Supporting context only.', severity: 'low', weight: 3 })
+  } else if (a.access === 'moderate') {
+    score += 1
   }
 
   // 6. Meal frequency (0-8)
@@ -139,6 +140,7 @@ export function localScreening(a) {
     probability: null,
     target: 'low_dietary_diversity_risk',
     factors: factors.sort((x, y) => ({ high: 0, medium: 1, low: 2 }[x.severity] - { high: 0, medium: 1, low: 2 }[y.severity])),
+    nutrient_risks: nutrientRisks(groups, a.fruits_veg, a.protein_frequency),
     recommendations: buildRecommendations(a, groups),
     model: {
       name: 'NutriGuard rule engine (fallback)',
@@ -146,7 +148,7 @@ export function localScreening(a) {
       kind: 'transparent_rules',
       dataset: 'WDDS-style food groups + HFIAS-style items',
       metrics: null,
-      notes: 'Fallback score comes from your questionnaire answers; no trained model is available offline.',
+      notes: 'Fallback score comes from your questionnaire answers; no trained model is available offline. Screening only, not a diagnosis.',
     },
     disclaimer: 'NutriGuard AI is a screening tool, not a medical diagnosis. Results are estimates from self-reported answers and do not diagnose any deficiency or disease. If you are concerned about your health, please consult a qualified healthcare professional.',
     offline: true,

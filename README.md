@@ -1,12 +1,14 @@
 # NutriGuard AI
 
-**Dietary-diversity and food-affordability risk screening.**
+**Early nutritional risk screening from dietary intake.**
 A screening estimate — **not** a medical diagnosis.
 
 NutriGuard AI is a working full-stack screening tool. A short questionnaire is validated by a
-FastAPI backend and scored by a scikit-learn model trained on public NHANES data. Food-group
-counts and affordability answers stay visible as transparent questionnaire context. Results
-include the factors behind the band and affordable, food-group-level next steps.
+FastAPI backend and scored by a scikit-learn model trained on public NHANES data. The result
+shows one early-risk band plus per-nutrient intake estimates (iron, folate, B12, vitamin D,
+calcium and vitamin A) derived from the foods a person reports. Affordability and access are
+secondary context, not the main prediction. Results include the factors behind the band and
+food-based next steps.
 
 The repository ships with the trained model, the cleaning report, the evaluation metrics, and the
 frontend that consumes them.
@@ -59,8 +61,12 @@ Interactive API docs: <http://127.0.0.1:8000/docs>
   All three show **PASS** when the website, API and trained model are working together.
 - The result page has a **Download PDF** button (`frontend/src/lib/reportPdf.js`) that
   exports a branded report with the current risk level, model probability, screen basis,
-  contributing factors, recommended next steps, model card and disclaimer. The `pdf-lib`
-  dependency is dynamically imported, so it only loads on click.
+  nutrient intake estimates, contributing factors, recommended next steps, model card and
+  disclaimer. The `pdf-lib` dependency is dynamically imported, so it only loads on click.
+- `nutrient_risks` in the API response are **intake-pattern estimates** from reported food
+  groups (`backend/app/services/mapping.py`, mirrored in `frontend/src/lib/nutrients.js`).
+  They flag possible inadequate intake against approximate adult reference values. They are
+  not blood tests, not biomarker predictions and not deficiency diagnoses.
 - No external AI service is used. There is no Gemini/OpenAI/Anthropic key or paid API call:
   prediction runs locally from `ml/outputs_diversity/nutriguard_diversity.joblib` inside
   our own FastAPI backend. CDC NHANES files were downloaded once for training only.

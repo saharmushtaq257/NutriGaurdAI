@@ -3,9 +3,9 @@ import { motion } from 'framer-motion'
 import { ArrowRight, Pause, Play, Volume2, VolumeX } from 'lucide-react'
 
 const captions = [
-  ['01', 'Answer a few questions', 'Profile, food groups, affordability and context.'],
-  ['02', 'See how the model thinks', 'Live API maps your answers to NHANES model features.'],
-  ['03', 'Get practical next steps', 'Risk band, driving factors and affordable food ideas.'],
+  ['01', 'Answer a few questions', 'Foods you eat, how often, and your meal pattern.'],
+  ['02', 'See how the model thinks', 'Live API maps answers to NHANES features and estimates nutrient coverage.'],
+  ['03', 'Get practical next steps', 'Risk band, nutrient-specific estimates and food-based ideas.'],
 ]
 
 function timeLabel(s) {

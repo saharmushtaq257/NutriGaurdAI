@@ -133,7 +133,7 @@ export async function exportScreeningPdf(result) {
   section('Your current screening picture')
   text(
     modelPrimary
-      ? 'A trained model produced the primary screening estimate from demographics, food-affordability signals and meal frequency. The food groups you selected and affordability answers are shown as transparent supporting context.'
+      ? 'A trained model produced an early nutrition-risk estimate from demographics, meal pattern and supporting affordability context. The nutrient panel estimates inadequate intake from the foods you reported; affordability is secondary.'
       : 'The trained model was unavailable, so transparent questionnaire rules produced this screening estimate. No model probability is shown.',
     { size: 9.5, gap: 4 },
   )
@@ -166,6 +166,33 @@ export async function exportScreeningPdf(result) {
       page.drawText(safe(factor.name), { x: M + 42, y: y - 9, size: 9.5, font: bold, color: INK })
       y -= 15
       text(safe(factor.detail), { size: 9, gap: 2, tone: MUTED, x: M + 42, width: CONTENT_W - 42 })
+    })
+  }
+
+  // ---- nutrient intake risk ----
+  section('Nutrient intake risk - estimated from reported foods')
+  text(
+    'These are intake-pattern estimates from the foods you reported. They are not blood tests, not nutrient levels in the body and not deficiency diagnoses.',
+    { size: 9, gap: 3, tone: MUTED },
+  )
+  const nutrients = result.nutrient_risks || []
+  if (!nutrients.length) {
+    text('No nutrient estimates were generated for this screening.', { size: 9, tone: MUTED })
+  } else {
+    nutrients.forEach((n) => {
+      ensure(30)
+      const band = String(n.risk || 'Moderate').toUpperCase()
+      const bandTone = band === 'HIGH' ? RED : band === 'LOW' ? GREEN : AMBER
+      page.drawText(`[${band} RISK]`, { x: M, y: y - 9, size: 9, font: bold, color: bandTone })
+      page.drawText(
+        `${safe(n.label)} - ${n.coverage_pct}% of reference (${n.estimated} / ${n.reference} ${safe(n.unit)})`,
+        { x: M + 78, y: y - 9, size: 9, font: bold, color: INK },
+      )
+      y -= 14
+      if (n.missing_sources?.length) {
+        text(`Missing sources: ${n.missing_sources.map(safe).join(', ')}`, { size: 8.5, gap: 1, tone: MUTED, x: M + 12 })
+      }
+      text(safe(n.note), { size: 8.5, gap: 3, tone: MUTED, x: M + 12, width: CONTENT_W - 12 })
     })
   }
 

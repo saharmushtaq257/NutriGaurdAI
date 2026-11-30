@@ -7,8 +7,8 @@ import { FOOD_GROUPS } from '../../lib/screening'
 
 const STEPS = [
   { key: 'profile', title: 'About you', hint: 'Basic context for the screening' },
-  { key: 'diversity', title: 'Dietary diversity', hint: 'What you eat in a typical week' },
-  { key: 'access', title: 'Access & affordability', hint: 'Food cost and availability' },
+  { key: 'diversity', title: 'Your diet', hint: 'What you eat and how often' },
+  { key: 'access', title: 'Access & context', hint: 'Secondary context, not the main prediction' },
   { key: 'review', title: 'Review', hint: 'Confirm before screening' },
 ]
 
@@ -232,7 +232,7 @@ export default function ScreeningFlow({ onSubmit, onExit, loading }) {
                       </div>
                       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-fog-500">
                         <span>{form.food_groups.length} of {FOOD_GROUPS.length} selected</span>
-                        <span>More variety generally means lower dietary-diversity risk.</span>
+                        <span>More variety generally means wider nutrient coverage.</span>
                       </div>
 
                       <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -313,7 +313,7 @@ export default function ScreeningFlow({ onSubmit, onExit, loading }) {
                         <Summary label="Protein foods" value={label('protein_frequency', form.protein_frequency)} />
                       </ReviewSection>
 
-                      <ReviewSection title="Access & affordability" onEdit={() => jump(2)}>
+                      <ReviewSection title="Access & context (secondary)" onEdit={() => jump(2)}>
                         <Summary label="Cannot afford balanced meals" value={label('affordability', form.affordability)} />
                         <Summary label="Fresh food access" value={label('access', form.access)} />
                         <Summary label="Skips meals due to cost" value={form.skip_meals ? 'Yes' : 'No'} />

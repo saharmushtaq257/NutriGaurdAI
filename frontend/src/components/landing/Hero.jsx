@@ -2,9 +2,9 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, BarChart3, CheckCircle2, Clock, ShieldCheck, Sparkles } from 'lucide-react'
 
 const factors = [
-  { name: 'Limited dietary diversity', note: '4 of 10 food groups', sev: 'high' },
-  { name: 'Food affordability pressure', note: 'Sometimes unable to afford balanced meals', sev: 'medium' },
-  { name: 'Low fruit & vegetable intake', note: 'A few times a week', sev: 'medium' },
+  { name: 'Low iron coverage', note: 'Few iron-rich foods reported', sev: 'high' },
+  { name: 'Limited dietary diversity', note: '4 of 10 food groups', sev: 'medium' },
+  { name: 'Low vitamin B12 coverage', note: 'No regular dairy, fish or eggs', sev: 'medium' },
 ]
 
 const sev = {
@@ -57,8 +57,8 @@ export default function Hero({ onStart, ready = true }) {
           </motion.h1>
 
           <motion.p {...fade(0.12)} className="mt-5 max-w-xl text-[16px] leading-relaxed text-slate-600">
-            NutriGuard screens for <strong className="font-semibold text-ink-900">low dietary diversity</strong> and{' '}
-            <strong className="font-semibold text-ink-900">food-affordability risk</strong> in people who may look healthy.
+            NutriGuard screens for <strong className="font-semibold text-ink-900">early nutrition risk</strong> from{' '}
+            <strong className="font-semibold text-ink-900">what you actually eat</strong> — before gaps show up in health.
             A short questionnaire, a trained model, and transparent results.
           </motion.p>
 

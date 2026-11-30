@@ -13,7 +13,7 @@ import os
 from pathlib import Path
 from typing import Optional
 
-from .mapping import estimate_intakes, income_ratio_from_affordability
+from .mapping import estimate_intakes, income_ratio_from_affordability, nutrient_risks
 from .recommendations import build_recommendations
 
 DISCLAIMER = (
@@ -142,22 +142,24 @@ def _rule_score(req) -> dict:
         score += 5
         factors.append({"name": "Occasional fruit & vegetable intake", "detail": "Fruit and vegetables a few times a week — aim for daily where affordable.", "severity": "medium", "weight": 5})
 
+    # Affordability and access are secondary context: they can shape food
+    # choices, but they must not define the nutrition-risk estimate.
     if req.affordability == "often":
-        score += 14
-        factors.append({"name": "Food affordability pressure", "detail": "Often unable to afford balanced meals. Food insecurity is a known driver of dietary risk.", "severity": "high", "weight": 14})
+        score += 6
+        factors.append({"name": "Food affordability pressure (secondary)", "detail": "Often unable to afford balanced meals. This can influence food choices, but it is not the main prediction.", "severity": "low", "weight": 6})
     elif req.affordability == "sometimes":
-        score += 7
-        factors.append({"name": "Occasional affordability pressure", "detail": "Sometimes unable to afford balanced meals.", "severity": "medium", "weight": 7})
+        score += 3
+        factors.append({"name": "Occasional affordability pressure (secondary)", "detail": "Sometimes unable to afford balanced meals. Treated as context, not a primary signal.", "severity": "low", "weight": 3})
 
     if req.skip_meals:
-        score += 8
-        factors.append({"name": "Meals skipped due to cost", "detail": "Skipping meals because of cost or availability can increase dietary risk.", "severity": "high", "weight": 8})
+        score += 4
+        factors.append({"name": "Meals skipped due to cost (secondary)", "detail": "Skipping meals for cost or availability can reduce total intake. Used as supporting context.", "severity": "low", "weight": 4})
 
     if req.access == "difficult":
-        score += 6
-        factors.append({"name": "Limited fresh food access", "detail": "Difficulty accessing fresh food nearby limits dietary diversity.", "severity": "medium", "weight": 6})
-    elif req.access == "moderate":
         score += 3
+        factors.append({"name": "Limited fresh food access (secondary)", "detail": "Difficulty accessing fresh food nearby can limit food choices. Supporting context only.", "severity": "low", "weight": 3})
+    elif req.access == "moderate":
+        score += 1
 
     if req.meals_per_day <= 1:
         score += 8
@@ -246,8 +248,9 @@ def screen(req) -> dict:
             "dataset": "NHANES 2005–06 (two 24-hour recalls)",
             "metrics": _best_metrics(artifact.get("metrics")),
             "notes": (
-                "Primary screening estimate from the trained model. Food groups and "
-                "affordability answers are transparent questionnaire context, not a diagnosis."
+                "Primary early-risk estimate from the trained model. The nutrient panel "
+                "estimates inadequate intake from reported foods; affordability is secondary "
+                "context. Nothing here diagnoses a deficiency or disease."
             ),
         }
         target = ml["target"]
@@ -263,7 +266,7 @@ def screen(req) -> dict:
             "kind": "rule_engine",
             "dataset": "WDDS-style food groups + HFIAS-style items",
             "metrics": _best_metrics((artifact or {}).get("metrics")),
-            "notes": "Transparent questionnaire scoring; no trained model available in this environment.",
+            "notes": "Transparent questionnaire scoring; no trained model available in this environment. Screening only, not a diagnosis.",
         }
         target = "low_dietary_diversity_risk"
 
@@ -276,6 +279,7 @@ def screen(req) -> dict:
         "probability": probability,
         "target": target,
         "factors": rule["factors"],
+        "nutrient_risks": nutrient_risks(req.food_groups, req.fruits_veg, req.protein_frequency),
         "recommendations": build_recommendations(req.food_groups, req.affordability, req.meals_per_day),
         "model": model,
         "disclaimer": DISCLAIMER,
@@ -302,15 +306,16 @@ def model_card() -> dict:
     return {
         "name": "NutriGuard AI screening model",
         "version": "2.0",
-        "task": "Low dietary diversity / food-affordability risk screening",
+        "task": "Early nutritional risk screening from dietary intake patterns",
         "dataset": "NHANES 2005–06 (two 24-hour recalls, demographics, food security)",
         "trained": bool(artifact),
         "metrics": _best_metrics((artifact or {}).get("metrics")),
         "disclaimer": DISCLAIMER,
         "limitations": [
-            "Screening estimate, not a diagnosis.",
-            "The trained model drives the visible risk band when it is available; questionnaire rules are the offline fallback.",
-            "Questionnaire food groups are supporting context, not inputs to the diversity model.",
+            "Screening estimate, not a diagnosis. No deficiency or disease is detected.",
+            "The trained model estimates early dietary risk from demographics, affordability and meal pattern; the offline fallback uses transparent rules.",
+            "Nutrient risks are intake-pattern estimates from reported food groups, not blood levels or biomarker predictions.",
+            "Affordability and access are secondary context, not the main prediction.",
             "NHANES is a US sample with fortified foods; performance may differ elsewhere.",
             "Meal-frequency answers are mapped to NHANES eating-occasion counts approximately.",
             "The label averages two recall days, which reduces but does not remove day-to-day noise.",

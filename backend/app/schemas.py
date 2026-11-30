@@ -64,6 +64,19 @@ class Recommendation(BaseModel):
     foods: List[str] = Field(default_factory=list)
 
 
+class NutrientRisk(BaseModel):
+    key: str
+    label: str
+    risk: Literal["Low", "Moderate", "High"]
+    estimated: float
+    reference: float
+    unit: str
+    coverage: float
+    coverage_pct: int
+    missing_sources: List[str] = Field(default_factory=list)
+    note: str
+
+
 class ModelInfo(BaseModel):
     name: str
     version: str
@@ -82,6 +95,7 @@ class ScreeningResponse(BaseModel):
     probability: Optional[float] = Field(default=None, ge=0.0, le=1.0, description="Primary trained-model estimate when available")
     target: str
     factors: List[Factor]
+    nutrient_risks: List[NutrientRisk]
     recommendations: List[Recommendation]
     model: ModelInfo
     disclaimer: str

@@ -6,7 +6,7 @@ const steps = [
     icon: ClipboardList,
     n: '01',
     title: 'Answer a short questionnaire',
-    body: 'Ten food groups eaten regularly, meal frequency, affordability, fresh-food access, and optional context. No account, no name, no lab tests.',
+    body: 'Foods you actually eat, how often, meal pattern, age and lifestyle. Affordability and access are optional secondary context. No account, no name, no lab tests.',
     meta: '~3 minutes · 12 questions',
   },
   {
@@ -20,14 +20,14 @@ const steps = [
     icon: Cpu,
     n: '03',
     title: 'The model screens',
-    body: 'A class-balanced logistic-regression classifier estimates diversity risk and returns the questionnaire factors that moved the result.',
+    body: 'A class-balanced logistic-regression classifier estimates early dietary risk, then reported foods are translated into per-nutrient intake estimates.',
     meta: 'NHANES-trained · threshold tuned on training folds',
   },
   {
     icon: Utensils,
     n: '04',
     title: 'You get practical next steps',
-    body: 'Affordable, locally relevant food suggestions chosen from the groups you are missing — plus a clear screening disclaimer.',
+    body: 'Clear nutrient coverage for iron, folate, B12, vitamin D and more, with food-based suggestions for the groups you are missing — plus a screening disclaimer.',
     meta: 'Budget-aware · South Asian foods',
   },
 ]

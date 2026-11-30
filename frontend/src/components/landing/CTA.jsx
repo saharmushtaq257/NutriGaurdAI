@@ -20,8 +20,8 @@ export default function CTA({ onStart }) {
                   See your dietary risk in under three minutes.
                 </h2>
                 <p className="mt-3 text-[13.5px] leading-relaxed text-slate-600">
-                  Free, private, and explainable. You get a risk band, the factors behind it, and affordable food
-                  suggestions — plus a clear reminder that this is not a medical diagnosis.
+                  Free, private, and explainable. You get a risk band, nutrient-specific intake estimates, the factors
+                  behind them, and food-based suggestions — plus a clear reminder that this is not a medical diagnosis.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
                   {points.map((p) => (

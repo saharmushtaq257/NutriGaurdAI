@@ -47,8 +47,8 @@ export default function Footer({ onNavigate, onStart }) {
             </div>
 
             <p className="mt-5 text-[13.5px] leading-relaxed text-slate-50/65">
-              Dietary-diversity and food-affordability risk screening. A transparent pipeline:
-              questionnaire → validated API → explainable model → practical food guidance.
+              Early nutritional risk screening from dietary intake. A transparent pipeline:
+              questionnaire → validated API → explainable model → nutrient intake estimates → practical food guidance.
             </p>
 
             <button

@@ -6,7 +6,7 @@ import Reveal from './Reveal'
 const items = [
   {
     q: 'Is this a medical diagnosis?',
-    a: 'No. NutriGuard is a screening tool. A trained model estimates dietary-diversity and affordability risk, and your questionnaire answers are shown as transparent context. It does not diagnose vitamin or mineral deficiencies, disease, or any medical condition. Always speak with a qualified healthcare professional about health concerns.',
+    a: 'No. NutriGuard is an early nutritional risk screening tool. A trained model estimates overall dietary risk, and a separate panel estimates inadequate intake of iron, folate, B12, vitamin D, calcium and vitamin A from the foods you report. It does not diagnose deficiencies, disease or any medical condition, and it is not a blood test. Always speak with a qualified healthcare professional about health concerns.',
   },
   {
     q: 'Is this AI or a rule score?',
@@ -14,7 +14,7 @@ const items = [
   },
   {
     q: 'What does the primary model estimate?',
-    a: 'It estimates whether someone is likely to have low dietary diversity, defined as an average of four or fewer of eight food groups across two 24-hour recalls. It uses demographics and food-affordability signals from NHANES, never the food groups used to build the label.',
+    a: 'It estimates early dietary risk using a label of low dietary diversity: an average of four or fewer of eight food groups across two 24-hour recalls. It uses demographics, meal pattern and affordability context from NHANES, never the food groups used to build the label. The nutrient panel is a separate intake-pattern estimate from the foods you report.',
   },
   {
     q: 'Where does the training data come from?',
@@ -57,8 +57,8 @@ export default function FAQ() {
             <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
               <div className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400">One-line summary</div>
               <p className="mt-1.5 text-[12.5px] leading-relaxed text-slate-600">
-                A transparent screening estimate of dietary-diversity risk, trained on public data and shipped
-                with its limitations.
+                A transparent early nutrition-risk screen with nutrient-specific intake estimates,
+                trained on public data and shipped with its limitations.
               </p>
             </div>
           </Reveal>

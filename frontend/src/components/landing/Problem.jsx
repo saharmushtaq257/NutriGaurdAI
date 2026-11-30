@@ -1,4 +1,4 @@
-import { EyeOff, Layers, Wallet, ArrowRight } from 'lucide-react'
+import { Activity, ArrowRight, EyeOff, Layers } from 'lucide-react'
 import Reveal from './Reveal'
 
 const cards = [
@@ -17,11 +17,11 @@ const cards = [
     statLabel: 'food groups form the dietary-diversity label',
   },
   {
-    icon: Wallet,
-    title: 'Affordability drives risk',
-    body: 'Cost and access are among the strongest drivers of poor diet. Any honest screening tool has to measure them directly, not guess.',
+    icon: Activity,
+    title: 'Nutrient gaps are predictable',
+    body: 'Foods eaten and how often can flag possible shortfalls in iron, folate, B12 and vitamin D. Cost and access are secondary context, not the main prediction.',
     stat: '0.78',
-    statLabel: 'ROC-AUC for affordability-aware risk screening',
+    statLabel: 'ROC-AUC for the trained early-risk model',
   },
 ]
 
@@ -38,7 +38,7 @@ export default function Problem() {
               </h2>
             </div>
             <p className="max-w-md text-[14.5px] leading-relaxed text-slate-600">
-              NutriGuard focuses on a measurable question: <strong className="font-semibold text-ink-900">how likely is low dietary diversity and food-affordability risk?</strong>{' '}
+              NutriGuard asks a focused question: <strong className="font-semibold text-ink-900">how likely is inadequate nutrient intake from a person's diet?</strong>{' '}
               Not a diagnosis — a fast, transparent first check you can act on.
             </p>
           </div>

@@ -9,17 +9,17 @@ const RISK = {
   Low: {
     text: 'text-emerald-700', bg: 'bg-emerald-50', border: 'border-emerald-200',
     ring: '#10b981', chip: 'bg-emerald-100 text-emerald-800', label: 'Low risk',
-    copy: 'Your answers suggest lower dietary-diversity and affordability risk. Keep variety and access stable, and re-screen if your situation changes.',
+    copy: 'Your reported foods suggest lower early nutrition risk. Keep a varied intake and re-screen if your habits change.',
   },
   Moderate: {
     text: 'text-amber-700', bg: 'bg-amber-50', border: 'border-amber-200',
     ring: '#f59e0b', chip: 'bg-amber-100 text-amber-800', label: 'Moderate risk',
-    copy: 'Some dietary-diversity or affordability risk factors showed up. The suggestions below are the highest-impact places to start.',
+    copy: 'Some dietary patterns suggest possible inadequate intake. The nutrient estimates and food steps below are the highest-impact places to start.',
   },
   High: {
     text: 'text-red-700', bg: 'bg-red-50', border: 'border-red-200',
     ring: '#ef4444', chip: 'bg-red-100 text-red-800', label: 'High risk',
-    copy: 'Your answers suggest elevated dietary-diversity or affordability risk. Consider the actions below and speak with a healthcare or nutrition professional.',
+    copy: 'Your reported foods suggest elevated early nutrition risk. Consider the actions below and speak with a healthcare or nutrition professional.',
   },
 }
 
@@ -34,8 +34,14 @@ const DIVERSITY = {
   },
   Good: {
     ring: '#10b981', chip: 'bg-emerald-100 text-emerald-800', label: 'Good diversity',
-    copy: 'Your selected food groups cover a broad range. Affordability and access still shape the model estimate.',
+    copy: 'Your selected food groups cover a broad range. Keep rotating foods within each group for wider nutrient coverage.',
   },
+}
+
+const NUTRIENT = {
+  High: { chip: 'bg-red-100 text-red-700', bar: 'bg-red-400' },
+  Moderate: { chip: 'bg-amber-100 text-amber-700', bar: 'bg-amber-400' },
+  Low: { chip: 'bg-emerald-100 text-emerald-700', bar: 'bg-emerald-400' },
 }
 
 const sevChip = {
@@ -170,12 +176,59 @@ export default function ResultsView({ result, onRestart, onHome }) {
           </motion.div>
         </div>
 
+        {/* nutrient intake risk */}
+        <div className="mt-5 card-light rounded-3xl p-6 sm:p-7">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-fog-500">Nutrient intake risk</div>
+              <h2 className="mt-1 text-[18px] font-semibold text-ink-900">Where your diet may fall short</h2>
+              <p className="mt-1.5 max-w-2xl text-[12.5px] leading-relaxed text-fog-500">
+                Estimated from the foods you reported and how often you eat them. These are intake-pattern
+                estimates, not blood tests and not deficiency diagnoses.
+              </p>
+            </div>
+            <span className="text-[11px] text-fog-400">Adult reference intake</span>
+          </div>
+
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {(result.nutrient_risks || []).map((n) => {
+              const tone = NUTRIENT[n.risk] || NUTRIENT.Moderate
+              return (
+                <motion.div
+                  key={n.key}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.35 }}
+                  className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-[13.5px] font-semibold text-ink-900">{n.label}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-wide ${tone.chip}`}>{n.risk} risk</span>
+                  </div>
+                  <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                    <div className={`h-1.5 rounded-full ${tone.bar}`} style={{ width: `${Math.min(100, Math.max(0, n.coverage_pct || 0))}%` }} />
+                  </div>
+                  <div className="mt-2 text-[11.5px] text-fog-500">
+                    {n.coverage_pct}% of reference ({n.estimated} / {n.reference} {n.unit})
+                  </div>
+                  {n.missing_sources?.length > 0 && (
+                    <div className="mt-2 text-[11px] leading-relaxed text-fog-400">
+                      Missing sources: {n.missing_sources.join(', ')}
+                    </div>
+                  )}
+                  <p className="mt-2 text-[11px] leading-relaxed text-fog-400">{n.note}</p>
+                </motion.div>
+              )
+            })}
+          </div>
+        </div>
+
         {/* recommendations */}
         <div className="mt-5 card-light rounded-3xl p-6 sm:p-7">
           <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-fog-500">Recommendations</div>
-              <h2 className="mt-1 text-[18px] font-semibold text-ink-900">Affordable, practical next steps</h2>
+              <h2 className="mt-1 text-[18px] font-semibold text-ink-900">Food-based next steps</h2>
             </div>
             <span className="inline-flex items-center gap-1.5 text-[11px] text-fog-400"><Leaf size={12} className="text-mint-500" /> Evidence-informed · budget-aware</span>
           </div>

@@ -86,6 +86,27 @@ class HybridScreeningTests(unittest.TestCase):
         self.assertEqual(result["diversity_band"], "Good")
         self.assertEqual(result["screen_basis"], "model_estimate")
 
+    def test_nutrient_panel_estimates_intake_without_biomarker_claims(self):
+        answers = {
+            **BASE_ANSWERS,
+            "food_groups": ["grains", "legumes", "fruit"],
+            "fruits_veg": "rarely",
+            "protein_frequency": "rarely",
+            "affordability": "often",
+        }
+        req = ScreeningRequest(**answers)
+        with patch.object(engine, "_load_artifact", return_value=None):
+            result = engine.screen(req)
+
+        labels = [item["label"] for item in result["nutrient_risks"]]
+        for expected in ("Iron", "Folate", "Vitamin B12", "Vitamin D", "Calcium", "Vitamin A"):
+            self.assertIn(expected, labels)
+        b12 = next(item for item in result["nutrient_risks"] if item["label"] == "Vitamin B12")
+        self.assertEqual(b12["risk"], "High")
+        self.assertTrue(b12["missing_sources"])
+        self.assertTrue(any("dairy" in s or "meat" in s for s in b12["missing_sources"]))
+        self.assertIn("not a diagnosis", result["model"]["notes"].lower())
+
     def test_unknown_food_group_is_rejected(self):
         answers = {**BASE_ANSWERS, "food_groups": ["grains", "pizza"]}
         with self.assertRaises(ValidationError):

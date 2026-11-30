@@ -2,9 +2,9 @@ import { motion } from 'framer-motion'
 import { AlertTriangle, ArrowUpRight, CheckCircle2, ShieldCheck } from 'lucide-react'
 
 const factors = [
-  { name: 'Limited dietary diversity', sev: 'high', note: '4 of 10 food groups eaten regularly' },
-  { name: 'Food affordability pressure', sev: 'medium', note: 'Sometimes unable to afford balanced meals' },
-  { name: 'Low fruit & vegetable intake', sev: 'medium', note: 'Reported a few times a week' },
+  { name: 'Low iron coverage', sev: 'high', note: 'Few iron-rich foods reported' },
+  { name: 'Limited dietary diversity', sev: 'medium', note: '4 of 10 food groups eaten regularly' },
+  { name: 'Low vitamin B12 coverage', sev: 'medium', note: 'No regular dairy, fish or eggs' },
 ]
 
 const sevStyles = {
@@ -32,8 +32,8 @@ export default function Preview() {
               A dashboard built for clarity.
             </h2>
             <p className="mt-4 text-[14.5px] leading-relaxed text-slate-600">
-              Not a wall of numbers. A single risk band, the factors that drove it, and a short list of
-              affordable actions — with the model and its limitations always visible.
+              Not a wall of numbers. A single risk band, nutrient-specific intake estimates, the factors that
+              drove them, and a short list of food actions — with the model and its limitations always visible.
             </p>
             <ul className="mt-6 space-y-2.5">
               {checks.map((t) => (
