@@ -364,5 +364,5 @@ measures, such as affordability risk — and the product claim is changed to mat
 - [ ] Final Vercel + Render/Railway URLs
 - [ ] External validation on a South Asian cohort
 
-Built by **Umar Akhtar**. Research direction and questionnaire by **Sahar**. Dataset review by
-**Khizar**. Educational hackathon project — not a medical device.
+Built by **Team NutriGuard** — a hackathon project by **Umar, Sahar and Khizar**.
+Educational prototype — not a medical device.

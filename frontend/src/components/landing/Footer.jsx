@@ -98,7 +98,7 @@ export default function Footer({ onNavigate, onStart }) {
         </div>
 
         <div className="mt-7 flex flex-col gap-3 border-t border-teal-300/15 pt-6 text-[12px] text-slate-50/55 sm:flex-row sm:items-center sm:justify-between">
-          <span>© 2026 NutriGuard AI · Built by Umar Akhtar</span>
+          <span>© 2026 NutriGuard AI · Built by Team NutriGuard</span>
           <span className="inline-flex items-center gap-1.5">
             <ShieldCheck size={13} className="text-teal-300" /> Screening estimate, not a medical diagnosis.
           </span>
