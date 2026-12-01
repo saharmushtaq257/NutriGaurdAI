@@ -80,7 +80,7 @@ export default function Hero({ onStart, ready = true }) {
 
           <motion.div {...fade(0.3)} className="mt-10 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4">
             {[
-              ['8,841', 'NHANES records'],
+              ['8,841', 'modelled rows'],
               ['8', 'nutrient models'],
               ['0.79', 'best ROC-AUC'],
               ['3', 'risk bands'],

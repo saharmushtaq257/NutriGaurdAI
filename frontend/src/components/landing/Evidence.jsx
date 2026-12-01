@@ -119,7 +119,7 @@ export default function Evidence() {
               </div>
 
               <div className="grid grid-cols-3 divide-x divide-slate-100 border-t border-slate-100">
-                {[['Dataset', 'NHANES 2005–08'], ['Target', 'Inadequate intake'], ['Cohort', '8,841']].map(([k, v]) => (
+                {[['Dataset', 'NHANES 2005–08'], ['Target', 'Inadequate intake'], ['Modelled rows', '8,841']].map(([k, v]) => (
                   <div key={k} className="px-5 py-3.5">
                     <div className="font-mono text-[9px] uppercase tracking-wider text-slate-400">{k}</div>
                     <div className="mt-1 text-[11.5px] font-medium text-ink-800">{v}</div>
