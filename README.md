@@ -18,6 +18,21 @@ evaluation metrics, and the frontend that consumes them.
 
 ---
 
+## Team
+
+**Team NutriGuard** — a three-person hackathon team.
+
+| Member | Contribution |
+| --- | --- |
+| **Umar Akhtar** | Frontend, backend, AI/ML pipeline, training and evaluation, deployment, end-to-end verification |
+| **Sahar Mushtaq** | Research, questionnaire design and wording review, final 1-minute demo video |
+| **Khizar** | Dataset review, side analysis, brief consistency checks |
+
+`PROJECT_BRIEF.md` is the frozen one-page source of truth; any change to scope needs agreement from
+all three members.
+
+---
+
 ## What it does — and does not do
 
 | It does | It does not |
@@ -63,6 +78,30 @@ Two documented deviations from the brief:
 
 ---
 
+## Demo video (1 minute) — produced by Sahar
+
+Sahar Mushtaq is producing the final **one-minute walkthrough video** for the submission. It covers
+the same path the live demo follows:
+
+1. **Answer a few questions** — how often you eat 12 everyday foods, portion size, supplements.
+2. **See how the model thinks** — the live API turns those answers into the food-group features the
+   models were trained on and returns eight per-nutrient risk estimates.
+3. **Get practical next steps** — the risk bands, the model probabilities, and food-based ideas,
+   with the "screening, not diagnosis" disclaimer on screen.
+
+Until her recording lands, the landing page plays a **placeholder clip**. To swap in the final
+video, replace one file — no code change needed:
+
+```bash
+frontend/public/media/nutriguard-demo.mp4   # Sahar's final 1-minute recording
+frontend/public/media/nutriguard-demo-poster.jpg   # poster frame
+```
+
+Then rebuild (`cd frontend && npm run build`). The "Product tour" section picks the new file up
+automatically.
+
+---
+
 ## Live demo
 
 ```bash
@@ -90,9 +129,8 @@ a visitor waits.
 
 Open <http://127.0.0.1:5173>, click **Start screening**, and complete the five steps. The
 questionnaire asks how often you eat specific foods, then typical portion size and supplement
-use, with an optional context step. The
-landing page includes a walkthrough video placeholder — the final 1-minute video from Sahar is
-still pending.
+use, with an optional context step. The landing page's **Product tour** plays the demo video;
+Sahar's final 1-minute recording is still pending — see [Demo video](#demo-video-1-minute--produced-by-sahar).
 
 If the API or trained models are unavailable, the frontend falls back to transparent intake
 estimates and questionnaire rules, marks the result **Offline rules**, and shows `probability: null`.
@@ -214,6 +252,76 @@ matrices included) are in `ml/outputs_nutrients/metrics.json`.
 rate is expected — very few people reach 10 µg/day from food alone — and its low ROC-AUC (0.664)
 means the model discriminates weakly. It must be read as a rough flag, not a classification.
 
+### How the models are trained
+
+Everything below is implemented in `ml/nutriguard_nutrient_pipeline.py` and reproducible with one
+command.
+
+**Cohort.** Participants are kept only if they have **two reliable 24-hour recalls**
+(`DR1DRSTZ == 1` and `DR2DRSTZ == 1`) and are aged **19–80**. Files are merged on `SEQN` with an
+inner join, so a participant must appear in the demographics, both recall totals and both recall
+food files.
+
+| Cycle | Modelling cohort | Used for |
+| --- | --- | --- |
+| 2005–06 (`D`) | 4,050 adults | iron, folate, B12, vitamin C, vitamin A, vitamin B6 |
+| 2007–08 (`E`) | 4,791 adults | vitamin D, calcium |
+
+**Label.** For each nutrient, `intake = mean(DR1T<nutrient>, DR2T<nutrient>)` across the two recalls,
+then
+
+```
+y = 1   if intake < EAR / adult reference
+y = 0   otherwise
+```
+
+Sex-specific references are applied per participant (iron 10 mg male / 11 mg female, vitamin C
+75/60 mg, vitamin A 625/500 µg RAE); the rest use the adult EAR. Averaging two days is deliberate —
+a single 24-hour recall is not habitual intake.
+
+**Features (17 per participant).**
+
+| Group | Features |
+| --- | --- |
+| Demographics | `age`, `sex_female`, `education`, `income_ratio` (clipped 0–5), `household_size` |
+| Intake pattern | `meals_per_day` (mean of both recalls, 1–6), `portion_g` (mean grams per food, clipped 30–1000), `supplement_use` (0/1 from `DSQ1_D`) |
+| Food groups | seven `fg_*_days` features (`dairy`, `meat`, `legumes`, `nuts`, `grains`, `fruit`, `vegetables`), each 0–2 (sum of the two recalls: eaten on 0, 1 or both days) |
+| Context | `food_security` (0–3 household score), `food_group_count` |
+
+These are exactly the features the questionnaire can produce, so the model is never asked to infer
+something the form cannot collect. Food groups are model *inputs* and never part of a label, which
+prevents leakage.
+
+**Pipeline.** Median imputation → standard scaling → logistic regression
+(`class_weight="balanced"`, `C=0.5`, `max_iter=2000`). Imputation and scaling are fitted inside a
+scikit-learn `Pipeline` on the training split only, so no test information leaks into the transform.
+
+**Evaluation protocol.**
+
+- 80/20 **stratified** train/test split, `random_state=42` (one deterministic split, never re-drawn).
+- Threshold chosen from **5-fold stratified cross-validated out-of-fold probabilities on the
+  training split only** — the held-out test set is never used to pick a threshold.
+- `best_threshold` maximises the **F2 score** (recall-weighted) over thresholds 0.05–0.95, subject to
+  precision ≥ 0.35, because in screening a missed at-risk person costs more than an extra flag.
+- Reported metrics (precision, recall, F1, PR-AUC, ROC-AUC, confusion matrix) are computed once on
+  the untouched test set and written to `ml/outputs_nutrients/metrics.json`.
+- No hyper-parameter search, no external data, no pre-trained model, no cloud AI call.
+
+**Versions used for the shipped models.**
+
+| Layer | Version |
+| --- | --- |
+| Python | 3.14 (`.venv`) |
+| scikit-learn | 1.9.1 |
+| NumPy / pandas | 2.5.5 / 3.1.1 |
+| FastAPI / Pydantic | 0.165.0 / 2.14.4 |
+| React / Vite | 19.3 / 8.4 |
+| Tailwind CSS | 4.3 |
+
+Artifacts: `ml/outputs_nutrients/nutriguard_nutrients.joblib` (all eight pipelines, references,
+feature order and thresholds) and `metrics.json`. The backend loads the bundle at startup and
+rebuilds the same feature row, in the same order, for every request.
+
 ### Files used
 
 | File | Role |
@@ -225,6 +333,10 @@ means the model discriminates weakly. It must be read as a rough flag, not a cla
 | `DSQ1_D` | Supplement use (2005–06 only; set to 0 for 2007–08) |
 
 All files are merged on `SEQN`. Two reliable recall days are required per participant.
+
+**No laboratory or biomarker file is downloaded or read anywhere in this repository.** The `*TOT`
+files supply *reported nutrient intake from food*, not measured blood levels; the oldest pipeline
+(`nutriguard_nhanes_pipeline.py`) is kept only as a research artifact and is not used by the product.
 
 ### Questionnaire → model features
 
@@ -442,7 +554,7 @@ measures, such as affordability risk — and the product claim is changed to mat
 - [x] Optional portion-size and supplement fields; existing field ids unchanged
 - [x] Honest model card, published metrics, limitations and disclaimer
 - [x] Offline intake-estimate fallback
-- [ ] Final 1-minute team video from Sahar (current file is a placeholder)
+- [ ] Final 1-minute team video from Sahar Mushtaq (current file is a placeholder)
 - [ ] Final Vercel + Render/Railway URLs
 - [ ] External validation on a South Asian cohort
 
