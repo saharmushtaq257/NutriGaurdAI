@@ -15,9 +15,44 @@ const PAGE_H = 841.89
 const M = 50
 const CONTENT_W = PAGE_W - M * 2
 
+// pdf-lib is a large dependency, so it stays out of the initial bundle. But a
+// cold dynamic import at click time is fragile on slow links or a tunneled dev
+// server (it can 504 before the chunk arrives). Cache the promise, warm it as
+// soon as the results screen mounts, and retry once if the first load fails.
+let pdfLibPromise = null
+
+export function preloadPdfEngine() {
+  if (!pdfLibPromise) {
+    pdfLibPromise = import('pdf-lib').catch((error) => {
+      pdfLibPromise = null
+      throw error
+    })
+  }
+  return pdfLibPromise
+}
+
+async function loadPdfLib() {
+  try {
+    return await preloadPdfEngine()
+  } catch {
+    // One retry: the first attempt may have hit a cold cache or a transient
+    // network error through a tunnel.
+    pdfLibPromise = null
+    return preloadPdfEngine()
+  }
+}
+
 export async function exportScreeningPdf(result) {
-  // Loaded only when the user clicks Download PDF.
-  const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib')
+  let PDFDocument, StandardFonts, rgb
+  try {
+    ({ PDFDocument, StandardFonts, rgb } = await loadPdfLib())
+  } catch (error) {
+    const wrapped = new Error(
+      'The PDF engine could not be loaded. Check your connection and try again.',
+    )
+    wrapped.cause = error
+    throw wrapped
+  }
   const color = (r, g, b) => rgb(r / 255, g / 255, b / 255)
   const TEAL = color(15, 118, 110)
   const INK = color(16, 42, 49)
@@ -92,12 +127,18 @@ export async function exportScreeningPdf(result) {
   // ---- header ----
   page.drawRectangle({ x: 0, y: PAGE_H - 86, width: PAGE_W, height: 86, color: TEAL })
   page.drawText('NutriGuard AI', { x: M, y: PAGE_H - 42, size: 20, font: bold, color: WHITE })
-  page.drawText('Dietary-diversity and food-affordability screening report', {
+  page.drawText('Nutrient-intake screening report - dietary intake, not a blood test', {
     x: M, y: PAGE_H - 60, size: 9, font: regular, color: color(220, 245, 238),
   })
-  const stamp = safe(new Date().toLocaleString())
+  const stamp = safe(
+    new Date().toLocaleString(undefined, {
+      year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit',
+    }),
+  )
   page.drawText(stamp, {
-    x: PAGE_W - M, y: PAGE_H - 60, size: 8, font: regular,
+    // Right-align against the margin so the stamp never runs off the page.
+    x: PAGE_W - M - regular.widthOfTextAtSize(stamp, 8),
+    y: PAGE_H - 60, size: 8, font: regular,
     color: color(220, 245, 238),
   })
   y = PAGE_H - 110
@@ -252,5 +293,6 @@ export async function exportScreeningPdf(result) {
   document.body.appendChild(link)
   link.click()
   link.remove()
-  URL.revokeObjectURL(url)
+  // Revoking immediately can cancel the download in some browsers.
+  setTimeout(() => URL.revokeObjectURL(url), 1500)
 }

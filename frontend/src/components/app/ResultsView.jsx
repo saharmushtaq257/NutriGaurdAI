@@ -1,9 +1,10 @@
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   AlertTriangle, ArrowLeft, CheckCircle2, Cpu, Database, Download, Leaf, RefreshCw,
   ShieldCheck, Sparkles, TrendingUp, WifiOff,
 } from 'lucide-react'
-import { exportScreeningPdf } from '../../lib/reportPdf'
+import { exportScreeningPdf, preloadPdfEngine } from '../../lib/reportPdf'
 
 const RISK = {
   Low: {
@@ -59,6 +60,28 @@ export default function ResultsView({ result, onRestart, onHome }) {
   const C = 2 * Math.PI * 54
   const metrics = result.model?.metrics
 
+  const [pdfState, setPdfState] = useState('idle') // idle | loading | error
+  const [pdfError, setPdfError] = useState('')
+
+  // Warm the PDF engine while the user reads the result, so clicking Download
+  // never has to fetch a large chunk at that exact moment.
+  useEffect(() => {
+    preloadPdfEngine().catch(() => {})
+  }, [])
+
+  const handleDownload = async () => {
+    if (pdfState === 'loading') return
+    setPdfState('loading')
+    setPdfError('')
+    try {
+      await exportScreeningPdf(result)
+      setPdfState('idle')
+    } catch (error) {
+      setPdfState('error')
+      setPdfError(error?.message || 'The PDF could not be generated.')
+    }
+  }
+
   return (
     <div className="app-bg min-h-screen pt-[72px]">
       <div className="shell py-10 lg:py-14">
@@ -87,16 +110,32 @@ export default function ResultsView({ result, onRestart, onHome }) {
               </span>
             )}
             <button
-              onClick={() => exportScreeningPdf(result)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5 text-[12.5px] font-semibold text-teal-800 transition hover:bg-teal-100"
+              onClick={handleDownload}
+              disabled={pdfState === 'loading'}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5 text-[12.5px] font-semibold text-teal-800 transition hover:bg-teal-100 disabled:cursor-wait disabled:opacity-70"
             >
-              <Download size={13} /> Download PDF
+              <Download size={13} /> {pdfState === 'loading' ? 'Preparing PDF…' : 'Download PDF'}
             </button>
             <button onClick={onRestart} className="inline-flex items-center gap-1.5 rounded-xl bg-ink-950 px-4 py-2.5 text-[12.5px] font-semibold text-white transition hover:bg-ink-900">
               <RefreshCw size={13} /> Retake
             </button>
           </div>
         </div>
+
+        {pdfState === 'error' && (
+          <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-[12.5px] text-red-800">
+            <AlertTriangle size={15} className="shrink-0" />
+            <span className="flex-1">
+              {pdfError} You can still save this page with your browser&apos;s Print → Save as PDF.
+            </span>
+            <button
+              onClick={handleDownload}
+              className="rounded-lg border border-red-300 bg-white px-3 py-1.5 text-[11.5px] font-semibold text-red-800 hover:bg-red-100"
+            >
+              Try again
+            </button>
+          </div>
+        )}
 
         {/* NUTRIENT-SPECIFIC RESULT - PRIMARY */}
         <div className="card-light rounded-3xl p-6 sm:p-7">

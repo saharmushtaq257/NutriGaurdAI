@@ -45,6 +45,18 @@ npm install
 npm run dev
 ```
 
+**For demos, recordings and tunnels, serve the production build instead:**
+
+```bash
+cd frontend
+npm run build
+npm run preview -- --port 5173 --host 127.0.0.1
+```
+
+The dev server compiles dependencies on demand, which can time out over a slow link or a tunnel
+(the PDF engine especially). `vite preview` serves pre-built files, so nothing is compiled while
+a visitor waits.
+
 Open <http://127.0.0.1:5173>, click **Start screening**, and complete the four steps. The
 questionnaire asks about food groups, frequency, typical portion size and supplement use. The
 landing page includes a walkthrough video placeholder — the final 1-minute video from Sahar is
@@ -62,7 +74,9 @@ Interactive API docs: <http://127.0.0.1:8000/docs>
   the eight nutrient models are loaded and the end-to-end response uses them.
 - **Download PDF** (`frontend/src/lib/reportPdf.js`) exports a branded report with the nutrient
   panel first, per-nutrient model basis and probability, secondary diversity context, contributing
-  factors, food-based next steps and the disclaimer. `pdf-lib` is dynamically imported on click.
+  factors, food-based next steps and the disclaimer. `pdf-lib` loads in a separate chunk that is
+  warmed as soon as the results screen mounts, so the click has nothing left to fetch; if it still
+  fails, the page shows a retry banner instead of a silent error.
 - No external AI service is used. There is no Gemini/OpenAI/Anthropic key or paid API call: all
   models run locally from `ml/outputs_nutrients/` inside our own FastAPI backend. CDC NHANES files
   were downloaded once for training only.

@@ -166,6 +166,23 @@ def _nutrient_feature_row(req) -> dict:
     return row
 
 
+# The trained bundle stores the NHANES cycle as the file suffix ("d", "e").
+NHANES_CYCLE_LABELS = {"d": "NHANES 2005-06", "e": "NHANES 2007-08"}
+
+
+def _nutrient_reference(spec: dict, sex: str) -> float:
+    """Reference (EAR) intake. Iron, vitamin C and vitamin A are sex-specific."""
+    ref = spec.get("reference")
+    if isinstance(ref, dict):
+        if sex in ref:
+            return float(ref[sex])
+        return float(ref.get("female") or next(iter(ref.values())))
+    try:
+        return float(ref)
+    except (TypeError, ValueError):
+        return 0.0
+
+
 def _model_nutrient_risks(req, artifact) -> Optional[List[dict]]:
     """Use trained nutrient models when available; fall back to intake estimates."""
     try:
@@ -195,7 +212,7 @@ def _model_nutrient_risks(req, artifact) -> Optional[List[dict]]:
                 "label": spec["label"],
                 "risk": band,
                 "estimated": base.get("estimated", 0.0),
-                "reference": spec["reference"] if not isinstance(spec["reference"], dict) else 0.0,
+                "reference": _nutrient_reference(spec, req.sex),
                 "unit": spec["unit"],
                 "coverage": base.get("coverage", 0.0),
                 "coverage_pct": base.get("coverage_pct", 0),
@@ -203,7 +220,7 @@ def _model_nutrient_risks(req, artifact) -> Optional[List[dict]]:
                 "note": note,
                 "source": "trained_nutrient_model",
                 "probability": round(prob, 3),
-                "cycle": spec.get("cycle"),
+                "cycle": NHANES_CYCLE_LABELS.get(spec.get("cycle"), spec.get("cycle")),
             })
         order = {key: i for i, key in enumerate(NUTRIENT_PRIORITY)}
         items.sort(key=lambda x: (order.get(x["key"], 99), x["label"]))

@@ -46,9 +46,11 @@ def fake_nutrient_artifact():
         ("vitd_mcg", "Vitamin D"), ("vitc_mg", "Vitamin C"),
         ("vita_rae", "Vitamin A"), ("b6_mg", "Vitamin B6"), ("calcium_mg", "Calcium"),
     ]:
+        # Iron uses a sex-specific EAR, like the real trained bundle.
+        reference = {"male": 10, "female": 11} if key == "iron_mg" else 10
         specs[key] = {
             "model": FakeModel(), "threshold": 0.5, "label": label,
-            "reference": 10, "unit": "mg/day", "cycle": "d", "note": "",
+            "reference": reference, "unit": "mg/day", "cycle": "d", "note": "",
         }
     return {"bundle": {"features": NUTRIENT_FEATURES, "nutrients": specs}}
 
@@ -149,6 +151,12 @@ class HybridScreeningTests(unittest.TestCase):
             self.assertEqual(item["source"], "trained_nutrient_model")
             self.assertGreater(item["probability"], 0.9)
             self.assertIn("not a blood test", item["note"].lower())
+            # Every nutrient reports a usable reference value and a readable cycle.
+            self.assertGreater(item["reference"], 0)
+            self.assertEqual(item["cycle"], "NHANES 2005-06")
+
+        iron = next(i for i in result["nutrient_risks"] if i["key"] == "iron_mg")
+        self.assertEqual(iron["reference"], 11)  # sex-specific EAR for a female respondent
 
     def test_unknown_food_group_is_rejected(self):
         answers = {**BASE_ANSWERS, "food_groups": ["grains", "pizza"]}
