@@ -199,6 +199,18 @@ https://evolve-late-vanish.ngrok-free.dev
 Live system check:
 https://evolve-late-vanish.ngrok-free.dev/system-check.html
 
+IMPORTANT FOR DEMOS AND TUNNELS:
+Serve the production build, not the dev server.
+
+  cd frontend
+  npm run build
+  npm run preview -- --port 5173 --host 127.0.0.1
+  ngrok http 5173 --host-header rewrite
+
+Why: the dev server compiles on demand. Over a tunnel that can time out, and
+the PDF engine (pdf-lib) failed with a 504 for exactly that reason. The
+production build serves ready files, so Download PDF works reliably.
+
 Expected result after the retrain:
 - BACKEND: PASS
 - NUTRIENT MODELS: PASS  (8 models loaded)

@@ -118,10 +118,18 @@ export async function exportScreeningPdf(result) {
   }
 
   const section = (title) => {
-    ensure(40)
+    ensure(58)
+    y -= 10 // breathing room between the previous block and this heading
     page.drawText(safe(title).toUpperCase(), { x: M, y: y - 11, size: 11, font: bold, color: TEAL })
-    y -= 18
+    y -= 20
     rule()
+  }
+
+  // Keep small numbers from looking like a bug ("0" reads better as "<0.1").
+  const num = (value) => {
+    const n = Number(value) || 0
+    if (n > 0 && n < 0.1) return '<0.1'
+    return String(Math.round(n * 10) / 10)
   }
 
   // ---- header ----
@@ -204,10 +212,15 @@ export async function exportScreeningPdf(result) {
       ensure(30)
       const sev = String(factor.severity || 'medium').toUpperCase()
       const sevTone = sev === 'HIGH' ? RED : sev === 'LOW' ? GREEN : AMBER
-      page.drawText(`[${sev}]`, { x: M, y: y - 9, size: 9, font: bold, color: sevTone })
-      page.drawText(safe(factor.name), { x: M + 42, y: y - 9, size: 9.5, font: bold, color: INK })
+      const tag = `[${sev}]`
+      // Measure the tag so a long label like [MEDIUM] never overlaps the name.
+      const indent = bold.widthOfTextAtSize(tag, 9) + 12
+      page.drawText(tag, { x: M, y: y - 9, size: 9, font: bold, color: sevTone })
+      page.drawText(safe(factor.name), { x: M + indent, y: y - 9, size: 9.5, font: bold, color: INK })
       y -= 15
-      text(safe(factor.detail), { size: 9, gap: 2, tone: MUTED, x: M + 42, width: CONTENT_W - 42 })
+      text(safe(factor.detail), {
+        size: 9, gap: 2, tone: MUTED, x: M + indent, width: CONTENT_W - indent,
+      })
     })
   }
 
@@ -227,12 +240,14 @@ export async function exportScreeningPdf(result) {
       ensure(30)
       const band = String(n.risk || 'Moderate').toUpperCase()
       const bandTone = band === 'HIGH' ? RED : band === 'LOW' ? GREEN : AMBER
-      page.drawText(`[${band} RISK]`, { x: M, y: y - 9, size: 9, font: bold, color: bandTone })
+      const tag = `[${band} RISK]`
+      const indent = bold.widthOfTextAtSize(tag, 9) + 12
+      page.drawText(tag, { x: M, y: y - 9, size: 9, font: bold, color: bandTone })
       page.drawText(
-        `${safe(n.label)} - ${n.coverage_pct}% of reference (${n.estimated} / ${n.reference} ${safe(n.unit)})`,
-        { x: M + 78, y: y - 9, size: 9, font: bold, color: INK },
+        `${safe(n.label)} - ${n.coverage_pct}% of reference (${num(n.estimated)} / ${num(n.reference)} ${safe(n.unit)})`,
+        { x: M + indent, y: y - 9, size: 9, font: bold, color: INK },
       )
-      y -= 14
+      y -= 16
       if (n.missing_sources?.length) {
         text(`Missing sources: ${n.missing_sources.map(safe).join(', ')}`, { size: 8.5, gap: 1, tone: MUTED, x: M + 12 })
       }
