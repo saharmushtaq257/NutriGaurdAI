@@ -1,13 +1,16 @@
 import { Database, FlaskConical, GitBranch, ShieldAlert, Info } from 'lucide-react'
 import Reveal from './Reveal'
 
-// Worked example: the vitamin C intake-adequacy model. All eight nutrient
-// models have their own published metrics in ml/outputs_nutrients/metrics.json.
-const metrics = [
-  { k: 'Recall', v: 0.990, hint: 'vitamin C model · at-risk share correctly flagged', tone: 'bg-teal-500' },
-  { k: 'Precision', v: 0.483, hint: 'vitamin C model · flagged share truly below reference', tone: 'bg-mint-500' },
-  { k: 'F1 score', v: 0.649, hint: 'vitamin C model · balance of precision and recall', tone: 'bg-teal-400' },
-  { k: 'ROC-AUC', v: 0.785, hint: 'vitamin C model · ranking ability vs 0.5 chance', tone: 'bg-amber-400' },
+// Copied verbatim from ml/outputs_nutrients/metrics.json (held-out test set).
+const nutrients = [
+  { label: 'Iron', cycle: '2005–06', recall: 0.943, precision: 0.361, roc: 0.773 },
+  { label: 'Folate', cycle: '2005–06', recall: 0.978, precision: 0.433, roc: 0.762 },
+  { label: 'Vitamin B12', cycle: '2005–06', recall: 0.400, precision: 0.326, roc: 0.739, weak: true },
+  { label: 'Vitamin C', cycle: '2005–06', recall: 0.990, precision: 0.483, roc: 0.785 },
+  { label: 'Vitamin A', cycle: '2005–06', recall: 1.000, precision: 0.557, roc: 0.731 },
+  { label: 'Vitamin B6', cycle: '2005–06', recall: 0.654, precision: 0.341, roc: 0.786 },
+  { label: 'Vitamin D', cycle: '2007–08', recall: 0.996, precision: 0.930, roc: 0.664, weak: true },
+  { label: 'Calcium', cycle: '2007–08', recall: 0.970, precision: 0.555, roc: 0.745 },
 ]
 
 const notes = [
@@ -74,18 +77,31 @@ export default function Evidence() {
               </div>
 
               <div className="divide-y divide-slate-100">
-                {metrics.map((m) => (
-                  <div key={m.k} className="px-6 py-4">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <div className="text-[13px] font-medium text-ink-900">{m.k}</div>
-                      <div className="tabnum text-[19px] font-semibold text-ink-900">{m.v.toFixed(3)}</div>
+                <div className="grid grid-cols-[1.5fr_repeat(3,1fr)] gap-2 bg-slate-50/60 px-6 py-2.5 font-mono text-[9px] uppercase tracking-wider text-slate-400">
+                  <span>Nutrient</span>
+                  <span className="text-right">Recall</span>
+                  <span className="text-right">Prec.</span>
+                  <span className="text-right">ROC-AUC</span>
+                </div>
+                {nutrients.map((n) => (
+                  <div key={n.label} className="grid grid-cols-[1.5fr_repeat(3,1fr)] items-center gap-2 px-6 py-2.5">
+                    <div className="min-w-0">
+                      <div className="text-[12px] font-medium text-ink-900">
+                        {n.label}
+                        {n.weak && <span className="ml-1.5 rounded bg-amber-50 px-1 py-0.5 text-[8.5px] font-semibold uppercase text-amber-700">weak</span>}
+                      </div>
+                      <div className="text-[9.5px] text-slate-400">NHANES {n.cycle}</div>
                     </div>
-                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                      <div className={`h-full rounded-full ${m.tone}`} style={{ width: `${m.v * 100}%` }} />
-                    </div>
-                    <div className="mt-1.5 text-[10.5px] text-slate-400">{m.hint}</div>
+                    <div className="tabnum text-right text-[12px] text-ink-800">{n.recall.toFixed(3)}</div>
+                    <div className="tabnum text-right text-[12px] text-ink-800">{n.precision.toFixed(3)}</div>
+                    <div className="tabnum text-right text-[12px] font-semibold text-ink-900">{n.roc.toFixed(3)}</div>
                   </div>
                 ))}
+              </div>
+
+              <div className="border-t border-slate-100 bg-teal-50/40 px-6 py-3 text-[10.5px] leading-relaxed text-teal-900/80">
+                One model per nutrient, each with its own threshold tuned on training folds. Vitamin D and B12
+                discriminate weakly — we show that rather than hide it.
               </div>
 
               <div className="border-t border-slate-100 bg-slate-50/50 px-6 py-4">

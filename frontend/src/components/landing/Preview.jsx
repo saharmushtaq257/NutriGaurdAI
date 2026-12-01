@@ -2,9 +2,9 @@ import { motion } from 'framer-motion'
 import { AlertTriangle, ArrowUpRight, CheckCircle2, ShieldCheck } from 'lucide-react'
 
 const factors = [
-  { name: 'Low iron coverage', sev: 'high', note: 'Few iron-rich foods reported' },
-  { name: 'Limited dietary diversity', sev: 'medium', note: '4 of 10 food groups eaten regularly' },
-  { name: 'Low vitamin B12 coverage', sev: 'medium', note: 'No regular dairy, fish or eggs' },
+  { name: 'Iron', sev: 'high', note: '53% of reference · model 99%' },
+  { name: 'Vitamin B12', sev: 'high', note: '2% of reference · model 99%' },
+  { name: 'Calcium', sev: 'medium', note: '7% of reference · model 96%' },
 ]
 
 const sevStyles = {
@@ -14,9 +14,9 @@ const sevStyles = {
 }
 
 const checks = [
-  'Risk band with a calibrated score',
-  'Contributing factors in plain language',
-  'Budget-aware, locally relevant food suggestions',
+  'Per-nutrient risk band with the model probability',
+  'Contributing dietary patterns in plain language',
+  'Food-based suggestions, budget-aware where it helps',
   'Model metrics and limitations one click away',
   'Persistent screening disclaimer on every result',
 ]
@@ -65,11 +65,11 @@ export default function Preview() {
               <div className="bg-white p-4 sm:p-5">
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-[9px] font-semibold uppercase tracking-[0.16em] text-slate-400">Screening result</div>
-                    <div className="mt-0.5 text-[15px] font-semibold text-ink-900">Moderate dietary risk</div>
+                    <div className="text-[9px] font-semibold uppercase tracking-[0.16em] text-slate-400">Nutrient intake risk</div>
+                    <div className="mt-0.5 text-[15px] font-semibold text-ink-900">3 nutrients flagged</div>
                   </div>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[9.5px] font-semibold text-amber-700">
-                    <AlertTriangle size={10} /> MODERATE
+                  <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-[9.5px] font-semibold text-rose-700">
+                    <AlertTriangle size={10} /> HIGH
                   </span>
                 </div>
 
@@ -78,20 +78,20 @@ export default function Preview() {
                     <div className="relative h-24 w-24">
                       <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
                         <circle cx="50" cy="50" r="40" fill="none" stroke="#e8eef2" strokeWidth="8" />
-                        <circle cx="50" cy="50" r="40" fill="none" stroke="#f59e0b" strokeWidth="8" strokeLinecap="round" strokeDasharray={251} strokeDashoffset={251 * 0.52} />
+                        <circle cx="50" cy="50" r="40" fill="none" stroke="#ef4444" strokeWidth="8" strokeLinecap="round" strokeDasharray={251} strokeDashoffset={251 * 0.375} />
                       </svg>
                       <div className="absolute inset-0 grid place-items-center">
                         <div className="text-center">
-                          <div className="tabnum text-xl font-bold text-ink-900">48</div>
-                          <div className="text-[8px] text-slate-400">/ 100</div>
+                          <div className="tabnum text-xl font-bold text-ink-900">3</div>
+                          <div className="text-[8px] text-slate-400">of 8</div>
                         </div>
                       </div>
                     </div>
-                    <div className="mt-2 text-[9.5px] text-slate-500">Risk index</div>
+                    <div className="mt-2 text-[9.5px] text-slate-500">High risk</div>
                   </div>
 
                   <div className="rounded-xl border border-slate-100 bg-white p-3">
-                    <div className="text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-400">Contributing factors</div>
+                    <div className="text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-400">Nutrient risk · model estimate</div>
                     <div className="mt-2 space-y-1.5">
                       {factors.map((f) => (
                         <div key={f.name} className="flex items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50/70 px-2 py-1.5">
@@ -112,7 +112,7 @@ export default function Preview() {
                     <span className="text-[9px] font-medium text-teal-600">View all</span>
                   </div>
                   <div className="mt-2 grid grid-cols-2 gap-2">
-                    {[['Budget protein', 'Add legumes 3–4× / week'], ['Diversity', 'One fruit or veg daily']].map(([tag, text]) => (
+                    {[['Iron + B12', 'Add meat, fish or eggs'], ['Calcium', 'Add milk or yogurt daily']].map(([tag, text]) => (
                       <div key={tag} className="rounded-lg border border-teal-100 bg-teal-50/50 px-2 py-2">
                         <div className="text-[8px] font-semibold uppercase tracking-wide text-teal-700">{tag}</div>
                         <div className="mt-0.5 text-[10px] leading-snug text-ink-700">{text}</div>

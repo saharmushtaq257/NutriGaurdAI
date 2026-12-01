@@ -2,9 +2,9 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, BarChart3, CheckCircle2, Clock, ShieldCheck, Sparkles } from 'lucide-react'
 
 const factors = [
-  { name: 'Low iron coverage', note: 'Few iron-rich foods reported', sev: 'high' },
-  { name: 'Limited dietary diversity', note: '4 of 10 food groups', sev: 'medium' },
-  { name: 'Low vitamin B12 coverage', note: 'No regular dairy, fish or eggs', sev: 'medium' },
+  { name: 'Iron', note: '53% of reference · model 99%', sev: 'high' },
+  { name: 'Vitamin B12', note: '2% of reference · model 99%', sev: 'high' },
+  { name: 'Vitamin D', note: '2% of reference · model 95%', sev: 'high' },
 ]
 
 const sev = {
@@ -48,8 +48,8 @@ export default function Hero({ onStart, ready = true }) {
         <div>
           <motion.div {...fade(0)} className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-white px-3.5 py-1.5 text-[12px] font-medium text-teal-800 shadow-sm">
             <Sparkles size={13} className="text-teal-600" />
-            AI nutrition-risk screening
-            <span className="ml-1 rounded-full bg-mint-100 px-2 py-0.5 text-[10px] font-semibold text-mint-600">v2.0</span>
+            Nutrient-specific dietary screening
+            <span className="ml-1 rounded-full bg-mint-100 px-2 py-0.5 text-[10px] font-semibold text-mint-600">v3.0</span>
           </motion.div>
 
           <motion.h1 {...fade(0.06)} className="mt-6 text-[2.2rem] font-semibold leading-[1.08] tracking-[-0.03em] text-ink-900 sm:text-[3rem] lg:text-[3.5rem]">
@@ -57,9 +57,9 @@ export default function Hero({ onStart, ready = true }) {
           </motion.h1>
 
           <motion.p {...fade(0.12)} className="mt-5 max-w-xl text-[16px] leading-relaxed text-slate-600">
-            NutriGuard screens for <strong className="font-semibold text-ink-900">early nutrition risk</strong> from{' '}
-            <strong className="font-semibold text-ink-900">what you actually eat</strong> — before gaps show up in health.
-            A short questionnaire, a trained model, and transparent results.
+            NutriGuard screens for <strong className="font-semibold text-ink-900">possible inadequate intake</strong> of
+            eight key nutrients from <strong className="font-semibold text-ink-900">the foods you actually eat</strong> —
+            before gaps show up in health. One trained model per nutrient, dietary intake only, never a blood test.
           </motion.p>
 
           <motion.div {...fade(0.18)} className="mt-8 flex flex-wrap items-center gap-3">
@@ -80,9 +80,9 @@ export default function Hero({ onStart, ready = true }) {
 
           <motion.div {...fade(0.3)} className="mt-10 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4">
             {[
-              ['5,265', 'NHANES records'],
-              ['8', 'label groups'],
-              ['0.75', 'model recall'],
+              ['8,841', 'NHANES records'],
+              ['8', 'nutrient models'],
+              ['0.79', 'best ROC-AUC'],
               ['3', 'risk bands'],
             ].map(([v, l]) => (
               <div key={l} className="rounded-xl border border-slate-200/80 bg-white/70 px-3.5 py-3 backdrop-blur">
@@ -105,23 +105,19 @@ export default function Hero({ onStart, ready = true }) {
           {...fadeRight(0.1)}
           className="relative mx-auto w-full max-w-[480px]"
         >
-          <div className="float-soft absolute -left-5 top-12 z-10 hidden rounded-xl border border-teal-100 bg-white/85 px-3 py-2 shadow-lg shadow-teal-900/5 backdrop-blur-md sm:block">
+          <div className="float-soft absolute -left-5 -top-6 z-10 hidden rounded-xl border border-teal-100 bg-white/85 px-3 py-2 shadow-lg shadow-teal-900/5 backdrop-blur-md sm:block">
             <div className="text-[8px] font-semibold uppercase tracking-[0.14em] text-teal-600">Dataset</div>
-            <div className="mt-0.5 text-[11px] font-semibold text-ink-900">NHANES 2005–06</div>
-          </div>
-          <div className="float-slower absolute -right-4 bottom-16 z-10 hidden rounded-xl border border-teal-100 bg-white/85 px-3 py-2 shadow-lg shadow-teal-900/5 backdrop-blur-md sm:block">
-            <div className="text-[8px] font-semibold uppercase tracking-[0.14em] text-teal-600">Coverage</div>
-            <div className="mt-0.5 text-[11px] font-semibold text-ink-900">8 food groups</div>
+            <div className="mt-0.5 text-[11px] font-semibold text-ink-900">NHANES 2005–08</div>
           </div>
 
           <div className="card relative overflow-hidden p-5 sm:p-6">
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Screening result</div>
-                <div className="mt-0.5 text-[17px] font-semibold text-ink-900">Moderate dietary risk</div>
+                <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Nutrient intake risk</div>
+                <div className="mt-0.5 text-[17px] font-semibold text-ink-900">3 nutrients flagged</div>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[10px] font-semibold text-amber-700">
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" /> MODERATE
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-[10px] font-semibold text-rose-700">
+                <span className="h-1.5 w-1.5 rounded-full bg-rose-500" /> HIGH
               </span>
             </div>
 
@@ -129,11 +125,11 @@ export default function Hero({ onStart, ready = true }) {
               <div className="relative h-[120px] w-[120px]">
                 <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
                   <circle cx="50" cy="50" r="42" fill="none" stroke="#eef4f7" strokeWidth="9" />
-                  <circle cx="50" cy="50" r="42" fill="none" stroke="#f59e0b" strokeWidth="9" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * 0.52} />
+                  <circle cx="50" cy="50" r="42" fill="none" stroke="#ef4444" strokeWidth="9" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * 0.375} />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <div className="tabnum text-[24px] font-bold text-ink-900">48</div>
-                  <div className="text-[9px] text-slate-400">risk index</div>
+                  <div className="tabnum text-[24px] font-bold text-ink-900">3</div>
+                  <div className="text-[9px] text-slate-400">of 8 high</div>
                 </div>
               </div>
 
@@ -151,7 +147,7 @@ export default function Hero({ onStart, ready = true }) {
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-2">
-              {[['Budget protein', 'Add legumes 3–4×/week'], ['Diversity', 'One fruit or veg daily']].map(([t, d]) => (
+              {[['Iron + B12', 'Add meat, fish or eggs'], ['Calcium', 'Add milk or yogurt daily']].map(([t, d]) => (
                 <div key={t} className="rounded-lg border border-teal-100 bg-teal-50/60 px-2.5 py-2">
                   <div className="text-[8px] font-semibold uppercase tracking-wide text-teal-700">{t}</div>
                   <div className="mt-0.5 text-[10px] leading-snug text-ink-700">{d}</div>
@@ -167,9 +163,9 @@ export default function Hero({ onStart, ready = true }) {
 
           {/* floating metric card */}
           <div className="float-slow absolute -right-3 -top-6 hidden w-[168px] rounded-xl border border-slate-200 bg-white p-3 shadow-lg shadow-slate-200/60 sm:block">
-            <div className="text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-400">Model · test set</div>
+            <div className="text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-400">Vitamin C model · test</div>
             <div className="mt-2 space-y-1.5">
-              {[['Recall', '0.75'], ['F1', '0.56'], ['ROC-AUC', '0.78']].map(([k, v]) => (
+              {[['Recall', '0.99'], ['F1', '0.65'], ['ROC-AUC', '0.79']].map(([k, v]) => (
                 <div key={k} className="flex items-center justify-between text-[10.5px]">
                   <span className="text-slate-500">{k}</span>
                   <span className="tabnum font-semibold text-ink-900">{v}</span>
@@ -182,7 +178,7 @@ export default function Hero({ onStart, ready = true }) {
             <span className="grid h-8 w-8 place-items-center rounded-lg bg-mint-50 text-mint-600"><CheckCircle2 size={15} /></span>
             <div>
               <div className="text-[10px] text-slate-400">Data source</div>
-              <div className="text-[11.5px] font-semibold text-ink-900">NHANES 2005–06</div>
+              <div className="text-[11.5px] font-semibold text-ink-900">NHANES 2005–08</div>
             </div>
           </div>
         </motion.div>

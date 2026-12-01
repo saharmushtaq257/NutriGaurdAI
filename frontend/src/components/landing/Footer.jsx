@@ -16,7 +16,7 @@ const columns = [
   {
     title: 'Explore',
     links: [
-      ['Open methodology', '#about'], ['NHANES 2005–06', '#data'], ['WHO · FAO', '#evidence'], ['UNICEF', '#evidence'],
+      ['Open methodology', '#about'], ['NHANES 2005–08', '#data'], ['WHO · FAO', '#evidence'], ['UNICEF', '#evidence'],
     ],
   },
 ]

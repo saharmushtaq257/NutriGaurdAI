@@ -17,11 +17,12 @@ export default function CTA({ onStart }) {
               <div className="max-w-xl">
                 <p className="eyebrow">Try it now</p>
                 <h2 className="mt-3 text-[1.85rem] font-semibold leading-[1.14] tracking-[-0.02em] text-ink-900 sm:text-[2.25rem]">
-                  See your dietary risk in under three minutes.
+                  Check eight nutrients in under three minutes.
                 </h2>
                 <p className="mt-3 text-[13.5px] leading-relaxed text-slate-600">
-                  Free, private, and explainable. You get a risk band, nutrient-specific intake estimates, the factors
-                  behind them, and food-based suggestions — plus a clear reminder that this is not a medical diagnosis.
+                  Free, private, and explainable. Answer how often you eat everyday foods and get a risk estimate for
+                  iron, folate, B12, vitamin D, vitamin C, vitamin A, B6 and calcium — plus the foods behind it and a
+                  clear reminder that this is not a medical diagnosis.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
                   {points.map((p) => (

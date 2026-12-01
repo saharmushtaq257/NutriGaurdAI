@@ -1,14 +1,14 @@
 const items = [
-  'NHANES 2005–06',
+  'NHANES 2005–08',
   'CDC / NCHS',
-  'WHO dietary diversity',
+  'Estimated Average Requirement',
+  'Two 24-hour recalls',
   'FAO nutrition guidance',
-  'UNICEF',
-  'WDDS scoring',
-  'HFIAS food insecurity',
+  'WHO reference intakes',
   'Scikit-learn',
   'FastAPI',
   'Explainable ML',
+  '8 nutrient models',
 ]
 
 export default function Marquee() {

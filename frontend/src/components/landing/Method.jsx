@@ -6,8 +6,8 @@ const steps = [
     icon: ClipboardList,
     n: '01',
     title: 'Answer a short questionnaire',
-    body: 'Foods you actually eat, how often, meal pattern, age and lifestyle. Affordability and access are optional secondary context. No account, no name, no lab tests.',
-    meta: '~3 minutes · 12 questions',
+    body: 'How often you eat 12 everyday foods, your portion size and supplement use, plus basic demographics. Affordability and access are optional context. No account, no name, no lab tests.',
+    meta: '~3 minutes · food-based questions',
   },
   {
     icon: ShieldCheck,
@@ -19,16 +19,16 @@ const steps = [
   {
     icon: Cpu,
     n: '03',
-    title: 'The model screens',
-    body: 'A class-balanced logistic-regression classifier estimates early dietary risk, then reported foods are translated into per-nutrient intake estimates.',
-    meta: 'NHANES-trained · threshold tuned on training folds',
+    title: 'The models screen',
+    body: 'Your food answers become the food-group features the models expect, and eight nutrient-specific models each estimate the risk of inadequate intake.',
+    meta: '8 models · one per nutrient · thresholds tuned on training folds',
   },
   {
     icon: Utensils,
     n: '04',
     title: 'You get practical next steps',
-    body: 'Clear nutrient coverage for iron, folate, B12, vitamin D and more, with food-based suggestions for the groups you are missing — plus a screening disclaimer.',
-    meta: 'Budget-aware · South Asian foods',
+    body: 'A risk band and model probability for iron, folate, B12, vitamin D, vitamin C, vitamin A, B6 and calcium, the foods driving it, and food-based suggestions — plus a screening disclaimer.',
+    meta: 'Downloadable PDF · not a diagnosis',
   },
 ]
 
@@ -41,7 +41,7 @@ export default function Method() {
             <div>
               <p className="eyebrow">How it works</p>
               <h2 className="mt-3 text-[1.9rem] font-semibold leading-[1.12] tracking-[-0.02em] text-ink-900 sm:text-[2.5rem]">
-                Four steps, fully explainable.
+                Four stages, fully explainable.
               </h2>
             </div>
             <p className="max-w-md text-[14.5px] leading-relaxed text-slate-600">

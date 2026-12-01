@@ -24,7 +24,7 @@ export default function FoodGuidance() {
               </h2>
             </div>
             <p className="max-w-md text-[14.5px] leading-relaxed text-slate-600">
-              The questionnaire and the recommendation engine share the same food-group vocabulary, so every
+              Your food answers and the recommendation engine share one food-group vocabulary, so every
               suggestion maps directly to something you can buy and cook.
             </p>
           </div>
@@ -75,14 +75,15 @@ export default function FoodGuidance() {
             <div className="flex h-full flex-col justify-between rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50/80 to-white p-6">
               <div>
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-white text-teal-700 shadow-sm ring-1 ring-teal-100"><Sprout size={18} /></span>
-                <h3 className="mt-4 text-[16px] font-semibold text-ink-900">Why food groups, not nutrients?</h3>
+                <h3 className="mt-4 text-[16px] font-semibold text-ink-900">Why foods, not nutrients?</h3>
                 <p className="mt-2 text-[12.5px] leading-relaxed text-slate-600">
-                  People can answer “do you eat lentils most weeks?” reliably. They cannot reliably estimate
-                  milligrams of iron. Food groups keep the questionnaire honest and the model usable.
+                  People can answer “how often do you eat eggs?” reliably. They cannot reliably estimate
+                  milligrams of iron. We ask about real foods, then map the answers onto the food groups the
+                  models were trained on — so the questionnaire stays honest and the model stays usable.
                 </p>
               </div>
               <div className="mt-5 grid grid-cols-2 gap-2">
-                {[['10', 'questionnaire groups'], ['8', 'label groups'], ['~3 min', 'to complete'], ['0', 'personal identifiers']].map(([v, l]) => (
+                {[['12', 'foods asked'], ['8', 'nutrient models'], ['~3 min', 'to complete'], ['0', 'personal identifiers']].map(([v, l]) => (
                   <div key={l} className="rounded-lg border border-white bg-white/80 px-3 py-2">
                     <div className="tabnum text-[15px] font-semibold text-ink-900">{v}</div>
                     <div className="text-[9.5px] leading-tight text-slate-500">{l}</div>
