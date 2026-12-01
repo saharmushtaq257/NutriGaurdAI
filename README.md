@@ -334,6 +334,21 @@ rebuilds the same feature row, in the same order, for every request.
 
 All files are merged on `SEQN`. Two reliable recall days are required per participant.
 
+Direct CDC download links (the same URLs the pipeline uses — `{year}` is `2005` or `2007`):
+
+| Cycle | File | Link |
+| --- | --- | --- |
+| 2005–06 | `DEMO_D` | <https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2005/DataFiles/DEMO_D.xpt> |
+| 2005–06 | `DR1TOT_D` / `DR2TOT_D` | <https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2005/DataFiles/DR1TOT_D.xpt> · <https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2005/DataFiles/DR2TOT_D.xpt> |
+| 2005–06 | `DR1IFF_D` / `DR2IFF_D` | <https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2005/DataFiles/DR1IFF_D.xpt> · <https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2005/DataFiles/DR2IFF_D.xpt> |
+| 2005–06 | `DSQ1_D` | <https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2005/DataFiles/DSQ1_D.xpt> |
+| 2005–06 | `FSQ_D` | <https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2005/DataFiles/FSQ_D.xpt> |
+| 2007–08 | `DEMO_E`, `DR1TOT_E`, `DR2TOT_E`, `DR1IFF_E`, `DR2IFF_E`, `FSQ_E` | same pattern with `2007` and the `_E` suffix |
+
+Survey home pages (documentation, codebooks, questionnaires):
+<https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2005> ·
+<https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2007>
+
 **No laboratory or biomarker file is downloaded or read anywhere in this repository.** The `*TOT`
 files supply *reported nutrient intake from food*, not measured blood levels; the oldest pipeline
 (`nutriguard_nhanes_pipeline.py`) is kept only as a research artifact and is not used by the product.
@@ -529,6 +544,12 @@ It is kept for research transparency only and is not used by the product.
 - Ethically collected data from the target population with consent and clear inclusion criteria.
 - Actual supplement dose and sunlight/habitual sun-exposure questions.
 - Probability calibration and external validation on a South Asian cohort.
+
+> **What "external validation" means here:** the current metrics come from a random 80/20 split of
+> the *same* NHANES cycles — participants are different, but the survey, the food coding and the
+> population are the same (internal validation). External validation means freezing the models and
+> running them, without retraining, on a *different* dataset — e.g. a Pakistani or other South Asian
+> dietary survey. That is the only way to show the model still works where it would actually be used.
 - Publishing final metrics and keeping the held-out test set untouched during tuning.
 
 A higher number is only plausible if the target is changed to something the questionnaire directly
