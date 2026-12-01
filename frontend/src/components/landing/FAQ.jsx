@@ -14,7 +14,7 @@ const items = [
   },
   {
     q: 'What do the nutrient models estimate?',
-    a: 'Each model estimates the risk that reported dietary intake falls below that nutrient’s EAR / adult reference value. The label is built from the average of two 24-hour dietary recalls — not from blood tests. Inputs are questionnaire-compatible: food groups, frequency, portion size, supplement use and basic demographics. The overall dietary-diversity band is secondary context.',
+    a: 'Each model estimates the risk that reported dietary intake falls below that nutrient’s EAR / adult reference value. The label is built from the average of two 24-hour dietary recalls — not from blood tests. Inputs are questionnaire-compatible: how often you eat specific foods, portion size, supplement use and basic demographics. The overall dietary-diversity band is secondary context.',
   },
   {
     q: 'Where does the training data come from?',

@@ -166,3 +166,51 @@ class HybridScreeningTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FoodFrequencyQuestionnaireTests(unittest.TestCase):
+    """The questionnaire asks about specific foods, not abstract nutrient groups."""
+
+    def test_food_frequency_derives_groups_and_model_features(self):
+        foods_only = {k: v for k, v in BASE_ANSWERS.items()
+                      if k not in ("fruits_veg", "protein_frequency")}
+        req = ScreeningRequest(**{
+            **foods_only,
+            "food_groups": [],
+            "food_frequency": {
+                "grains": "daily",
+                "eggs": "daily",
+                "meat_chicken": "weekly",
+                "fish": "rarely",
+                "lentils_beans": "rarely",
+                "milk_yogurt": "rarely",
+                "leafy_vegetables": "weekly",
+                "fruit": "most_days",
+            },
+        })
+
+        self.assertEqual(req.fruits_veg, "daily")
+        self.assertIn("meat", req.food_groups)
+        self.assertIn("fruit", req.food_groups)
+        self.assertIn("grains", req.food_groups)
+        self.assertNotIn("legumes", req.food_groups)
+        self.assertNotIn("dairy", req.food_groups)
+
+        row = engine._nutrient_feature_row(req)
+        self.assertEqual(row["fg_meat_days"], 2)     # eggs daily
+        self.assertEqual(row["fg_grains_days"], 2)   # grains daily
+        self.assertEqual(row["fg_fruit_days"], 2)    # fruit most days
+        self.assertEqual(row["fg_dairy_days"], 0)    # milk rarely
+        self.assertEqual(row["fg_legumes_days"], 0)  # lentils rarely
+
+    def test_unknown_food_item_is_ignored(self):
+        req = ScreeningRequest(**{
+            **BASE_ANSWERS,
+            "food_frequency": {"eggs": "weekly", "pizza": "daily"},
+        })
+        self.assertNotIn("pizza", req.food_frequency)
+        self.assertIn("meat", req.food_groups)
+
+
+if __name__ == "__main__":
+    unittest.main()

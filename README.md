@@ -6,8 +6,10 @@ A screening estimate — **not** a medical diagnosis.
 NutriGuard AI is a working full-stack screening tool. A short questionnaire is validated by a
 FastAPI backend and scored by **eight locally trained scikit-learn models**, one per nutrient:
 **iron, folate, vitamin B12, vitamin D, vitamin C, vitamin A, vitamin B6 and calcium**. Each model
-estimates the risk of **inadequate dietary intake** from reported food groups, frequency, portion
-size, supplement use and basic demographics. Labels come from the average of two 24-hour NHANES
+estimates the risk of **inadequate dietary intake** from the specific foods a person eats, how
+often, portion size, supplement use and basic demographics. The questionnaire asks about foods
+("how often do you eat eggs?") — never "do you eat nutrient-rich foods?" — and those answers are
+converted into the model's food-group features. Labels come from the average of two 24-hour NHANES
 dietary recalls compared with EAR / adult reference intake — **never** from blood tests or
 biomarkers. The overall dietary-diversity band and affordability are secondary context.
 
@@ -22,13 +24,42 @@ evaluation metrics, and the frontend that consumes them.
 | --- | --- |
 | Show **one trained model per nutrient** as the primary result | Diagnose a vitamin or mineral deficiency |
 | Estimate risk of **inadequate dietary intake** from what people eat | Predict blood levels or any biomarker |
-| Explain results with food groups, frequency, portion and supplement use | Diagnose disease or a medical condition |
+| Explain results with the foods eaten, frequency, portion and supplement use | Diagnose disease or a medical condition |
 | Show overall dietary diversity as **secondary context** | Replace a clinical assessment or blood test |
 | Suggest practical, evidence-informed foods | Prescribe supplements or treatment |
 | Publish held-out test metrics and limitations | Claim clinical validation or 90% accuracy |
 
 Every nutrient card carries the disclaimer: *intake screening only — not a blood test and not a
 deficiency diagnosis.*
+
+---
+
+## Requirements traceability
+
+A quick map from the project brief to the implementation, so a reviewer can check each claim.
+
+| Brief requirement | How it is implemented | Where |
+| --- | --- | --- |
+| Main objective is **nutrient inadequacy risk from dietary intake** — not food insecurity or affordability | The primary result is eight per-nutrient models. Diversity and affordability are secondary context only | `backend/app/services/engine.py`, `frontend/src/components/app/ResultsView.jsx` |
+| Assess **dietary intake, food patterns, portion size, supplement use** | Food-frequency questionnaire → broad food-group features + portion grams + supplement flag | `backend/app/foods.py`, `backend/app/services/engine.py` |
+| **No blood tests or biomarkers as inputs** | Training labels come from `DR1TOT`/`DR2TOT` nutrient intake only; no lab files are downloaded | `ml/nutriguard_nutrient_pipeline.py` |
+| Identify **inadequacy risk, not clinical deficiency** | Every screen repeats the disclaimer; no deficiency language in results | `README.md`, PDF report, UI copy |
+| Dataset: **NHANES 2005–06** dietary files merged on `SEQN` | `DEMO_D`, `DR1IFF_D`/`DR2IFF_D`, `DR1TOT_D`/`DR2TOT_D`, `DSQ1_D` (and `FSQ_D` as context) | `ml/nutriguard_nutrient_pipeline.py` |
+| **EAR-based adequacy labels** | `y = 1` when the two-recall average is below the sex-specific EAR / adult reference | `ml/nutriguard_nutrient_pipeline.py` |
+| **One day is not habitual intake** — repeated recalls | Two reliable recalls (`DR1DRSTZ == 1` and `DR2DRSTZ == 1`) are averaged | `ml/nutriguard_nutrient_pipeline.py` |
+| Features must be **collectable by the questionnaire** | Every model feature has a matching question; mapping documented above | `backend/app/foods.py`, this README |
+| **Nutrient targets**: iron, B12, vitamin D, folate, vitamin C, vitamin A, B6, calcium | One model per nutrient, metrics published | `ml/outputs_nutrients/metrics.json` |
+| Questionnaire asks **about foods people eat** | 12 food items × 4 frequency answers, not nutrient questions | `frontend/src/components/app/ScreeningFlow.jsx` |
+| Explain **contributing dietary patterns** | Factors are generated from missing food groups and frequency | `backend/app/services/engine.py` |
+| **Food-based recommendations** | Recommendations name specific foods, not supplements | `backend/app/services/recommendations.py` |
+
+Two documented deviations from the brief:
+
+1. **Vitamin D and calcium use NHANES 2007–08**, because the 2005–06 total nutrient files do not
+   contain vitamin D intake. This is stated in the model table and the model card.
+2. **Food-security answers are still collected** (the brief says the project is not *primarily*
+   about food insecurity). They feed an income-ratio proxy and a context score, and are labelled
+   optional supporting context in the UI.
 
 ---
 
@@ -57,8 +88,9 @@ The dev server compiles dependencies on demand, which can time out over a slow l
 (the PDF engine especially). `vite preview` serves pre-built files, so nothing is compiled while
 a visitor waits.
 
-Open <http://127.0.0.1:5173>, click **Start screening**, and complete the four steps. The
-questionnaire asks about food groups, frequency, typical portion size and supplement use. The
+Open <http://127.0.0.1:5173>, click **Start screening**, and complete the five steps. The
+questionnaire asks how often you eat specific foods, then typical portion size and supplement
+use, with an optional context step. The
 landing page includes a walkthrough video placeholder — the final 1-minute video from Sahar is
 still pending.
 
@@ -130,7 +162,7 @@ ml/        NHANES pipelines + trained scikit-learn models + metrics
 NutriGuardAI/
   frontend/
     src/components/landing/   # clinical landing page (data, method, model card, FAQ)
-    src/components/app/       # 4-step questionnaire + nutrient-first results dashboard
+    src/components/app/       # 5-step food-frequency questionnaire + nutrient-first results
     src/lib/api.js            # API client with timeout + graceful fallback
     src/lib/screening.js      # transparent offline fallback
     src/lib/nutrients.js      # offline intake estimator (mirrors backend mapping.py)
@@ -196,15 +228,34 @@ All files are merged on `SEQN`. Two reliable recall days are required per partic
 
 ### Questionnaire → model features
 
-The form collects habits, not milligrams. The backend maps them onto the NHANES feature space:
+The form asks **how often a person eats specific foods** — never "do you eat nutrient-rich
+foods?" — and the backend converts those answers into the exact features the models were trained
+on. The vocabulary lives in one place (`backend/app/foods.py`), so the questionnaire, the feature
+builder and this table cannot drift apart.
 
-- Selected food groups + fruit/vegetable and protein frequency → broad WWEIA group flags and
-  days-eaten (0–2). The three vegetable checkboxes map to one NHANES vegetables group.
-- Typical portion size → average portion grams (small 120 g, medium 220 g, large 350 g).
-- Supplement use → binary flag (default `no`; optional question).
-- Meals per day, affordability, meal skipping and access → eating occasions and a 0–3
-  food-insecurity score (secondary context).
-- Age, sex and education are collected directly.
+| Food question | Frequency answers | Model feature |
+| --- | --- | --- |
+| Rice, roti, bread, maize, oats | daily / most days / weekly / rarely | `fg_grains_days` (0–2) |
+| Eggs, meat or chicken, fish | daily / most days / weekly / rarely | `fg_meat_days` (max of the three) |
+| Lentils, beans, chickpeas | daily / most days / weekly / rarely | `fg_legumes_days` |
+| Milk, yogurt, cheese | daily / most days / weekly / rarely | `fg_dairy_days` |
+| Leafy greens, other vegetables | daily / most days / weekly / rarely | `fg_vegetables_days` |
+| Fruit | daily / most days / weekly / rarely | `fg_fruit_days` |
+| Nuts, seeds | daily / most days / weekly / rarely | `fg_nuts_days` |
+
+Other answers:
+
+- **Typical portion size** → average portion grams (small 120 g, medium 220 g, large 350 g).
+- **Supplement use** → binary flag, trained from the NHANES `DSQ1_D` supplement module.
+- **Meals per day** → eating occasions.
+- **Age, sex, education, household size** → collected directly.
+- **Affordability / meal skipping / food access** → an income-ratio proxy and a 0–3
+  food-insecurity score. These are *optional supporting context only*; they never produce the
+  nutrient estimate.
+
+An older client that sends only `food_groups` + coarse frequency still works: the API falls back
+to the original group-to-feature mapping. The food-group list itself is derived from the food
+answers, so both paths stay consistent.
 
 These mappings are documented approximations and are listed as a limitation.
 
@@ -228,6 +279,17 @@ nutrient-specific result.
   "household_size": 2,
   "education": 3,
   "meals_per_day": 2,
+  "food_frequency": {
+    "grains": "daily",
+    "eggs": "weekly",
+    "meat_chicken": "rarely",
+    "fish": "rarely",
+    "lentils_beans": "most_days",
+    "milk_yogurt": "rarely",
+    "leafy_vegetables": "weekly",
+    "fruit": "weekly",
+    "nuts_seeds": "rarely"
+  },
   "food_groups": ["grains", "legumes", "other_veg"],
   "fruits_veg": "rarely",
   "protein_frequency": "sometimes",
@@ -240,8 +302,14 @@ nutrient-specific result.
 }
 ```
 
-`portion_size` and `supplement_use` are **new optional fields** with defaults. All existing field
-ids and values are unchanged, so old clients keep working.
+`food_frequency` is the primary diet input: keys are food-item ids (`grains`, `eggs`,
+`meat_chicken`, `fish`, `lentils_beans`, `milk_yogurt`, `leafy_vegetables`, `orange_vegetables`,
+`other_vegetables`, `fruit`, `nuts_seeds`, `oils_fats`) and values are `daily`, `most_days`,
+`weekly` or `rarely`. If `food_groups` is omitted it is derived from these answers.
+
+Backwards compatibility: `food_groups`, `fruits_veg`, `protein_frequency`, `portion_size` and
+`supplement_use` keep their original ids, values and defaults. A request that sends only
+`food_groups` is scored through the original group-to-feature mapping.
 
 Response (abridged):
 
@@ -268,7 +336,7 @@ Response (abridged):
       "note": "Trained model estimate of inadequate intake from your reported diet. This is not a blood test or a deficiency diagnosis.",
       "source": "trained_nutrient_model",
       "probability": 0.82,
-      "cycle": "d"
+      "cycle": "NHANES 2005-06"
     }
   ],
   "model": {

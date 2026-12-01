@@ -5,23 +5,23 @@ const cards = [
   {
     icon: EyeOff,
     title: 'Risk is often invisible',
-    body: 'Nutritional gaps rarely show up as obvious illness. People can look healthy while eating a narrow, low-diversity diet for months.',
-    stat: '1 in 3',
-    statLabel: 'NHANES adults in our sample had low dietary diversity',
+    body: 'Nutritional gaps rarely show up as obvious illness. People can look healthy while eating the same narrow set of foods for months.',
+    stat: '1 in 4',
+    statLabel: 'NHANES adults had iron intake below the EAR',
   },
   {
     icon: Layers,
-    title: 'Diversity is measurable',
-    body: 'Counting food groups across a typical week gives a practical, validated signal of diet quality — no blood test or clinic visit required.',
+    title: 'Dietary intake is measurable',
+    body: 'Two 24-hour dietary recalls averaged against the Estimated Average Requirement give a nutrient-specific label — no blood test or clinic visit required.',
     stat: '8',
-    statLabel: 'food groups form the dietary-diversity label',
+    statLabel: 'nutrient intake models, one per nutrient',
   },
   {
     icon: Activity,
     title: 'Nutrient gaps are predictable',
-    body: 'Foods eaten and how often can flag possible shortfalls in iron, folate, B12 and vitamin D. Cost and access are secondary context, not the main prediction.',
-    stat: '0.78',
-    statLabel: 'ROC-AUC for the trained early-risk model',
+    body: 'What someone eats, how often and how much can flag possible shortfalls in iron, folate, B12, vitamin D, vitamin C, vitamin A, B6 and calcium. Cost and access are only supporting context.',
+    stat: '0.79',
+    statLabel: 'ROC-AUC for the vitamin C model (range 0.66–0.79)',
   },
 ]
 

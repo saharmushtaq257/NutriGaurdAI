@@ -63,10 +63,14 @@
         {
           name: '3. Screening uses nutrient models (end-to-end)',
           run: async () => {
+            // Uses the food-frequency questionnaire fields, exactly like the app.
             const payload = {
               age: 30, sex: 'female', household_size: 4, education: 3, meals_per_day: 3,
-              food_groups: ['grains', 'legumes', 'fruit'],
-              fruits_veg: 'sometimes', protein_frequency: 'sometimes',
+              food_frequency: {
+                grains: 'daily', eggs: 'weekly', meat_chicken: 'rarely', fish: 'rarely',
+                lentils_beans: 'most_days', milk_yogurt: 'rarely', leafy_vegetables: 'weekly',
+                fruit: 'weekly', nuts_seeds: 'rarely', oils_fats: 'daily',
+              },
               affordability: 'sometimes', skip_meals: false, access: 'moderate', symptoms: [],
               portion_size: 'medium', supplement_use: false,
             }

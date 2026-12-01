@@ -22,11 +22,14 @@ Sahar's requirement:
 - Nutrients named: iron, vitamin B12, vitamin D, folate, vitamin C, vitamin A,
   vitamin B6 and other selected nutrients.
 - Affordability/access may be included, but only as a secondary factor.
+- No blood tests or biomarkers as inputs - dietary intake only.
 - Output must be an early nutritional risk-screening tool, not a diagnosis.
 
 What is shipped now:
-- A 4-step questionnaire: profile, diet (including portion size and
-  supplements), access/context, review.
+- A 5-step questionnaire: profile, FOODS YOU EAT (how often you eat 12
+  specific foods), diet pattern (portion size + supplements), optional
+  context, review. We ask about foods, never "do you eat nutrient-rich
+  foods?" - exactly as Sahar's brief asks.
 - EIGHT locally trained models, one per nutrient: iron, folate, vitamin B12,
   vitamin D, vitamin C, vitamin A, vitamin B6 and calcium.
 - The nutrient panel is now the PRIMARY result on the website and in the PDF.
@@ -141,8 +144,21 @@ These do not become diagnosis labels or model features.
 ==============================================================
 6. QUESTIONNAIRE / API CONTRACT - DO NOT BREAK
 ==============================================================
-All existing field IDs and allowed values were NOT changed. Two NEW optional
-fields were added with defaults, so old answers and old clients still work:
+NEW primary diet question (Sahar's spec): we ask about FOODS, not nutrients.
+
+  "How often do you eat ...?"  ->  daily | most_days | weekly | rarely
+
+Food items (ids sent as food_frequency):
+  grains, eggs, meat_chicken, fish, lentils_beans, milk_yogurt,
+  leafy_vegetables, orange_vegetables, other_vegetables, fruit,
+  nuts_seeds, oils_fats
+
+The backend converts these answers into the trained model's food-group
+features. If food_groups is not sent, it is derived from food_frequency.
+The mapping lives in ONE place: backend/app/foods.py
+
+All existing field IDs and allowed values were NOT changed. Optional fields
+added earlier keep their defaults, so old answers and old clients still work:
 - portion_size: small | medium | large   (default: medium)
 - supplement_use: true | false           (default: false)
 
@@ -168,7 +184,8 @@ Response additions:
 - Each nutrient_risks item now includes:
     source: "trained_nutrient_model" or "intake_estimate"
     probability: number when a trained model produced it, otherwise null
-    cycle: "d" or "e" (which NHANES cycle trained that nutrient)
+    cycle: "NHANES 2005-06" or "NHANES 2007-08" (training cycle)
+    reference: the EAR / adult reference value used for that nutrient
 - Existing fields such as risk_level, risk_score, probability, factors and
   recommendations are still present.
 

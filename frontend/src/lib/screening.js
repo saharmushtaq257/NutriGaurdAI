@@ -18,6 +18,52 @@ export const FOOD_GROUPS = [
 
 export const GROUP_MAP = Object.fromEntries(FOOD_GROUPS.map((g) => [g.id, g]))
 
+// Foods people actually eat. The questionnaire asks how often each is eaten
+// (rather than "do you eat nutrient-rich foods?"), and the answers are mapped
+// onto the model's food-group features. Same ids as backend/app/foods.py.
+export const FOOD_FREQUENCY = [
+  { id: 'grains', label: 'Rice, roti, bread, maize or oats', groups: ['grains'] },
+  { id: 'eggs', label: 'Eggs', groups: ['meat'] },
+  { id: 'meat_chicken', label: 'Meat or chicken', groups: ['meat'] },
+  { id: 'fish', label: 'Fish', groups: ['meat'] },
+  { id: 'lentils_beans', label: 'Lentils, beans or chickpeas', groups: ['legumes'] },
+  { id: 'milk_yogurt', label: 'Milk, yogurt or cheese', groups: ['dairy'] },
+  { id: 'leafy_vegetables', label: 'Leafy greens (spinach, mustard greens)', groups: ['dark_leafy', 'other_veg'] },
+  { id: 'orange_vegetables', label: 'Carrot, pumpkin, mango or papaya', groups: ['vitamin_a', 'other_veg'] },
+  { id: 'other_vegetables', label: 'Other vegetables (tomato, onion, okra)', groups: ['other_veg'] },
+  { id: 'fruit', label: 'Fruit', groups: ['fruit'] },
+  { id: 'nuts_seeds', label: 'Nuts or seeds', groups: ['nuts'] },
+  { id: 'oils_fats', label: 'Cooking oil, ghee or butter', groups: ['oils'] },
+]
+
+export const FOOD_FREQUENCY_OPTIONS = [
+  { id: 'daily', label: 'Daily' },
+  { id: 'most_days', label: 'Most days' },
+  { id: 'weekly', label: 'Weekly' },
+  { id: 'rarely', label: 'Rarely' },
+]
+
+const FRUIT_VEG_ITEMS = ['fruit', 'leafy_vegetables', 'orange_vegetables', 'other_vegetables']
+const PROTEIN_ITEMS = ['eggs', 'meat_chicken', 'fish', 'lentils_beans', 'milk_yogurt']
+
+export function groupsFromFoods(foods = {}) {
+  const set = new Set()
+  for (const item of FOOD_FREQUENCY) {
+    const freq = foods[item.id]
+    if (freq && freq !== 'rarely') item.groups.forEach((g) => set.add(g))
+  }
+  return [...set]
+}
+
+const coarseFrequency = (foods, ids) => {
+  const eaten = ids.map((id) => foods[id]).filter((f) => f && f !== 'rarely')
+  if (eaten.some((f) => f === 'daily' || f === 'most_days')) return 'daily'
+  return eaten.length ? 'sometimes' : 'rarely'
+}
+
+export const fruitsVegFromFoods = (foods = {}) => coarseFrequency(foods, FRUIT_VEG_ITEMS)
+export const proteinFromFoods = (foods = {}) => coarseFrequency(foods, PROTEIN_ITEMS)
+
 const lowerFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1)
 
 export function localScreening(a) {

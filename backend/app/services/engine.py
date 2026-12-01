@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 from typing import List, Optional
 
+from ..foods import FOOD_ITEM_COLS, FREQUENCY_DAYS as FOOD_FREQUENCY_DAYS
 from .mapping import (GROUP_LABELS, NUTRIENT_PANEL, estimate_intakes,
                       income_ratio_from_affordability, nutrient_risks)
 from .recommendations import build_recommendations
@@ -134,20 +135,28 @@ def _nutrient_feature_row(req) -> dict:
     def add(col, frequency):
         days[col] = max(days[col], FREQUENCY_DAYS.get(frequency, 1))
 
-    if "dairy" in groups:
-        add("fg_dairy", req.protein_frequency)
-    if "meat" in groups:
-        add("fg_meat", req.protein_frequency)
-    if "legumes" in groups:
-        add("fg_legumes", req.protein_frequency)
-    if "nuts" in groups:
-        add("fg_nuts", "sometimes")
-    if "grains" in groups:
-        add("fg_grains", "sometimes")
-    if "fruit" in groups:
-        add("fg_fruit", req.fruits_veg)
-    if groups & {"dark_leafy", "vitamin_a", "other_veg"}:
-        add("fg_vegetables", req.fruits_veg)
+    if req.food_frequency:
+        # Primary path: specific food items ("eggs 3x/week") map straight onto
+        # the broad WWEIA group columns the models were trained on.
+        for item, freq in req.food_frequency.items():
+            for col in FOOD_ITEM_COLS.get(item, ()):
+                days[col] = max(days[col], FOOD_FREQUENCY_DAYS.get(freq, 0))
+    else:
+        # Legacy path: earlier clients only sent food groups + coarse frequency.
+        if "dairy" in groups:
+            add("fg_dairy", req.protein_frequency)
+        if "meat" in groups:
+            add("fg_meat", req.protein_frequency)
+        if "legumes" in groups:
+            add("fg_legumes", req.protein_frequency)
+        if "nuts" in groups:
+            add("fg_nuts", "sometimes")
+        if "grains" in groups:
+            add("fg_grains", "sometimes")
+        if "fruit" in groups:
+            add("fg_fruit", req.fruits_veg)
+        if groups & {"dark_leafy", "vitamin_a", "other_veg"}:
+            add("fg_vegetables", req.fruits_veg)
 
     row = {
         "age": req.age,

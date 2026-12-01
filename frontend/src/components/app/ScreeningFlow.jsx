@@ -3,14 +3,19 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   ArrowLeft, ArrowRight, Check, CheckCircle2, Clock, Info, Lock, ShieldCheck, Sparkles,
 } from 'lucide-react'
-import { FOOD_GROUPS } from '../../lib/screening'
+import {
+  FOOD_GROUPS, FOOD_FREQUENCY, FOOD_FREQUENCY_OPTIONS,
+  fruitsVegFromFoods, groupsFromFoods, proteinFromFoods,
+} from '../../lib/screening'
 
 const STEPS = [
   { key: 'profile', title: 'About you', hint: 'Basic context for the screening' },
-  { key: 'diversity', title: 'Your diet', hint: 'What you eat and how often' },
-  { key: 'access', title: 'Access & context', hint: 'Secondary context, not the main prediction' },
+  { key: 'foods', title: 'Foods you eat', hint: 'How often you eat specific foods' },
+  { key: 'diet', title: 'Diet pattern', hint: 'Portion size and supplements' },
+  { key: 'access', title: 'Optional context', hint: 'Supporting context only, never the prediction' },
   { key: 'review', title: 'Review', hint: 'Confirm before screening' },
 ]
+
 
 const SYMPTOMS = ['Fatigue', 'Hair loss', 'Brittle nails', 'Pale skin', 'Mouth sores', 'Poor wound healing']
 
@@ -29,6 +34,7 @@ const label = (key, value) => LABELS[key]?.[value] ?? value ?? '—'
 const initial = {
   age: '', sex: '', household_size: '', education: '3',
   meals_per_day: '3',
+  food_frequency: {},
   food_groups: [],
   fruits_veg: 'sometimes',
   protein_frequency: 'sometimes',
@@ -49,16 +55,31 @@ export default function ScreeningFlow({ onSubmit, onExit, loading }) {
   const toggleArr = (k, v) =>
     setForm((f) => ({ ...f, [k]: f[k].includes(v) ? f[k].filter((x) => x !== v) : [...f[k], v] }))
 
+  // Recording a food frequency re-derives the coarse answers and the group list,
+  // so the request always stays compatible with the trained models.
+  const setFood = (id, value) => setForm((f) => {
+    const food_frequency = { ...f.food_frequency, [id]: value }
+    return {
+      ...f,
+      food_frequency,
+      food_groups: groupsFromFoods(food_frequency),
+      fruits_veg: fruitsVegFromFoods(food_frequency),
+      protein_frequency: proteinFromFoods(food_frequency),
+    }
+  })
+
+  const answeredFoods = Object.values(form.food_frequency).filter(Boolean).length
+
   const canContinue = useMemo(() => {
     if (step === 0) {
       const age = Number(form.age)
       const household = form.household_size === '' ? null : Number(form.household_size)
       return age > 0 && age <= 120 && form.sex !== '' && (household === null || (household >= 1 && household <= 50))
     }
-    if (step === 1) return form.food_groups.length > 0
-    if (step === 2) return true
+    if (step === 1) return answeredFoods >= 6 && form.food_groups.length > 0
+    if (step === 2) return form.food_groups.length > 0
     return true
-  }, [step, form])
+  }, [step, form, answeredFoods])
 
   const next = () => setStep((s) => Math.min(STEPS.length - 1, s + 1))
   const back = () => (step === 0 ? onExit() : setStep((s) => s - 1))
@@ -210,7 +231,47 @@ export default function ScreeningFlow({ onSubmit, onExit, loading }) {
                     <div>
                       <div className="mb-5 flex items-start gap-2.5 rounded-xl bg-teal-50/70 px-4 py-3 text-[12px] leading-relaxed text-teal-900">
                         <Info size={15} className="mt-0.5 shrink-0 text-teal-600" />
-                        Select the food groups you eat <strong>regularly</strong> (most weeks). Portion size, frequency and supplement use help the nutrient-specific models estimate inadequate intake.
+                        Tell us how often you eat these <strong>foods</strong>. We ask about foods, not nutrients —
+                         your answers are converted into the features the trained models expect.
+                      </div>
+
+                      <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+                        {FOOD_FREQUENCY.map((item) => (
+                          <div key={item.id} className="flex flex-col gap-2 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+                            <span className="text-[12.5px] font-medium text-ink-900">{item.label}</span>
+                            <div className="flex flex-wrap gap-1.5">
+                              {FOOD_FREQUENCY_OPTIONS.map((opt) => {
+                                const active = form.food_frequency[item.id] === opt.id
+                                return (
+                                  <button
+                                    key={opt.id}
+                                    type="button"
+                                    aria-pressed={active}
+                                    onClick={() => setFood(item.id, opt.id)}
+                                    className={`rounded-lg border px-2.5 py-1 text-[11.5px] transition ${active ? 'border-teal-500 bg-teal-50 font-semibold text-teal-800 ring-1 ring-teal-500' : 'border-slate-200 bg-white text-fog-600 hover:border-teal-200'}`}
+                                  >
+                                    {opt.label}
+                                  </button>
+                                )
+                              })}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-fog-500">
+                        <span>{answeredFoods} of {FOOD_FREQUENCY.length} answered</span>
+                        <span>Answer at least 6. Foods left blank count as rarely eaten.</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {step === 2 && (
+                    <div>
+                      <div className="mb-5 flex items-start gap-2.5 rounded-xl bg-teal-50/70 px-4 py-3 text-[12px] leading-relaxed text-teal-900">
+                        <Info size={15} className="mt-0.5 shrink-0 text-teal-600" />
+                        These groups come from your food answers. Adjust them if something is missing, then add
+                        <strong> portion size</strong> and <strong>supplement use</strong>.
                       </div>
                       <div className="grid gap-2.5 sm:grid-cols-2">
                         {FOOD_GROUPS.map((g) => {
@@ -240,20 +301,6 @@ export default function ScreeningFlow({ onSubmit, onExit, loading }) {
                       </div>
 
                       <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                        <Field label="Fruit & vegetable frequency">
-                          <select value={form.fruits_veg} onChange={(e) => set('fruits_veg', e.target.value)} className="field">
-                            <option value="daily">Daily</option>
-                            <option value="sometimes">A few times a week</option>
-                            <option value="rarely">Rarely</option>
-                          </select>
-                        </Field>
-                        <Field label="Protein-food frequency">
-                          <select value={form.protein_frequency} onChange={(e) => set('protein_frequency', e.target.value)} className="field">
-                            <option value="daily">Daily</option>
-                            <option value="sometimes">A few times a week</option>
-                            <option value="rarely">Rarely</option>
-                          </select>
-                        </Field>
                         <Field label="Typical portion size" hint="optional">
                           <select value={form.portion_size} onChange={(e) => set('portion_size', e.target.value)} className="field">
                             <option value="small">Small</option>
@@ -274,8 +321,13 @@ export default function ScreeningFlow({ onSubmit, onExit, loading }) {
                     </div>
                   )}
 
-                  {step === 2 && (
+                  {step === 3 && (
                     <div className="space-y-7">
+                      <div className="flex items-start gap-2.5 rounded-xl bg-slate-50 px-4 py-3 text-[12px] leading-relaxed text-fog-600">
+                        <Info size={15} className="mt-0.5 shrink-0 text-fog-400" />
+                        This step is optional supporting context. It never produces the nutrient estimate — the
+                        trained dietary-intake models do — and you can skip it.
+                      </div>
                       <Question label="In the past month, how often could you not afford balanced meals?">
                         <div className="grid gap-2.5 sm:grid-cols-3">
                           {[['never', 'Never'], ['sometimes', 'Sometimes'], ['often', 'Often']].map(([v, l]) => (
@@ -316,7 +368,7 @@ export default function ScreeningFlow({ onSubmit, onExit, loading }) {
                     </div>
                   )}
 
-                  {step === 3 && (
+                  {step === 4 && (
                     <div className="space-y-5">
                       <ReviewSection title="About you" onEdit={() => jump(0)}>
                         <Summary label="Age" value={form.age} />
@@ -326,16 +378,37 @@ export default function ScreeningFlow({ onSubmit, onExit, loading }) {
                         <Summary label="Education" value={label('education', form.education)} />
                       </ReviewSection>
 
-                      <ReviewSection title="Dietary diversity" onEdit={() => jump(1)}>
+                      <ReviewSection title="Foods you eat" onEdit={() => jump(1)}>
+                        <Summary
+                          label="Answered"
+                          value={`${answeredFoods} of ${FOOD_FREQUENCY.length} foods`}
+                        />
+                        <Summary
+                          label="Most days or daily"
+                          value={FOOD_FREQUENCY
+                            .filter((i) => ['daily', 'most_days'].includes(form.food_frequency[i.id]))
+                            .map((i) => i.label)
+                            .join(', ') || 'None reported'}
+                          wide
+                        />
+                        <Summary
+                          label="A few times a week"
+                          value={FOOD_FREQUENCY
+                            .filter((i) => form.food_frequency[i.id] === 'weekly')
+                            .map((i) => i.label)
+                            .join(', ') || 'None reported'}
+                          wide
+                        />
+                      </ReviewSection>
+
+                      <ReviewSection title="Diet pattern" onEdit={() => jump(2)}>
                         <Summary label="Food groups" value={`${form.food_groups.length} / ${FOOD_GROUPS.length}`} />
                         <Summary label="Selected groups" value={form.food_groups.map((id) => FOOD_GROUPS.find((g) => g.id === id)?.label).filter(Boolean).join(', ')} wide />
-                        <Summary label="Fruit & veg" value={label('fruits_veg', form.fruits_veg)} />
-                        <Summary label="Protein foods" value={label('protein_frequency', form.protein_frequency)} />
                         <Summary label="Typical portion" value={label('portion_size', form.portion_size)} />
                         <Summary label="Supplements" value={form.supplement_use ? 'Most days' : 'No'} />
                       </ReviewSection>
 
-                      <ReviewSection title="Access & context (secondary)" onEdit={() => jump(2)}>
+                      <ReviewSection title="Optional context" onEdit={() => jump(3)}>
                         <Summary label="Cannot afford balanced meals" value={label('affordability', form.affordability)} />
                         <Summary label="Fresh food access" value={label('access', form.access)} />
                         <Summary label="Skips meals due to cost" value={form.skip_meals ? 'Yes' : 'No'} />
