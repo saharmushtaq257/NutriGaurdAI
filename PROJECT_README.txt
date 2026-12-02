@@ -132,6 +132,17 @@ Held-out metrics (precision / recall / F1 / ROC-AUC):
 Full metrics, including PR-AUC and confusion matrices:
 ml/outputs_nutrients/metrics.json
 
+External (temporal) validation - DONE:
+The 2005-06 models were frozen (no retraining, same thresholds) and scored on
+the independent 2007-08 survey round. Seven of eight kept ROC-AUC 0.72-0.80:
+- Iron 0.765, Folate 0.753, B12 0.733, Vitamin C 0.767,
+  Vitamin A 0.721, Vitamin B6 0.795, Calcium 0.784 (trained on E).
+- Vitamin D cannot be validated this way: 2005-06 has no dietary vitamin D.
+Reproduce: cd ml && ../.venv/bin/python nutriguard_nutrient_pipeline.py --validate
+Output:   ml/outputs_nutrients/external_validation.json
+This is temporal generalisation on a US sample. Cross-population validation on
+a South Asian cohort is still NOT done and must not be claimed.
+
 Secondary diversity model (unchanged):
 - Label: average of 4 or fewer of 8 food groups across two recalls.
 - Precision 0.452, recall 0.748, F1 0.564, PR-AUC 0.553, ROC-AUC 0.779.
@@ -301,8 +312,9 @@ All three:
 ==============================================================
 12. STILL PENDING
 ==============================================================
-- Sahar's final 1-minute video. Current file is a placeholder:
-  frontend/public/media/nutriguard-demo.mp4
+- Sahar's 1-minute video: RECORDED (1:18) and embedded on the landing page.
+  Loom: https://www.loom.com/share/335bcc00a2c2417e8b9e1480a4be05df
+  Local fallback file: frontend/public/media/nutriguard-demo.mp4
 - Final hosting URLs. Current ngrok link is temporary.
 - Group feedback after sharing this updated link.
 - The sentence "no further model claim..." is now RESOLVED: the nutrient

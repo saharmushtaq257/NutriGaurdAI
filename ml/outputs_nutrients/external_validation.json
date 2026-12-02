@@ -1,0 +1,180 @@
+{
+  "protocol": "Frozen pipelines and thresholds from ml/outputs_nutrients/nutriguard_nutrients.joblib, applied without retraining to the other NHANES cycle. Labels rebuilt from that cycle's two 24-hour recalls against the same EAR / adult reference. No participant overlap.",
+  "results": {
+    "calcium_mg": [
+      {
+        "threshold": 0.19,
+        "precision": 0.551,
+        "recall": 0.972,
+        "f1": 0.703,
+        "pr_auc": 0.779,
+        "roc_auc": 0.784,
+        "confusion_matrix": [
+          [
+            493,
+            1573
+          ],
+          [
+            55,
+            1929
+          ]
+        ],
+        "n": 4050,
+        "positive_rate": 0.49,
+        "source_cycle": "NHANES 2007\u20132008",
+        "validation_cycle": "NHANES 2005\u20132006",
+        "label": "Calcium"
+      }
+    ],
+    "iron_mg": [
+      {
+        "threshold": 0.27,
+        "precision": 0.413,
+        "recall": 0.915,
+        "f1": 0.569,
+        "pr_auc": 0.587,
+        "roc_auc": 0.765,
+        "confusion_matrix": [
+          [
+            1306,
+            1969
+          ],
+          [
+            129,
+            1387
+          ]
+        ],
+        "n": 4791,
+        "positive_rate": 0.316,
+        "source_cycle": "NHANES 2005\u20132006",
+        "validation_cycle": "NHANES 2007\u20132008",
+        "label": "Iron"
+      }
+    ],
+    "folate_mcg": [
+      {
+        "threshold": 0.2,
+        "precision": 0.468,
+        "recall": 0.976,
+        "f1": 0.633,
+        "pr_auc": 0.706,
+        "roc_auc": 0.753,
+        "confusion_matrix": [
+          [
+            361,
+            2328
+          ],
+          [
+            50,
+            2052
+          ]
+        ],
+        "n": 4791,
+        "positive_rate": 0.439,
+        "source_cycle": "NHANES 2005\u20132006",
+        "validation_cycle": "NHANES 2007\u20132008",
+        "label": "Folate"
+      }
+    ],
+    "b12_mcg": [
+      {
+        "threshold": 0.63,
+        "precision": 0.311,
+        "recall": 0.484,
+        "f1": 0.379,
+        "pr_auc": 0.341,
+        "roc_auc": 0.733,
+        "confusion_matrix": [
+          [
+            3339,
+            752
+          ],
+          [
+            361,
+            339
+          ]
+        ],
+        "n": 4791,
+        "positive_rate": 0.146,
+        "source_cycle": "NHANES 2005\u20132006",
+        "validation_cycle": "NHANES 2007\u20132008",
+        "label": "Vitamin B12"
+      }
+    ],
+    "vitc_mg": [
+      {
+        "threshold": 0.18,
+        "precision": 0.504,
+        "recall": 0.988,
+        "f1": 0.668,
+        "pr_auc": 0.76,
+        "roc_auc": 0.767,
+        "confusion_matrix": [
+          [
+            119,
+            2303
+          ],
+          [
+            28,
+            2341
+          ]
+        ],
+        "n": 4791,
+        "positive_rate": 0.494,
+        "source_cycle": "NHANES 2005\u20132006",
+        "validation_cycle": "NHANES 2007\u20132008",
+        "label": "Vitamin C"
+      }
+    ],
+    "vita_rae": [
+      {
+        "threshold": 0.15,
+        "precision": 0.565,
+        "recall": 0.998,
+        "f1": 0.722,
+        "pr_auc": 0.764,
+        "roc_auc": 0.721,
+        "confusion_matrix": [
+          [
+            29,
+            2068
+          ],
+          [
+            5,
+            2689
+          ]
+        ],
+        "n": 4791,
+        "positive_rate": 0.562,
+        "source_cycle": "NHANES 2005\u20132006",
+        "validation_cycle": "NHANES 2007\u20132008",
+        "label": "Vitamin A"
+      }
+    ],
+    "b6_mg": [
+      {
+        "threshold": 0.49,
+        "precision": 0.363,
+        "recall": 0.75,
+        "f1": 0.489,
+        "pr_auc": 0.484,
+        "roc_auc": 0.795,
+        "confusion_matrix": [
+          [
+            2722,
+            1176
+          ],
+          [
+            223,
+            670
+          ]
+        ],
+        "n": 4791,
+        "positive_rate": 0.186,
+        "source_cycle": "NHANES 2005\u20132006",
+        "validation_cycle": "NHANES 2007\u20132008",
+        "label": "Vitamin B6"
+      }
+    ]
+  }
+}

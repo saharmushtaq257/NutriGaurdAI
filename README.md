@@ -80,8 +80,15 @@ Two documented deviations from the brief:
 
 ## Demo video (1 minute) — produced by Sahar
 
-Sahar Mushtaq is producing the final **one-minute walkthrough video** for the submission. It covers
-the same path the live demo follows:
+Sahar Mushtaq recorded the final **1-minute walkthrough video** (1:18) and it is embedded on the
+landing page under **Product tour**:
+
+- Loom: <https://www.loom.com/share/335bcc00a2c2417e8b9e1480a4be05df>
+- Embedded with the `/embed/` URL — a Loom *share* page is HTML, not a media file, so putting it in
+  a `<video src>` silently fails. `frontend/src/components/landing/DemoVideo.jsx` handles this with
+  one constant (`LOOM_EMBED`); set it to `null` to fall back to the local mp4.
+
+The recording follows this path:
 
 1. **Answer a few questions** — how often you eat 12 everyday foods, portion size, supplements.
 2. **See how the model thinks** — the live API turns those answers into the food-group features the
@@ -89,16 +96,44 @@ the same path the live demo follows:
 3. **Get practical next steps** — the risk bands, the model probabilities, and food-based ideas,
    with the "screening, not diagnosis" disclaimer on screen.
 
-Until her recording lands, the landing page plays a **placeholder clip**. To swap in the final
-video, replace one file — no code change needed:
+**60-second shot list (the spec the video follows).**
+
+| Time | On screen | Say (roughly) |
+| --- | --- | --- |
+| 0:00–0:08 | Landing hero → "Start free screening" | "Most nutrient gaps don't show up as symptoms. NutriGuard screens for them from what you eat." |
+| 0:08–0:22 | Step 1 *About you* → Step 2 *Foods you eat* (tap Daily / Weekly / Rarely on rice, eggs, lentils, milk…) | "We ask about real foods, not milligrams. Answer at least six." |
+| 0:22–0:32 | Step 3 *Diet pattern* (portion size, supplements) → Step 4 *Optional context* | "Portion size and supplements refine the estimate. This step is optional context." |
+| 0:32–0:38 | *Review* → click "Get my result" | "The backend converts the answers into the model's features." |
+| 0:38–0:52 | Result screen: the eight nutrient cards (iron, B12, D… with HIGH/MEDIUM, % of reference, model %) | "Eight models, one per nutrient. Vitamin C is our strongest at 0.79 ROC-AUC; vitamin D is weak and we say so." |
+| 0:52–0:60 | "Download PDF" → the PDF pages | "It's a screening estimate, not a diagnosis — and it downloads as a report." |
+
+Rules for the recording: say **"not a diagnosis"** at least twice, show only the current
+food-frequency flow (the old "risk index 48" screen no longer exists), and keep the demo on the
+production build so nothing stalls on camera.
+
+If a re-record is needed, keep the same file name so nothing else changes:
 
 ```bash
-frontend/public/media/nutriguard-demo.mp4   # Sahar's final 1-minute recording
+frontend/public/media/nutriguard-demo.mp4          # local fallback clip
 frontend/public/media/nutriguard-demo-poster.jpg   # poster frame
 ```
 
-Then rebuild (`cd frontend && npm run build`). The "Product tour" section picks the new file up
-automatically.
+---
+
+## Live links
+
+| What | URL | Status |
+| --- | --- | --- |
+| App | <https://evolve-late-vanish.ngrok-free.dev> | 200 OK, models loaded |
+| 3-check proof page | <https://evolve-late-vanish.ngrok-free.dev/system-check.html> | 3/3 PASS |
+| API health | <https://evolve-late-vanish.ngrok-free.dev/api/health> | `trained_model_loaded: true` |
+| API docs | <https://evolve-late-vanish.ngrok-free.dev/docs> | OpenAPI |
+| Demo video (Sahar) | <https://www.loom.com/share/335bcc00a2c2417e8b9e1480a4be05df> | 1:18, embedded on the landing page |
+
+**Caveat for judges/teammates:** these are served through an **ngrok tunnel from a laptop**, not a
+permanent host. They stop working when the machine sleeps or ngrok restarts, and a browser may show
+a one-time "ngrok warning" page. The permanent Vercel + Render/Railway URLs (see *Deployment*) are
+still to be created; until then, treat the links above as demo-only.
 
 ---
 
@@ -129,8 +164,8 @@ a visitor waits.
 
 Open <http://127.0.0.1:5173>, click **Start screening**, and complete the five steps. The
 questionnaire asks how often you eat specific foods, then typical portion size and supplement
-use, with an optional context step. The landing page's **Product tour** plays the demo video;
-Sahar's final 1-minute recording is still pending — see [Demo video](#demo-video-1-minute--produced-by-sahar).
+use, with an optional context step. The landing page's **Product tour** embeds Sahar's recording —
+see [Demo video](#demo-video-1-minute--produced-by-sahar).
 
 If the API or trained models are unavailable, the frontend falls back to transparent intake
 estimates and questionnaire rules, marks the result **Offline rules**, and shows `probability: null`.
@@ -322,6 +357,41 @@ Artifacts: `ml/outputs_nutrients/nutriguard_nutrients.joblib` (all eight pipelin
 feature order and thresholds) and `metrics.json`. The backend loads the bundle at startup and
 rebuilds the same feature row, in the same order, for every request.
 
+### External (temporal) validation
+
+The metrics above come from a random split of the *same* survey cycles — participants are unseen,
+but the survey, food coding and population are the same. To check that the models travel, the
+**frozen pipelines and thresholds are applied, without any retraining, to the other NHANES cycle**,
+with labels rebuilt from that cycle's own two 24-hour recalls.
+
+This is real external validation in the temporal sense: an independently collected survey round,
+different participants, no overlap with training. Reproduce it with:
+
+```bash
+cd ml && ../.venv/bin/python nutriguard_nutrient_pipeline.py --validate
+# writes outputs_nutrients/external_validation.json
+```
+
+| Nutrient | Trained on | Validated on | n | ROC-AUC (internal → external) | Recall | Precision |
+| --- | --- | --- | --- | --- | --- | --- |
+| Iron | 2005–06 | 2007–08 | 4,791 | 0.773 → **0.765** | 0.915 | 0.413 |
+| Folate | 2005–06 | 2007–08 | 4,791 | 0.762 → **0.753** | 0.976 | 0.468 |
+| Vitamin B12 | 2005–06 | 2007–08 | 4,791 | 0.739 → **0.733** | 0.484 | 0.311 |
+| Vitamin C | 2005–06 | 2007–08 | 4,791 | 0.785 → **0.767** | 0.988 | 0.504 |
+| Vitamin A | 2005–06 | 2007–08 | 4,791 | 0.731 → **0.721** | 0.998 | 0.565 |
+| Vitamin B6 | 2005–06 | 2007–08 | 4,791 | 0.786 → **0.795** | 0.750 | 0.363 |
+| Calcium | 2007–08 | 2005–06 | 4,050 | 0.745 → **0.784** | 0.972 | 0.551 |
+| Vitamin D | 2007–08 | — | — | 0.664 | — | — |
+
+**What this shows.** Seven of the eight models keep almost all of their ranking ability on a survey
+collected two years later — the largest drop is vitamin C (0.785 → 0.767), and B6 and calcium
+actually score slightly higher. Thresholds also transfer: recall stays above 0.90 for six models.
+
+**What it still does not show.** Vitamin D cannot be validated this way, because NHANES 2005–06 has
+no dietary vitamin D variable. And both cycles are *US* samples with fortified foods, so this is
+temporal generalisation, **not** cross-population validation. A Pakistani/South Asian cohort is
+still required before claiming the model works there — see Limitations.
+
 ### Files used
 
 | File | Role |
@@ -505,6 +575,10 @@ cd ml
 #   nutriguard_nutrients.joblib
 #   metrics.json
 
+# External (temporal) validation: frozen models applied to the other cycle
+../.venv/bin/python nutriguard_nutrient_pipeline.py --validate
+#   outputs_nutrients/external_validation.json
+
 # Secondary diversity model
 ../.venv/bin/python nutriguard_diversity_pipeline.py --download --train
 ```
@@ -543,13 +617,13 @@ It is kept for research transparency only and is not used by the product.
 - 3+ non-consecutive 24-hour recalls or a separate habitual-intake instrument.
 - Ethically collected data from the target population with consent and clear inclusion criteria.
 - Actual supplement dose and sunlight/habitual sun-exposure questions.
-- Probability calibration and external validation on a South Asian cohort.
+- Probability calibration and cross-population validation on a South Asian cohort.
 
-> **What "external validation" means here:** the current metrics come from a random 80/20 split of
-> the *same* NHANES cycles — participants are different, but the survey, the food coding and the
-> population are the same (internal validation). External validation means freezing the models and
-> running them, without retraining, on a *different* dataset — e.g. a Pakistani or other South Asian
-> dietary survey. That is the only way to show the model still works where it would actually be used.
+> **Where we stand:** temporal external validation is done — the 2005–06 models were frozen and
+> scored on the independent 2007–08 survey round (see *External (temporal) validation* above), and
+> seven of eight models kept ROC-AUC 0.72–0.80. What is **not** done is validation on a *different
+> population* such as a Pakistani dietary survey, which is the only way to show the model still
+> works where it would actually be deployed.
 - Publishing final metrics and keeping the held-out test set untouched during tuning.
 
 A higher number is only plausible if the target is changed to something the questionnaire directly
@@ -575,9 +649,11 @@ measures, such as affordability risk — and the product claim is changed to mat
 - [x] Optional portion-size and supplement fields; existing field ids unchanged
 - [x] Honest model card, published metrics, limitations and disclaimer
 - [x] Offline intake-estimate fallback
-- [ ] Final 1-minute team video from Sahar Mushtaq (current file is a placeholder)
+- [x] Temporal external validation: frozen 2005–06 models scored on the independent 2007–08 round (7 of 8 nutrients)
+- [x] 1-minute walkthrough video recorded by Sahar and embedded from Loom
 - [ ] Final Vercel + Render/Railway URLs
-- [ ] External validation on a South Asian cohort
+- [ ] Cross-population validation on a South Asian cohort
+- [ ] Probability calibration and survey weights
 
 Built by **Team NutriGuard** — a hackathon project by **Umar, Sahar and Khizar**.
 Educational prototype — not a medical device.

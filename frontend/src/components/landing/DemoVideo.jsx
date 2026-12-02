@@ -8,6 +8,11 @@ const captions = [
   ['03', 'Get practical next steps', 'Risk band, nutrient-specific estimates and food-based ideas.'],
 ]
 
+// Sahar's final walkthrough is hosted on Loom. A Loom *share* page is HTML, not
+// a media file, so it must be embedded with /embed/ — a <video src> pointing at
+// it would silently fail to play. Set to null to fall back to the local mp4.
+const LOOM_EMBED = 'https://www.loom.com/embed/335bcc00a2c2417e8b9e1480a4be05df'
+
 function timeLabel(s) {
   if (!Number.isFinite(s)) return '0:00'
   return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
@@ -75,84 +80,97 @@ export default function DemoVideo() {
           className="mx-auto mt-10 max-w-4xl rounded-[28px] border border-slate-200 bg-white p-2 shadow-[0_40px_90px_-50px_rgba(11,26,34,.55)]"
         >
           <div className="relative aspect-video overflow-hidden rounded-[22px] bg-ink-900">
-            <video
-              ref={videoRef}
-              src="/media/nutriguard-demo.mp4"
-              poster="/media/nutriguard-demo-poster.jpg"
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              onClick={toggle}
-              onPlay={() => setPlaying(true)}
-              onPause={() => setPlaying(false)}
-              onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 21.2)}
-              onTimeUpdate={(e) => setCurrent(e.currentTarget.currentTime)}
-              className="h-full w-full cursor-pointer object-cover"
-              aria-label="NutriGuard AI product walkthrough"
-            />
+            {LOOM_EMBED ? (
+              <iframe
+                src={LOOM_EMBED}
+                title="NutriGuard AI product walkthrough"
+                className="h-full w-full"
+                allow="fullscreen; picture-in-picture"
+                allowFullScreen
+                loading="lazy"
+              />
+            ) : (
+              <>
+                <video
+                  ref={videoRef}
+                  src="/media/nutriguard-demo.mp4"
+                  poster="/media/nutriguard-demo-poster.jpg"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  onClick={toggle}
+                  onPlay={() => setPlaying(true)}
+                  onPause={() => setPlaying(false)}
+                  onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 21.2)}
+                  onTimeUpdate={(e) => setCurrent(e.currentTarget.currentTime)}
+                  className="h-full w-full cursor-pointer object-cover"
+                  aria-label="NutriGuard AI product walkthrough"
+                />
+
+                {!playing && (
+                  <button
+                    onClick={toggle}
+                    aria-label="Play demo video"
+                    className="absolute inset-0 grid cursor-pointer place-items-center bg-ink-900/25 transition hover:bg-ink-900/35"
+                  >
+                    <span className="grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-teal-700 to-teal-600 text-white shadow-2xl transition-transform hover:scale-105">
+                      <Play size={24} fill="currentColor" className="ml-0.5" />
+                    </span>
+                  </button>
+                )}
+
+                {/* custom control bar */}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink-950/95 via-ink-950/65 to-transparent px-3 pb-3 pt-10 sm:px-4 sm:pb-4">
+                  <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3">
+                    <button
+                      onClick={toggle}
+                      aria-label={playing ? 'Pause demo video' : 'Play demo video'}
+                      className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border border-teal-300/35 bg-ink-900/70 text-teal-200 backdrop-blur-md transition hover:bg-ink-900"
+                    >
+                      {playing ? <Pause size={15} fill="currentColor" /> : <Play size={15} fill="currentColor" />}
+                    </button>
+
+                    <span className="hidden shrink-0 text-[10px] font-semibold uppercase tracking-[0.14em] text-teal-200/80 sm:inline">
+                      Step {step} / 6
+                    </span>
+
+                    <div
+                      ref={barRef}
+                      onClick={seek}
+                      className="h-1.5 flex-1 cursor-pointer rounded-full bg-slate-300/30"
+                      role="slider"
+                      aria-label="Demo progress"
+                      aria-valuenow={Math.round(pct)}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      tabIndex={0}
+                    >
+                      <div className="relative h-full rounded-full bg-gradient-to-r from-teal-400 to-mint-400" style={{ width: `${pct}%` }}>
+                        <span className="absolute -right-1 -top-[3px] h-3 w-3 rounded-full bg-mint-400 shadow" />
+                      </div>
+                    </div>
+
+                    <span className="shrink-0 text-[10.5px] tabular-nums text-slate-50/65">
+                      {timeLabel(current)} / {timeLabel(duration)}
+                    </span>
+
+                    <button
+                      onClick={toggleMute}
+                      aria-label={muted ? 'Unmute demo' : 'Mute demo'}
+                      className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full text-slate-50/70 transition hover:text-teal-200"
+                    >
+                      {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
 
             <div className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-2 rounded-full border border-teal-300/25 bg-ink-900/70 px-3 py-1.5 text-[9.5px] font-semibold uppercase tracking-[0.16em] text-teal-200 backdrop-blur-md sm:left-4 sm:top-4">
               <span className="ticker-dot h-1.5 w-1.5 rounded-full bg-mint-400" />
               Live product walkthrough
-            </div>
-
-            {!playing && (
-              <button
-                onClick={toggle}
-                aria-label="Play demo video"
-                className="absolute inset-0 grid cursor-pointer place-items-center bg-ink-900/25 transition hover:bg-ink-900/35"
-              >
-                <span className="grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-teal-700 to-teal-600 text-white shadow-2xl transition-transform hover:scale-105">
-                  <Play size={24} fill="currentColor" className="ml-0.5" />
-                </span>
-              </button>
-            )}
-
-            {/* custom control bar */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink-950/95 via-ink-950/65 to-transparent px-3 pb-3 pt-10 sm:px-4 sm:pb-4">
-              <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3">
-                <button
-                  onClick={toggle}
-                  aria-label={playing ? 'Pause demo video' : 'Play demo video'}
-                  className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border border-teal-300/35 bg-ink-900/70 text-teal-200 backdrop-blur-md transition hover:bg-ink-900"
-                >
-                  {playing ? <Pause size={15} fill="currentColor" /> : <Play size={15} fill="currentColor" />}
-                </button>
-
-                <span className="hidden shrink-0 text-[10px] font-semibold uppercase tracking-[0.14em] text-teal-200/80 sm:inline">
-                  Step {step} / 6
-                </span>
-
-                <div
-                  ref={barRef}
-                  onClick={seek}
-                  className="h-1.5 flex-1 cursor-pointer rounded-full bg-slate-300/30"
-                  role="slider"
-                  aria-label="Demo progress"
-                  aria-valuenow={Math.round(pct)}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  tabIndex={0}
-                >
-                  <div className="relative h-full rounded-full bg-gradient-to-r from-teal-400 to-mint-400" style={{ width: `${pct}%` }}>
-                    <span className="absolute -right-1 -top-[3px] h-3 w-3 rounded-full bg-mint-400 shadow" />
-                  </div>
-                </div>
-
-                <span className="shrink-0 text-[10.5px] tabular-nums text-slate-50/65">
-                  {timeLabel(current)} / {timeLabel(duration)}
-                </span>
-
-                <button
-                  onClick={toggleMute}
-                  aria-label={muted ? 'Unmute demo' : 'Mute demo'}
-                  className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full text-slate-50/70 transition hover:text-teal-200"
-                >
-                  {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
-                </button>
-              </div>
             </div>
           </div>
         </motion.div>

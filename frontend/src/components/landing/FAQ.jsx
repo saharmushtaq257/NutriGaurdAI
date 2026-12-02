@@ -26,7 +26,7 @@ const items = [
   },
   {
     q: 'Does it work outside the United States?',
-    a: 'The method is general, but the model was trained on a US sample with fortified foods. Dietary patterns and fortification differ in South Asia and elsewhere, so performance may change. We state this limitation instead of hiding it, and the rule engine remains as a transparent fallback.',
+    a: 'Partly verified. The models were frozen and tested on an independent NHANES 2007–08 cohort without retraining: seven of eight kept ROC-AUC 0.72–0.80 (iron 0.765, folate 0.753, vitamin C 0.767, B6 0.795, calcium 0.784). That is temporal generalisation, not proof for South Asia — the training data is a US sample with fortified foods, so performance may change there. We state this instead of hiding it, and the rule engine remains as a transparent fallback.',
   },
   {
     q: 'What happens if the API is unavailable?',

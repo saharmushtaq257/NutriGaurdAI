@@ -98,6 +98,12 @@ FEATURES = (
     + [f"{c}_days" for c in FG_COLS]
 )
 
+# Every nutrient spec across cycles, keyed by nutrient id. Used by the external
+# validation pass, which needs the intake columns of *both* cycles in one frame.
+ALL_NUTRIENTS = {}
+for _cycle in CYCLES.values():
+    ALL_NUTRIENTS.update(_cycle["nutrients"])
+
 DISCLAIMER = (
     "Dietary intake screening estimate only. Not a diagnosis, not a blood test and not "
     "a prediction of nutrient levels in the body."
@@ -165,9 +171,15 @@ def _reference(spec, sex_female):
     return ref
 
 
-def build_cycle(data_dir, cycle_key):
-    """Build one modelling table for a NHANES cycle."""
+def build_cycle(data_dir, cycle_key, nutrients=None):
+    """Build one modelling table for a NHANES cycle.
+
+    ``nutrients`` defaults to the cycle's own targets. The external-validation
+    pass passes every nutrient spec instead, so one frame carries both cycles'
+    intake columns and labels can be rebuilt for a held-out cohort.
+    """
     cycle = CYCLES[cycle_key]
+    nutrients = nutrients or cycle["nutrients"]
     log = []
     demo = read(data_dir, "DEMO_" + cycle_key.upper())
     if demo is None:
@@ -193,7 +205,7 @@ def build_cycle(data_dir, cycle_key):
             tot = tot[tot[status_col] == 1]
             log.append(f"DR{day}TOT reliable recalls: {len(tot)} of {n}")
         cols = []
-        for spec in cycle["nutrients"].values():
+        for spec in nutrients.values():
             for col in spec["cols"]:
                 if col in tot.columns:
                     cols.append(col)
@@ -246,8 +258,11 @@ def build_cycle(data_dir, cycle_key):
     df["food_group_count"] = sum((df[f"{c}_days"] > 0).astype(int) for c in FG_COLS)
 
     # Labels from dietary intake only.
-    for key, spec in cycle["nutrients"].items():
+    for key, spec in nutrients.items():
         c1, c2 = spec["cols"]
+        if c1 not in df.columns or c2 not in df.columns:
+            log.append(f"{key}: intake columns not present in this cycle (skipped)")
+            continue
         intake = df[[c1, c2]].apply(pd.to_numeric, errors="coerce").mean(axis=1)
         ref = df["sex_female"].map(lambda f: _reference(spec, bool(f)))
         df[f"avg_{key}"] = intake
@@ -344,18 +359,81 @@ def train_all(data_dir, out_dir):
     print(f"\nSaved {out / 'nutriguard_nutrients.joblib'}")
 
 
+def validate_all(data_dir, out_dir, bundle_path=None):
+    """Temporal external validation: frozen model trained on one NHANES cycle,
+    scored on the other cycle's participants (never used in training).
+
+    Internal metrics answer "does it generalise to held-out people from the same
+    survey?" This answers "does it generalise to a later, independently collected
+    survey round?" — no retraining, no threshold changes, no re-splitting.
+    """
+    bundle_path = Path(bundle_path or Path(out_dir) / "nutriguard_nutrients.joblib")
+    bundle = joblib.load(bundle_path)
+    report = {
+        "protocol": (
+            "Frozen pipelines and thresholds from ml/outputs_nutrients/"
+            "nutriguard_nutrients.joblib, applied without retraining to the other "
+            "NHANES cycle. Labels rebuilt from that cycle's two 24-hour recalls "
+            "against the same EAR / adult reference. No participant overlap."
+        ),
+        "results": {},
+    }
+
+    for target_key in CYCLES:
+        label = f"NHANES {CYCLES[target_key]['year']}–{int(CYCLES[target_key]['year']) + 1}"
+        df, log = build_cycle(data_dir, target_key, nutrients=ALL_NUTRIENTS)
+        print(f"\n--- validation cohort: {label} ({target_key}) — {len(df)} adults ---")
+        for key, spec in bundle["nutrients"].items():
+            if spec["cycle"] == target_key:
+                continue  # same cycle = internal validation, already in metrics.json
+            ycol = f"y_{key}"
+            if ycol not in df.columns:
+                print(f"  {key}: no intake column in {label} — cannot validate")
+                continue
+            d = df.dropna(subset=[ycol])
+            missing = [c for c in spec["features"] if c not in d.columns]
+            if missing or d.empty:
+                print(f"  {key}: missing features {missing} — skipped")
+                continue
+
+            y = d[ycol].astype(int).to_numpy()
+            p = spec["model"].predict_proba(d[spec["features"]])[:, 1]
+            m = _metrics(y, p, spec["threshold"])
+            m.update({
+                "n": int(len(d)),
+                "positive_rate": round(float(y.mean()), 3),
+                "source_cycle": spec["metrics"]["cycle"],
+                "validation_cycle": label,
+                "threshold": round(float(spec["threshold"]), 3),
+                "label": spec["label"],
+            })
+            report["results"].setdefault(key, []).append(m)
+            print(f"  {key}: n={m['n']} ROC-AUC={m['roc_auc']} recall={m['recall']} "
+                  f"precision={m['precision']} F1={m['f1']}")
+
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    with open(out / "external_validation.json", "w", encoding="utf-8") as f:
+        json.dump(report, f, indent=2)
+    print(f"\nSaved {out / 'external_validation.json'}")
+    return report
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--data-dir", default=str(Path(__file__).parent / "nhanes_raw"))
     parser.add_argument("--out-dir", default=str(Path(__file__).parent / "outputs_nutrients"))
     parser.add_argument("--download", action="store_true")
     parser.add_argument("--train", action="store_true")
+    parser.add_argument("--validate", action="store_true")
     args = parser.parse_args()
     if args.download:
         download(args.data_dir)
     if args.train:
         train_all(args.data_dir, args.out_dir)
-    if not args.download and not args.train:
+    if args.validate:
+        validate_all(args.data_dir, args.out_dir)
+    if not (args.download or args.train or args.validate):
         parser.print_help()
 
 

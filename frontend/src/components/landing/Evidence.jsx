@@ -18,6 +18,7 @@ const notes = [
   { icon: GitBranch, t: 'Nutrient models first', d: 'One trained model per nutrient (iron, B12, vitamin D, folate, vitamin C, vitamin A, B6, calcium) is the primary result. Overall diversity and affordability are secondary context.' },
   { icon: GitBranch, t: 'Baseline first', d: 'A transparent rule baseline is compared against logistic regression and random forest on a held-out 20% test set.' },
   { icon: FlaskConical, t: 'Reproducible', d: 'Fixed seed, one deterministic split, thresholds tuned on training folds only, metrics saved to JSON.' },
+  { icon: GitBranch, t: 'Externally validated', d: 'Frozen 2005–06 models were scored on the independent 2007–08 survey round with no retraining: seven of eight kept ROC-AUC 0.72–0.80. Vitamin D cannot be validated this way — 2005–06 has no dietary vitamin D variable.' },
   { icon: ShieldAlert, t: 'Population mismatch', d: 'NHANES is a US sample with fortified foods; performance may differ in South Asia. Stated openly in the model card.' },
 ]
 
