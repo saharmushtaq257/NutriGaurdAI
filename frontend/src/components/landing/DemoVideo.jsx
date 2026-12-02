@@ -8,10 +8,10 @@ const captions = [
   ['03', 'Get practical next steps', 'Risk band, nutrient-specific estimates and food-based ideas.'],
 ]
 
-// Sahar's final walkthrough is hosted on Loom. A Loom *share* page is HTML, not
-// a media file, so it must be embedded with /embed/ — a <video src> pointing at
-// it would silently fail to play. Set to null to fall back to the local mp4.
-const LOOM_EMBED = 'https://www.loom.com/embed/335bcc00a2c2417e8b9e1480a4be05df'
+// The walkthrough is shipped as a local file in frontend/public/ so it loads
+// with the app: no third-party embed, no network dependency, works offline.
+const DEMO_VIDEO = '/loom-video.mp4'
+const DEMO_POSTER = '/media/loom-video-poster.jpg'
 
 function timeLabel(s) {
   if (!Number.isFinite(s)) return '0:00'
@@ -24,7 +24,7 @@ export default function DemoVideo() {
   const [playing, setPlaying] = useState(false)
   const [muted, setMuted] = useState(true)
   const [current, setCurrent] = useState(0)
-  const [duration, setDuration] = useState(21.2)
+  const [duration, setDuration] = useState(78.1)
 
   useEffect(() => {
     const v = videoRef.current
@@ -80,34 +80,23 @@ export default function DemoVideo() {
           className="mx-auto mt-10 max-w-4xl rounded-[28px] border border-slate-200 bg-white p-2 shadow-[0_40px_90px_-50px_rgba(11,26,34,.55)]"
         >
           <div className="relative aspect-video overflow-hidden rounded-[22px] bg-ink-900">
-            {LOOM_EMBED ? (
-              <iframe
-                src={LOOM_EMBED}
-                title="NutriGuard AI product walkthrough"
-                className="h-full w-full"
-                allow="fullscreen; picture-in-picture"
-                allowFullScreen
-                loading="lazy"
-              />
-            ) : (
-              <>
-                <video
-                  ref={videoRef}
-                  src="/media/nutriguard-demo.mp4"
-                  poster="/media/nutriguard-demo-poster.jpg"
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="metadata"
-                  onClick={toggle}
-                  onPlay={() => setPlaying(true)}
-                  onPause={() => setPlaying(false)}
-                  onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 21.2)}
-                  onTimeUpdate={(e) => setCurrent(e.currentTarget.currentTime)}
-                  className="h-full w-full cursor-pointer object-cover"
-                  aria-label="NutriGuard AI product walkthrough"
-                />
+            <video
+              ref={videoRef}
+              src={DEMO_VIDEO}
+              poster={DEMO_POSTER}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              onClick={toggle}
+              onPlay={() => setPlaying(true)}
+              onPause={() => setPlaying(false)}
+              onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 78.1)}
+              onTimeUpdate={(e) => setCurrent(e.currentTarget.currentTime)}
+              className="h-full w-full cursor-pointer object-contain"
+              aria-label="NutriGuard AI product walkthrough"
+            />
 
                 {!playing && (
                   <button
@@ -165,8 +154,6 @@ export default function DemoVideo() {
                     </button>
                   </div>
                 </div>
-              </>
-            )}
 
             <div className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-2 rounded-full border border-teal-300/25 bg-ink-900/70 px-3 py-1.5 text-[9.5px] font-semibold uppercase tracking-[0.16em] text-teal-200 backdrop-blur-md sm:left-4 sm:top-4">
               <span className="ticker-dot h-1.5 w-1.5 rounded-full bg-mint-400" />

@@ -80,13 +80,15 @@ Two documented deviations from the brief:
 
 ## Demo video (1 minute) — produced by Sahar
 
-Sahar Mushtaq recorded the final **1-minute walkthrough video** (1:18) and it is embedded on the
-landing page under **Product tour**:
+Sahar Mushtaq recorded the final **1-minute walkthrough video** (1:18) and it plays on the landing
+page under **Product tour**.
 
-- Loom: <https://www.loom.com/share/335bcc00a2c2417e8b9e1480a4be05df>
-- Embedded with the `/embed/` URL — a Loom *share* page is HTML, not a media file, so putting it in
-  a `<video src>` silently fails. `frontend/src/components/landing/DemoVideo.jsx` handles this with
-  one constant (`LOOM_EMBED`); set it to `null` to fall back to the local mp4.
+- Source recording: <https://www.loom.com/share/335bcc00a2c2417e8b9e1480a4be05df>
+- Shipped as a local file, so the page needs no third-party embed and works offline:
+  `frontend/public/loom-video.mp4` (1920×794, H.264/AAC, 12.9 MB) with poster
+  `frontend/public/media/loom-video-poster.jpg`.
+- `frontend/src/components/landing/DemoVideo.jsx` points at them via `DEMO_VIDEO` / `DEMO_POSTER`.
+  To replace the video, overwrite those two files — no code change needed.
 
 The recording follows this path:
 
@@ -128,7 +130,7 @@ frontend/public/media/nutriguard-demo-poster.jpg   # poster frame
 | 3-check proof page | <https://evolve-late-vanish.ngrok-free.dev/system-check.html> | 3/3 PASS |
 | API health | <https://evolve-late-vanish.ngrok-free.dev/api/health> | `trained_model_loaded: true` |
 | API docs | <https://evolve-late-vanish.ngrok-free.dev/docs> | OpenAPI |
-| Demo video (Sahar) | <https://www.loom.com/share/335bcc00a2c2417e8b9e1480a4be05df> | 1:18, embedded on the landing page |
+| Demo video (Sahar) | <https://www.loom.com/share/335bcc00a2c2417e8b9e1480a4be05df> | 1:18, served locally on the landing page |
 
 **Caveat for judges/teammates:** these are served through an **ngrok tunnel from a laptop**, not a
 permanent host. They stop working when the machine sleeps or ngrok restarts, and a browser may show

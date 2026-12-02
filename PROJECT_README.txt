@@ -312,9 +312,10 @@ All three:
 ==============================================================
 12. STILL PENDING
 ==============================================================
-- Sahar's 1-minute video: RECORDED (1:18) and embedded on the landing page.
-  Loom: https://www.loom.com/share/335bcc00a2c2417e8b9e1480a4be05df
-  Local fallback file: frontend/public/media/nutriguard-demo.mp4
+- Sahar's 1-minute video: RECORDED (1:18) and played on the landing page.
+  Loom source: https://www.loom.com/share/335bcc00a2c2417e8b9e1480a4be05df
+  Served locally from: frontend/public/loom-video.mp4
+  Poster:              frontend/public/media/loom-video-poster.jpg
 - Final hosting URLs. Current ngrok link is temporary.
 - Group feedback after sharing this updated link.
 - The sentence "no further model claim..." is now RESOLVED: the nutrient
