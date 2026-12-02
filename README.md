@@ -133,6 +133,9 @@ That page is built for recording: dataset → labels → features → training �
 validation → live backend (it runs the API checks itself) → limitations, all on one scroll. No
 clicking around, no dead ends.
 
+The single 3-minute end-to-end script — home page → real screening → PDF → technical page →
+live checks — is in [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md).
+
 **Shot list / narration (about 3 minutes):**
 
 | Time | Scroll to | Say (roughly) |
