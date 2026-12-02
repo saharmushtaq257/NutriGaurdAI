@@ -122,12 +122,42 @@ frontend/public/media/nutriguard-demo-poster.jpg   # poster frame
 
 ---
 
+## Final technical walkthrough (3 minutes)
+
+The homepage video is a **1-minute product demo** — it shows the flow, not the engineering. For final
+submission, record a second, longer walkthrough using the single-page technical script at:
+
+**`/technical.html`** → <https://evolve-late-vanish.ngrok-free.dev/technical.html>
+
+That page is built for recording: dataset → labels → features → training → metrics → external
+validation → live backend (it runs the API checks itself) → limitations, all on one scroll. No
+clicking around, no dead ends.
+
+**Shot list / narration (about 3 minutes):**
+
+| Time | Scroll to | Say (roughly) |
+| --- | --- | --- |
+| 0:00–0:15 | Page top | "NutriGuard estimates the risk of inadequate intake of eight nutrients from reported diet. Everything on this page is the actual system, not a mock-up." |
+| 0:15–0:50 | **01 · Dataset** | "We use public NHANES data from the CDC — 2005–06 and 2007–08. Demographics, two 24-hour food recalls, and supplement use, all merged on participant id. Two reliable recalls are required and averaged, because one day is not habitual intake. No lab or biomarker file is downloaded anywhere." |
+| 0:50–1:15 | **02 · Labels** | "Each label is whether the two-day average falls below the EAR — iron 11 mg for women, vitamin C 60, folate 320 and so on. That is dietary intake, never a blood test." |
+| 1:15–1:40 | **03 · Features** | "Seventeen features: demographics, meals per day, portion grams, supplement use, and seven food groups as days-eaten. The website asks about foods — how often do you eat eggs — and converts those answers into these features in one shared module." |
+| 1:40–2:05 | **04 · Training** | "One logistic regression per nutrient, class-balanced, median imputation and scaling fitted inside the pipeline on the training split only. 80/20 stratified split, seed 42, threshold tuned on cross-validated training probabilities. The test set is never touched." |
+| 2:05–2:35 | **05 · Metrics** then **06 · External validation** | "Held-out ROC-AUC ranges from 0.664 for vitamin D to 0.786 for B6 — and we label vitamin D and B12 as weak. Then we froze the 2005–06 models and scored them on the independent 2007–08 round with no retraining: seven of eight kept 0.72 to 0.80." |
+| 2:35–3:00 | **07 · Live backend** | "This is running now. Three checks: the FastAPI health endpoint, eight registered nutrient models, and a real screening request that returns eight trained estimates." *(then open `/docs` to show the OpenAPI schema)* |
+| 3:00–3:15 | **08 · Limitations** | "It is not a diagnosis. The sample is US, so South Asian validation is still open — and the page says that." |
+
+Recording tips: 1920×1080 window, browser zoom 100%, hide bookmarks bar, and stop on the three green
+**PASS** badges — that frame is the proof shot for judges.
+
+---
+
 ## Live links
 
 | What | URL | Status |
 | --- | --- | --- |
 | App | <https://evolve-late-vanish.ngrok-free.dev> | 200 OK, models loaded |
 | 3-check proof page | <https://evolve-late-vanish.ngrok-free.dev/system-check.html> | 3/3 PASS |
+| Technical walkthrough page | <https://evolve-late-vanish.ngrok-free.dev/technical.html> | Dataset → models → live API, 3/3 PASS |
 | API health | <https://evolve-late-vanish.ngrok-free.dev/api/health> | `trained_model_loaded: true` |
 | API docs | <https://evolve-late-vanish.ngrok-free.dev/docs> | OpenAPI |
 | Demo video (Sahar) | <https://www.loom.com/share/335bcc00a2c2417e8b9e1480a4be05df> | 1:18, served locally on the landing page |

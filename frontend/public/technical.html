@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NutriGuard AI — Technical Walkthrough</title>
+    <style>
+      :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      body { margin: 0; background: #f5f8f7; color: #102a31; }
+      .wrap { max-width: 960px; margin: 0 auto; padding: 44px 22px 72px; }
+      h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -.02em; }
+      h2 { font-size: 20px; margin: 0 0 4px; letter-spacing: -.01em; }
+      p.sub { margin: 0 0 26px; color: #5b7278; font-size: 14.5px; line-height: 1.6; }
+      p { line-height: 1.6; }
+      .kicker { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #0f766e; margin-bottom: 6px; }
+      section { background: #fff; border: 1px solid #dfe8e6; border-radius: 16px; padding: 22px 24px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(16,42,49,.04); }
+      .lead { color: #3d565c; font-size: 14px; margin: 6px 0 14px; }
+      table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+      th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #eef2f1; }
+      th { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: #7b8f94; }
+      td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+      tr:last-child td { border-bottom: 0; }
+      .badge { font-size: 10px; font-weight: 800; letter-spacing: .05em; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+      .pass { background: #d1fae5; color: #065f46; }
+      .fail { background: #fee2e2; color: #991b1b; }
+      .wait { background: #e2e8f0; color: #475569; }
+      .weak { background: #fef3c7; color: #92400e; font-size: 9.5px; padding: 2px 6px; border-radius: 5px; margin-left: 6px; }
+      code { background: #eef4f3; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+      pre { margin: 10px 0 0; max-height: 170px; overflow: auto; background: #102a31; color: #b7f7e4; padding: 12px; border-radius: 8px; font-size: 11px; line-height: 1.5; }
+      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+      .stat { background: #f8fbfa; border: 1px solid #e6efec; border-radius: 12px; padding: 12px 14px; }
+      .stat b { display: block; font-size: 20px; }
+      .stat span { font-size: 11.5px; color: #5b7278; }
+      .note { background: #f8fbfa; border-left: 3px solid #99f6e4; padding: 10px 14px; border-radius: 0 8px 8px 0; font-size: 13px; color: #3d565c; margin-top: 12px; }
+      a { color: #0f766e; }
+      .nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+      .nav a { font-size: 11.5px; text-decoration: none; border: 1px solid #dfe8e6; background: #fff; padding: 5px 10px; border-radius: 999px; }
+      .footer { margin-top: 26px; font-size: 12px; color: #7b8f94; }
+      .card { background: #fff; border: 1px solid #dfe8e6; border-radius: 14px; padding: 16px 18px; margin-bottom: 12px; }
+      .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .name { font-weight: 700; font-size: 14px; }
+      .detail { margin-top: 8px; font-size: 12.5px; line-height: 1.6; color: #3d565c; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="kicker">Final project · technical walkthrough</div>
+      <h1>NutriGuard AI</h1>
+      <p class="sub">
+        Nutrient-specific screening from reported dietary intake. This page is the recording script for the
+        technical video: dataset → labels → features → training → metrics → external validation → live backend.
+        Every number here is the same one stored in <code>ml/outputs_nutrients/</code>.
+      </p>
+
+      <nav class="nav">
+        <a href="#dataset">1 · Dataset</a>
+        <a href="#labels">2 · Labels</a>
+        <a href="#features">3 · Features</a>
+        <a href="#training">4 · Training</a>
+        <a href="#metrics">5 · Metrics</a>
+        <a href="#external">6 · External validation</a>
+        <a href="#live">7 · Live backend</a>
+        <a href="#limits">8 · Limitations</a>
+      </nav>
+
+      <section id="dataset">
+        <div class="kicker">01 · Dataset</div>
+        <h2>Public NHANES data, dietary files only</h2>
+        <p class="lead">
+          US CDC National Health and Nutrition Examination Survey. Two cycles: 2005–06 (suffix <code>_D</code>) and
+          2007–08 (<code>_E</code>). All files merged on <code>SEQN</code> (participant id). No lab or biomarker file
+          is downloaded anywhere in the project.
+        </p>
+        <table>
+          <thead><tr><th>File</th><th>What it provides</th><th>Used for</th></tr></thead>
+          <tbody>
+            <tr><td><code>DEMO_D / DEMO_E</code></td><td>Age, sex, education, income-to-poverty ratio, household size</td><td>Demographic features</td></tr>
+            <tr><td><code>DR1IFF_D / DR2IFF_E</code></td><td>Individual foods eaten, portion grams, eating occasions (day 1 / day 2)</td><td>Food-group features</td></tr>
+            <tr><td><code>DR1TOT / DR2TOT</code></td><td>Total nutrient intake per recall day</td><td><b>Labels only</b></td></tr>
+            <tr><td><code>DSQ1_D</code></td><td>Dietary supplement use</td><td>Supplement feature</td></tr>
+            <tr><td><code>FSQ_D / FSQ_E</code></td><td>Household food-security score</td><td>Secondary context feature</td></tr>
+          </tbody>
+        </table>
+        <div class="grid" style="margin-top:14px">
+          <div class="stat"><b>4,050</b><span>2005–06 adults, two reliable recalls</span></div>
+          <div class="stat"><b>4,791</b><span>2007–08 adults, two reliable recalls</span></div>
+        </div>
+        <div class="note">
+          Inclusion: aged 19–80 <b>and</b> two reliable 24-hour recalls (<code>DR1DRSTZ = 1</code>, <code>DR2DRSTZ = 1</code>).
+          Source: <a href="https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2005" target="_blank" rel="noopener">NHANES 2005–06</a> ·
+          <a href="https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2007" target="_blank" rel="noopener">NHANES 2007–08</a>.
+        </div>
+      </section>
+
+      <section id="labels">
+        <div class="kicker">02 · Labels</div>
+        <h2>Two recall days averaged against the EAR</h2>
+        <p class="lead">
+          For each nutrient: <code>intake = mean(day1, day2)</code>. The label is <b>1 when the average is below the
+          Estimated Average Requirement</b> (sex-specific where the EAR differs), otherwise 0. A single 24-hour recall
+          is not habitual intake, which is why both reliable days are required and averaged.
+        </p>
+        <table>
+          <thead><tr><th>Nutrient</th><th>Reference used</th><th class="num">At-risk share</th></tr></thead>
+          <tbody>
+            <tr><td>Iron</td><td>EAR 10 mg (male) / 11 mg (female)</td><td class="num">26.0%</td></tr>
+            <tr><td>Folate</td><td>EAR 320 µg DFE</td><td class="num">39.6%</td></tr>
+            <tr><td>Vitamin B12</td><td>EAR 2.0 µg</td><td class="num">14.1%</td></tr>
+            <tr><td>Vitamin C</td><td>EAR 75 mg (male) / 60 mg (female)</td><td class="num">47.0%</td></tr>
+            <tr><td>Vitamin A</td><td>EAR 625 / 500 µg RAE</td><td class="num">55.2%</td></tr>
+            <tr><td>Vitamin B6</td><td>EAR 1.1 mg</td><td class="num">16.8%</td></tr>
+            <tr><td>Vitamin D</td><td>10 µg (RDA/AI — no EAR exists)</td><td class="num">93.0%</td></tr>
+            <tr><td>Calcium</td><td>EAR 800 mg</td><td class="num">51.4%</td></tr>
+          </tbody>
+        </table>
+        <div class="note">
+          The label is <b>dietary intake</b>, never a blood level. Vitamin D and calcium use the 2007–08 cycle because
+          the 2005–06 total nutrient files have no dietary vitamin D variable.
+        </div>
+      </section>
+
+      <section id="features">
+        <div class="kicker">03 · Features</div>
+        <h2>17 features the questionnaire can actually collect</h2>
+        <p class="lead">
+          Demographics + intake pattern + seven broad food groups (days eaten across the two recalls, 0–2) + context.
+          Food groups are inputs, never part of a label, which prevents leakage.
+        </p>
+        <table>
+          <thead><tr><th>Group</th><th>Features</th></tr></thead>
+          <tbody>
+            <tr><td>Demographics</td><td><code>age</code>, <code>sex_female</code>, <code>education</code>, <code>income_ratio</code> (0–5), <code>household_size</code></td></tr>
+            <tr><td>Intake pattern</td><td><code>meals_per_day</code>, <code>portion_g</code> (30–1000 g), <code>supplement_use</code></td></tr>
+            <tr><td>Food groups</td><td><code>fg_dairy_days</code>, <code>fg_meat_days</code>, <code>fg_legumes_days</code>, <code>fg_nuts_days</code>, <code>fg_grains_days</code>, <code>fg_fruit_days</code>, <code>fg_vegetables_days</code> (each 0–2)</td></tr>
+            <tr><td>Context</td><td><code>food_security</code> (0–3), <code>food_group_count</code></td></tr>
+          </tbody>
+        </table>
+        <div class="note">
+          The website asks about <b>foods</b> ("how often do you eat eggs?") and converts the answers into these
+          features in <code>backend/app/foods.py</code> — one shared vocabulary, so UI, API and docs cannot drift.
+        </div>
+      </section>
+
+      <section id="training">
+        <div class="kicker">04 · Training</div>
+        <h2>One transparent model per nutrient</h2>
+        <table>
+          <tbody>
+            <tr><td>Model</td><td>Logistic regression, <code>class_weight="balanced"</code>, <code>C=0.5</code>, <code>max_iter=2000</code></td></tr>
+            <tr><td>Preprocessing</td><td>Median imputation → standard scaling, fitted inside the pipeline on the training split only</td></tr>
+            <tr><td>Split</td><td>80/20 stratified, <code>random_state=42</code>, one deterministic split, test set untouched</td></tr>
+            <tr><td>Threshold</td><td>5-fold out-of-fold probabilities on the training split; maximises F2 subject to precision ≥ 0.35</td></tr>
+            <tr><td>Libraries</td><td>scikit-learn 1.9.1 · NumPy 2.5.5 · pandas 3.1.1 · Python 3.14</td></tr>
+            <tr><td>Artefacts</td><td><code>ml/outputs_nutrients/nutriguard_nutrients.joblib</code> + <code>metrics.json</code></td></tr>
+          </tbody>
+        </table>
+        <div class="note">
+          No hyper-parameter search, no external data, no pre-trained model, no cloud AI call. Everything runs locally
+          in the FastAPI backend from the joblib bundle.
+        </div>
+      </section>
+
+      <section id="metrics">
+        <div class="kicker">05 · Held-out metrics</div>
+        <h2>Published honestly, including the weak models</h2>
+        <table>
+          <thead><tr><th>Nutrient</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1</th><th class="num">ROC-AUC</th></tr></thead>
+          <tbody>
+            <tr><td>Iron</td><td class="num">0.361</td><td class="num">0.943</td><td class="num">0.522</td><td class="num">0.773</td></tr>
+            <tr><td>Folate</td><td class="num">0.433</td><td class="num">0.978</td><td class="num">0.600</td><td class="num">0.762</td></tr>
+            <tr><td>Vitamin B12 <span class="weak">weak</span></td><td class="num">0.326</td><td class="num">0.400</td><td class="num">0.359</td><td class="num">0.739</td></tr>
+            <tr><td>Vitamin C</td><td class="num">0.483</td><td class="num">0.990</td><td class="num">0.649</td><td class="num">0.785</td></tr>
+            <tr><td>Vitamin A</td><td class="num">0.557</td><td class="num">1.000</td><td class="num">0.715</td><td class="num">0.731</td></tr>
+            <tr><td>Vitamin B6</td><td class="num">0.341</td><td class="num">0.654</td><td class="num">0.448</td><td class="num">0.786</td></tr>
+            <tr><td>Vitamin D <span class="weak">weak</span></td><td class="num">0.930</td><td class="num">0.996</td><td class="num">0.962</td><td class="num">0.664</td></tr>
+            <tr><td>Calcium</td><td class="num">0.555</td><td class="num">0.970</td><td class="num">0.706</td><td class="num">0.745</td></tr>
+          </tbody>
+        </table>
+        <div class="note">
+          Thresholds deliberately favour recall: in screening, missing an at-risk person costs more than an extra flag.
+          That is why precision is modest and is shown openly rather than hidden.
+        </div>
+      </section>
+
+      <section id="external">
+        <div class="kicker">06 · External validation</div>
+        <h2>Frozen models, independent survey round</h2>
+        <p class="lead">
+          The 2005–06 models were applied <b>without retraining</b> or re-tuning to the independently collected
+          2007–08 cohort, with labels rebuilt from that cohort's own recalls.
+        </p>
+        <table>
+          <thead><tr><th>Nutrient</th><th>Trained → tested</th><th class="num">n</th><th class="num">ROC-AUC internal → external</th></tr></thead>
+          <tbody>
+            <tr><td>Iron</td><td>2005–06 → 2007–08</td><td class="num">4,791</td><td class="num">0.773 → <b>0.765</b></td></tr>
+            <tr><td>Folate</td><td>2005–06 → 2007–08</td><td class="num">4,791</td><td class="num">0.762 → <b>0.753</b></td></tr>
+            <tr><td>Vitamin B12</td><td>2005–06 → 2007–08</td><td class="num">4,791</td><td class="num">0.739 → <b>0.733</b></td></tr>
+            <tr><td>Vitamin C</td><td>2005–06 → 2007–08</td><td class="num">4,791</td><td class="num">0.785 → <b>0.767</b></td></tr>
+            <tr><td>Vitamin A</td><td>2005–06 → 2007–08</td><td class="num">4,791</td><td class="num">0.731 → <b>0.721</b></td></tr>
+            <tr><td>Vitamin B6</td><td>2005–06 → 2007–08</td><td class="num">4,791</td><td class="num">0.786 → <b>0.795</b></td></tr>
+            <tr><td>Calcium</td><td>2007–08 → 2005–06</td><td class="num">4,050</td><td class="num">0.745 → <b>0.784</b></td></tr>
+            <tr><td>Vitamin D</td><td>—</td><td class="num">—</td><td class="num">not possible (no 2005–06 intake variable)</td></tr>
+          </tbody>
+        </table>
+        <div class="note">
+          Seven of eight models keep their ranking on data collected two years later. This is <b>temporal</b>
+          generalisation on a US sample — not proof for South Asia, which is stated as a limitation.
+        </div>
+      </section>
+
+      <section id="live">
+        <div class="kicker">07 · Live backend</div>
+        <h2>Running right now, in this page</h2>
+        <p class="lead">
+          These checks call the real FastAPI service: health, model card, and a full screening that must return eight
+          trained nutrient estimates. Nothing is cached and no answers are stored.
+        </p>
+        <div id="checks"></div>
+        <p class="lead" style="margin-top:14px">
+          Raw endpoints: <a href="/api/health" target="_blank" rel="noopener">/api/health</a> ·
+          <a href="/api/model" target="_blank" rel="noopener">/api/model</a> ·
+          <a href="/docs" target="_blank" rel="noopener">/docs</a>
+        </p>
+      </section>
+
+      <section id="limits">
+        <div class="kicker">08 · Limitations</div>
+        <h2>What this is not</h2>
+        <table>
+          <tbody>
+            <tr><td>Not a diagnosis</td><td>It estimates the likelihood of inadequate <b>intake</b>; it does not measure nutrient levels in the body.</td></tr>
+            <tr><td>No biomarkers</td><td>Labels come from reported dietary intake, never blood tests.</td></tr>
+            <tr><td>US sample</td><td>NHANES includes fortified foods; South Asian diets differ. Cross-population validation is pending.</td></tr>
+            <tr><td>Two recall days</td><td>Reduces single-day noise but does not fully capture usual intake.</td></tr>
+            <tr><td>Weak models</td><td>Vitamin D (0.664) and B12 discriminate weakly and are flagged as rough signals.</td></tr>
+            <tr><td>No survey weights</td><td>Metrics describe these samples, not national prevalence.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <p class="footer">
+        Built by Team NutriGuard — Umar Akhtar (frontend, backend, AI/ML, deployment) · Sahar Mushtaq (research,
+        questionnaire, video) · Khizar (dataset review, side analysis).<br />
+        Screening estimate only, not a medical diagnosis.
+      </p>
+    </div>
+
+    <script>
+      const checks = [
+        {
+          name: 'Backend reachable',
+          run: async () => {
+            const d = await get('/api/health')
+            const ok = d.status === 'ok' && d.service === 'nutriguard-ai'
+            return { ok, detail: `status <code>${d.status}</code> · service <code>${d.service}</code> · trained model loaded <code>${d.trained_model_loaded}</code>`, raw: d }
+          },
+        },
+        {
+          name: 'Eight nutrient models registered',
+          run: async () => {
+            const d = await get('/api/model')
+            const ok = d.nutrient_models_loaded === true && Number(d.nutrient_count) >= 8 && d.trained === true
+            return { ok, detail: `nutrient models <code>${d.nutrient_count}</code> · dataset <code>${d.dataset || 'NHANES'}</code>`, raw: { nutrient_count: d.nutrient_count, nutrient_models_loaded: d.nutrient_models_loaded, trained: d.trained, dataset: d.dataset } }
+          },
+        },
+        {
+          name: 'End-to-end screening returns 8 trained estimates',
+          run: async () => {
+            const d = await post('/api/screening', {
+              age: 30, sex: 'female', household_size: 4, education: 3, meals_per_day: 3,
+              food_frequency: {
+                grains: 'daily', eggs: 'weekly', meat_chicken: 'rarely', fish: 'rarely',
+                lentils_beans: 'most_days', milk_yogurt: 'rarely', leafy_vegetables: 'weekly',
+                fruit: 'weekly', nuts_seeds: 'rarely', oils_fats: 'daily',
+              },
+              portion_size: 'medium', supplement_use: false,
+            })
+            const trained = (d.nutrient_risks || []).filter((n) => n.source === 'trained_nutrient_model')
+            const ok = d.nutrient_basis === 'trained_nutrient_model' && trained.length >= 8
+            return {
+              ok,
+              detail: `basis <code>${d.nutrient_basis}</code> · trained nutrients <code>${trained.length}</code> · example: <code>${trained[0]?.label} ${trained[0]?.risk}</code>`,
+              raw: trained.map((n) => ({ label: n.label, risk: n.risk, probability: n.probability, cycle: n.cycle })),
+            }
+          },
+        },
+      ]
+
+      async function get(path) {
+        const res = await fetch(path)
+        if (!res.ok) throw new Error(`${path} returned HTTP ${res.status}`)
+        return res.json()
+      }
+      async function post(path, payload) {
+        const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+        if (!res.ok) throw new Error(`${path} returned HTTP ${res.status}`)
+        return res.json()
+      }
+
+      const root = document.getElementById('checks')
+      checks.forEach((check, i) => {
+        const el = document.createElement('div')
+        el.className = 'card'
+        el.innerHTML = `<div class="row"><span class="name">${check.name}</span><span class="badge wait" id="b${i}">CHECKING</span></div><div class="detail" id="d${i}">Contacting backend…</div>`
+        root.appendChild(el)
+      })
+
+      checks.forEach(async (check, i) => {
+        const badge = document.getElementById(`b${i}`)
+        const detail = document.getElementById(`d${i}`)
+        try {
+          const result = await check.run()
+          badge.textContent = result.ok ? 'PASS' : 'FAIL'
+          badge.className = `badge ${result.ok ? 'pass' : 'fail'}`
+          detail.innerHTML = result.detail + `<pre>${JSON.stringify(result.raw, null, 2)}</pre>`
+        } catch (err) {
+          badge.textContent = 'FAIL'
+          badge.className = 'badge fail'
+          detail.innerHTML = `<code>${String(err.message || err)}</code><br>The backend may be offline.`
+        }
+      })
+    </script>
+  </body>
+</html>
