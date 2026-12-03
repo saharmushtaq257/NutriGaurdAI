@@ -37,3 +37,10 @@ ml/outputs_diversity/*.csv
 
 # Logs
 *.log
+
+# Large raw video (197 MB) — upload to YouTube, never commit to GitHub
+frontend/public/video.mp4
+
+# Raw submission videos (upload to YouTube; never commit or ship in public/)
+video-source/
+frontend/public/1203*.mp4

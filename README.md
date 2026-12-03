@@ -49,6 +49,72 @@ deficiency diagnosis.*
 
 ---
 
+## Evaluation (summary)
+
+**Task.** For each of eight nutrients, predict whether a person's two-day average dietary intake is
+below the Estimated Average Requirement (EAR). The label is built from food recall data only.
+
+**Primary metric.** ROC-AUC for ranking people by inadequacy risk, with PR-AUC, precision, recall and
+F1 reported at the shipped operating threshold. ROC-AUC measures whether the model ranks a
+below-EAR person above an adequate person; 0.50 is the no-information baseline.
+
+**How it is measured.** One deterministic 80/20 stratified holdout split (`random_state=42`). The
+threshold is chosen only from 5-fold cross-validated out-of-fold training probabilities (max F2,
+precision ≥ 0.35); the test set is scored once and never used for tuning. Full protocol, seeds and
+code are in [How the models are trained](#how-the-models-are-trained).
+
+**Results.** Held-out ROC-AUC ranges from **0.664** (vitamin D) to **0.786** (vitamin B6); seven of
+eight are at or above 0.73. The 2005–06 models were then frozen and applied without retraining to the
+independently collected 2007–08 survey: **7 of 8 kept ROC-AUC 0.721–0.795**. Vitamin D cannot be
+validated this way because 2005–06 has no dietary vitamin D variable. Full table under
+[External (temporal) validation](#external-temporal-validation).
+
+**What the result means.** The models provide a useful *ranking signal* for dietary screening, not a
+diagnosis or a blood-level estimate. A high score means "this diet looks low in this nutrient and is
+worth a conversation", not "this person is deficient".
+
+**When the result stops being useful.** It is not validated on a South Asian or Pakistani
+population; NHANES is a US sample with fortified foods. It does not capture malabsorption, medical
+conditions, pregnancy, medication interactions or sunlight. Vitamin D and B12 discriminate weakly.
+Self-reported intake and the coarse portion proxy add error. Do not use it as a stand-alone
+clinical decision, and do not use it to rule out a deficiency.
+
+---
+
+## Who benefits, and who could be harmed
+
+**Who benefits.**
+
+- Community health workers and primary-care teams who need a fast, food-based first screen before a
+  referral or a more expensive assessment.
+- Students and researchers who need a transparent, reproducible dietary-risk pipeline built on
+  public data.
+- People who want early, practical feedback about the variety of foods they eat — without a blood
+  test or a clinical appointment.
+
+**Who could be harmed, and how we reduce that risk.**
+
+- **False reassurance.** A high-intake result does not rule out a deficiency caused by
+  malabsorption, illness, pregnancy or medication. The UI and PDF say this explicitly and never say
+  "you are not deficient".
+- **Anxiety or unnecessary referral.** A high-risk band could worry someone or trigger an unneeded
+  clinic visit. Every result is framed as a screening estimate and suggests a qualified
+  professional for concerns.
+- **Supplement overuse.** The tool recommends foods, never supplement doses, and warns against
+  self-prescribing.
+- **Population mismatch.** A US-trained model may be wrong for South Asian diets and food
+  fortification patterns. This is stated in the app, README and model card, and cross-population
+  validation is the top item for the next month.
+- **Stigma or blame.** Results are phrased as diet patterns to improve, not personal failure, and
+  affordability is treated as context rather than a risk label.
+- **Eating disorders and vulnerable groups.** A food-frequency questionnaire can be distressing for
+  some people; the tool is not designed for clinical eating-disorder care. It is also not intended
+  for children, pregnancy or people managing a diagnosed condition without clinician involvement.
+- **Privacy.** Answers are processed in memory to produce the result. No account, name, email or
+  persistent storage is used.
+
+---
+
 ## Requirements traceability
 
 A quick map from the project brief to the implementation, so a reviewer can check each claim.
@@ -122,35 +188,26 @@ frontend/public/media/nutriguard-demo-poster.jpg   # poster frame
 
 ---
 
-## Final technical walkthrough (3 minutes)
+## Final submission video (3:26) — recorded by Sahar
 
-The homepage video is a **1-minute product demo** — it shows the flow, not the engineering. For final
-submission, record a second, longer walkthrough using the single-page technical script at:
+The final Devpost walkthrough is recorded and stored outside the web build at
+`video-source/nutriguard-final-3min.mp4` (gitignored) so the 197 MB source is never committed or
+copied into `dist/`. It is **3:26, 2304×1440, 30 fps, H.264/AAC, 197 MB** and follows the 4-link
+script in [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md):
 
-**`/technical.html`** → <https://evolve-late-vanish.ngrok-free.dev/technical.html>
+1. Home page → full screening → eight nutrient results → PDF report.
+2. `technical.html` → dataset, labels, features, training, metrics, external validation.
+3. `system-check.html` → the three live checks pass 3/3.
+4. `/api/health` → live backend status and loaded models.
 
-That page is built for recording: dataset → labels → features → training → metrics → external
-validation → live backend (it runs the API checks itself) → limitations, all on one scroll. No
-clicking around, no dead ends.
+**YouTube link:** add the public/unlisted URL here after upload — `TODO: YouTube URL`.
 
-The single 3-minute end-to-end script — home page → real screening → PDF → technical page →
-live checks — is in [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md).
+> The 197 MB source file is ignored by git (GitHub rejects files over 100 MB). Only the YouTube
+> link should go into the Devpost submission; the 1-minute clip on the landing page stays as the
+> lightweight product tour.
 
-**Shot list / narration (about 3 minutes):**
-
-| Time | Scroll to | Say (roughly) |
-| --- | --- | --- |
-| 0:00–0:15 | Page top | "NutriGuard estimates the risk of inadequate intake of eight nutrients from reported diet. Everything on this page is the actual system, not a mock-up." |
-| 0:15–0:50 | **01 · Dataset** | "We use public NHANES data from the CDC — 2005–06 and 2007–08. Demographics, two 24-hour food recalls, and supplement use, all merged on participant id. Two reliable recalls are required and averaged, because one day is not habitual intake. No lab or biomarker file is downloaded anywhere." |
-| 0:50–1:15 | **02 · Labels** | "Each label is whether the two-day average falls below the EAR — iron 11 mg for women, vitamin C 60, folate 320 and so on. That is dietary intake, never a blood test." |
-| 1:15–1:40 | **03 · Features** | "Seventeen features: demographics, meals per day, portion grams, supplement use, and seven food groups as days-eaten. The website asks about foods — how often do you eat eggs — and converts those answers into these features in one shared module." |
-| 1:40–2:05 | **04 · Training** | "One logistic regression per nutrient, class-balanced, median imputation and scaling fitted inside the pipeline on the training split only. 80/20 stratified split, seed 42, threshold tuned on cross-validated training probabilities. The test set is never touched." |
-| 2:05–2:35 | **05 · Metrics** then **06 · External validation** | "Held-out ROC-AUC ranges from 0.664 for vitamin D to 0.786 for B6 — and we label vitamin D and B12 as weak. Then we froze the 2005–06 models and scored them on the independent 2007–08 round with no retraining: seven of eight kept 0.72 to 0.80." |
-| 2:35–3:00 | **07 · Live backend** | "This is running now. Three checks: the FastAPI health endpoint, eight registered nutrient models, and a real screening request that returns eight trained estimates." *(then open `/docs` to show the OpenAPI schema)* |
-| 3:00–3:15 | **08 · Limitations** | "It is not a diagnosis. The sample is US, so South Asian validation is still open — and the page says that." |
-
-Recording tips: 1920×1080 window, browser zoom 100%, hide bookmarks bar, and stop on the three green
-**PASS** badges — that frame is the proof shot for judges.
+**Recording rules that were followed:** 1920×1080 window, browser zoom 100%, no real name or email,
+"screening, not diagnosis" said twice, and the live checks are shown, not a mock-up.
 
 ---
 
@@ -647,22 +704,68 @@ It is kept for research transparency only and is not used by the product.
 9. **No survey weights.** Metrics describe these samples, not national prevalence.
 10. **No persistent storage.** Answers are used only to compute the result.
 
-### What would improve performance honestly
+---
 
-- 3+ non-consecutive 24-hour recalls or a separate habitual-intake instrument.
-- Ethically collected data from the target population with consent and clear inclusion criteria.
-- Actual supplement dose and sunlight/habitual sun-exposure questions.
-- Probability calibration and cross-population validation on a South Asian cohort.
+## What we would do with another month
+
+**Model and evidence.**
+
+- Collect or partner for a **South Asian / Pakistani dietary cohort** with consent, then rerun the
+  frozen models and report the drop honestly. This is the single biggest open question.
+- Add **probability calibration** (Platt/isotonic) and a decision-curve analysis, so a reported
+  probability means what it says and the screening threshold can be chosen against clinical cost.
+- Replace the two-recall label with **3+ non-consecutive recalls or a validated FFQ**, reducing
+  within-person noise.
+- Improve the weak nutrients: add sunlight and supplement-dose questions for vitamin D, and a
+  dietary B12 source breakdown (fortified foods, dairy, animal foods).
+- Apply **NHANES survey weights** and report confidence intervals, so the metrics describe a
+  population rather than only the sample.
+- Test **fairness across age, sex and income groups** and publish subgroup metrics.
+
+**Product and deployment.**
+
+- Move off the laptop tunnel to permanent hosting (Vercel + Render/Railway), with uptime monitoring
+  and a one-click demo mode.
+- Run usability testing with community health workers and students, then simplify the result card
+  further.
+- Add **Urdu and low-literacy** versions, and a printable one-page counselling sheet.
+- Add an explicit **"not for pregnancy / children / diagnosed conditions"** gate before the
+  questionnaire.
+- Keep the no-storage promise, but add an optional local-only save for repeat screens.
 
 > **Where we stand:** temporal external validation is done — the 2005–06 models were frozen and
 > scored on the independent 2007–08 survey round (see *External (temporal) validation* above), and
 > seven of eight models kept ROC-AUC 0.72–0.80. What is **not** done is validation on a *different
 > population* such as a Pakistani dietary survey, which is the only way to show the model still
 > works where it would actually be deployed.
-- Publishing final metrics and keeping the held-out test set untouched during tuning.
 
 A higher number is only plausible if the target is changed to something the questionnaire directly
 measures, such as affordability risk — and the product claim is changed to match.
+
+---
+
+## Attribution
+
+**Data.** CDC / National Center for Health Statistics, *National Health and Nutrition Examination
+Survey (NHANES), 2005–2006 and 2007–2008*, public-use files. We downloaded only the demographic,
+dietary recall, total nutrient intake, supplement and food-security modules listed above. NHANES is
+not our data; we do not redistribute the raw `.xpt` files. The survey is conducted by NCHS and the
+public files are used under their public-use terms.
+
+**Reference standards.** Estimated Average Requirements and Dietary Reference Intakes from the
+National Academies of Sciences, Engineering, and Medicine. WHO/FAO dietary-diversity guidance
+(MDD-W, DDS/FCS) and the HFIAS food-security scale informed the secondary context questions.
+
+**Software.** Python, scikit-learn, NumPy, pandas, joblib, FastAPI, Pydantic, React, Vite,
+Tailwind CSS, pdf-lib, framer-motion, lucide-react, Recharts. All are open-source dependencies used
+under their respective licences; no model API or hosted AI service is called at training or
+inference time. Sahar's 1-minute demo was originally recorded on Loom and is shipped as a local
+file.
+
+**Code and model artifacts.** The questionnaire, FastAPI backend, feature mapping, eight
+scikit-learn pipelines, evaluation scripts, frontend and PDF report were written by Team
+NutriGuard. No pre-trained model weights, no third-party training code and no generated clinical
+data were used.
 
 ---
 
@@ -685,8 +788,11 @@ measures, such as affordability risk — and the product claim is changed to mat
 - [x] Honest model card, published metrics, limitations and disclaimer
 - [x] Offline intake-estimate fallback
 - [x] Temporal external validation: frozen 2005–06 models scored on the independent 2007–08 round (7 of 8 nutrients)
-- [x] 1-minute walkthrough video recorded by Sahar and embedded from Loom
-- [ ] Final Vercel + Render/Railway URLs
+- [x] 1-minute walkthrough video recorded by Sahar and served locally on the landing page
+- [x] Final 3:26 Devpost walkthrough recorded (`video-source/nutriguard-final-3min.mp4`, 2304×1440, H.264/AAC)
+- [x] Evaluation, who-benefits/who-could-be-harmed, another-month plan and attribution sections
+- [ ] Upload the 3:26 video to YouTube and add the URL to the README and Devpost
+- [ ] Final Vercel + Render/Railway URLs (the current links are a laptop ngrok tunnel)
 - [ ] Cross-population validation on a South Asian cohort
 - [ ] Probability calibration and survey weights
 
