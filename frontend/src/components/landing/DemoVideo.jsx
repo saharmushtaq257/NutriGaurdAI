@@ -181,9 +181,17 @@ export default function DemoVideo() {
           ))}
         </div>
 
-        <div className="mt-6 text-center">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-center">
           <a href="#method" className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-teal-700 transition hover:text-teal-900">
             Read the full method <ArrowRight size={13} />
+          </a>
+          <a
+            href="https://youtu.be/v-Md8HghPc8"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-teal-700 transition hover:text-teal-900"
+          >
+            Watch the full 3-minute walkthrough <ArrowRight size={13} />
           </a>
         </div>
       </div>

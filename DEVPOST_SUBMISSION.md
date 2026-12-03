@@ -1,7 +1,6 @@
 # Devpost submission — NutriGuard AI
 
-Copy/paste these fields into the Devpost project form. Replace `TODO` with the YouTube link once
-the 3:26 video is uploaded.
+Copy/paste these fields into the Devpost project form. The YouTube link is already filled in.
 
 ---
 
@@ -16,7 +15,7 @@ PDF-lib, NHANES (CDC), Render/Vercel (deployment target).
 
 **Public repository:** https://github.com/saharmushtaq257/NutriGaurdAI
 
-**Demo video:** `TODO: YouTube URL` (3:26, recorded walkthrough)
+**Demo video:** https://youtu.be/v-Md8HghPc8 (3:26, recorded walkthrough — dataset, models, live checks)
 
 **Live project:** https://nutriguard-ai-kappa.vercel.app (free permanent Vercel Hobby deployment, no
 card, all eight models loaded)
@@ -252,6 +251,7 @@ deficiency or as a stand-alone clinical decision.
 ## Try it
 
 - App: https://nutriguard-ai-kappa.vercel.app
+- Full video: https://youtu.be/v-Md8HghPc8
 - Technical page: https://nutriguard-ai-kappa.vercel.app/technical.html
 - Live proof: https://nutriguard-ai-kappa.vercel.app/system-check.html
 - API health: https://nutriguard-ai-kappa.vercel.app/api/health

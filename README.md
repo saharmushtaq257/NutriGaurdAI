@@ -200,7 +200,8 @@ script in [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md):
 3. `system-check.html` → the three live checks pass 3/3.
 4. `/api/health` → live backend status and loaded models.
 
-**YouTube link:** add the public/unlisted URL here after upload — `TODO: YouTube URL`.
+**YouTube link:** <https://youtu.be/v-Md8HghPc8> — "NutriGuard AI | AI-Powered Nutritional Risk
+Screening | Full Project Demo".
 
 > The 197 MB source file is ignored by git (GitHub rejects files over 100 MB). Only the YouTube
 > link should go into the Devpost submission; the 1-minute clip on the landing page stays as the
@@ -220,7 +221,8 @@ script in [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md):
 | Technical walkthrough page | <https://nutriguard-ai-kappa.vercel.app/technical.html> | Dataset → models → live API, 3/3 PASS |
 | API health | <https://nutriguard-ai-kappa.vercel.app/api/health> | `trained_model_loaded: true` |
 | API docs | <https://nutriguard-ai-kappa.vercel.app/docs> | OpenAPI |
-| Demo video (Sahar) | <https://www.loom.com/share/335bcc00a2c2417e8b9e1480a4be05df> | 1:18, served locally on the landing page |
+| Demo video (Sahar, 1:18) | <https://www.loom.com/share/335bcc00a2c2417e8b9e1480a4be05df> | Product tour, served locally on the landing page |
+| Full walkthrough (3:26) | <https://youtu.be/v-Md8HghPc8> | Dataset → models → live checks, recorded by Sahar |
 
 **Hosting:** free **Vercel Hobby** deployment with no card attached. The React frontend is static and
 the FastAPI service runs as a Python serverless function at `api/index.py` (region `sin1`). The eight
@@ -802,7 +804,7 @@ data were used.
 - [x] 1-minute walkthrough video recorded by Sahar and served locally on the landing page
 - [x] Final 3:26 Devpost walkthrough recorded (`video-source/nutriguard-final-3min.mp4`, 2304×1440, H.264/AAC)
 - [x] Evaluation, who-benefits/who-could-be-harmed, another-month plan and attribution sections
-- [ ] Upload the 3:26 video to YouTube and add the URL to the README and Devpost
+- [x] Upload the 3:26 video to YouTube and add the URL: <https://youtu.be/v-Md8HghPc8>
 - [x] Permanent free Vercel deployment (frontend + Python API, no card):
   <https://nutriguard-ai-kappa.vercel.app>
 - [ ] Custom domain and uptime monitoring

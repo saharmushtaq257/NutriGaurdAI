@@ -322,6 +322,9 @@ All three:
   Loom source: https://www.loom.com/share/335bcc00a2c2417e8b9e1480a4be05df
   Served locally from: frontend/public/loom-video.mp4
   Poster:              frontend/public/media/loom-video-poster.jpg
+- Full 3:26 walkthrough: RECORDED and uploaded to YouTube.
+  https://youtu.be/v-Md8HghPc8
+  Linked from the README, Devpost submission and the technical page.
 - Final hosting URL: DONE. Permanent free Vercel deployment:
   https://nutriguard-ai-kappa.vercel.app
 - Group feedback after sharing this updated link.
