@@ -9,7 +9,10 @@ export const API_BASE = import.meta.env.VITE_API_BASE?.replace(/\/$/, '') || ''
  */
 export async function requestScreening(payload) {
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), 6000)
+  // Vercel's Python function can take a few seconds to cold-start with the
+  // scikit-learn bundle. Keep the request alive long enough that a first-time
+  // judge gets the trained model instead of the offline fallback.
+  const timer = setTimeout(() => controller.abort(), 15000)
   try {
     const res = await fetch(`${API_BASE}/api/screening`, {
       method: 'POST',
