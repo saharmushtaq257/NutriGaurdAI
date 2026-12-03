@@ -44,3 +44,4 @@ frontend/public/video.mp4
 # Raw submission videos (upload to YouTube; never commit or ship in public/)
 video-source/
 frontend/public/1203*.mp4
+.vercel

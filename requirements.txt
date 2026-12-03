@@ -1,0 +1,7 @@
+# Runtime dependencies for the Vercel Python function (api/index.py).
+# Pinned to the versions used to train and serialise the joblib models.
+fastapi>=0.110
+pydantic>=2.5
+numpy==2.5.5
+scikit-learn==1.9.1
+joblib==1.6.0

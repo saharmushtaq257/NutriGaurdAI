@@ -222,18 +222,24 @@ When offline:
 8. CURRENT LIVE PROOF
 ==============================================================
 Temporary preview URL:
-https://evolve-late-vanish.ngrok-free.dev
+https://nutriguard-ai-kappa.vercel.app
 
 Live system check:
-https://evolve-late-vanish.ngrok-free.dev/system-check.html
+https://nutriguard-ai-kappa.vercel.app/system-check.html
 
-IMPORTANT FOR DEMOS AND TUNNELS:
+PERMANENT HOSTING (free Vercel Hobby, no card):
+The React frontend is static and the FastAPI app runs as a Python serverless
+function at api/index.py. There is no separate backend tunnel and no server to
+keep alive. Redeploy with:
+
+  npx vercel@latest deploy --prod --yes --archive=tgz
+
+Local production preview (optional, for recording):
 Serve the production build, not the dev server.
 
   cd frontend
   npm run build
   npm run preview -- --port 5173 --host 127.0.0.1
-  ngrok http 5173 --host-header rewrite
 
 Why: the dev server compiles on demand. Over a tunnel that can time out, and
 the PDF engine (pdf-lib) failed with a 504 for exactly that reason. The
@@ -245,9 +251,9 @@ Expected result after the retrain:
 - SCREENING: PASS  (nutrient_basis = trained_nutrient_model, 8 trained items)
 
 Important:
-- The ngrok URL is temporary and changes if the tunnel/process restarts.
-- Final hosting is still pending (planned: Vercel frontend + Render/Railway
-  backend).
+- The Vercel URL above is permanent for the hackathon and works without the
+  laptop being awake.
+- The old ngrok tunnel is no longer needed. Use it only for a quick local demo.
 
 ==============================================================
 9. VERIFICATION ALREADY DONE
@@ -287,10 +293,10 @@ All three:
 ==============================================================
 11. HOW TO CHECK THIS IN 5 MINUTES
 ==============================================================
-1. Open https://evolve-late-vanish.ngrok-free.dev/system-check.html
+1. Open https://nutriguard-ai-kappa.vercel.app/system-check.html
    Confirm all three badges say PASS.
 
-2. Open https://evolve-late-vanish.ngrok-free.dev
+2. Open https://nutriguard-ai-kappa.vercel.app
    Click Start free screening.
 
 3. Select a small number of food groups, for example grains, legumes and fruit.
@@ -316,7 +322,8 @@ All three:
   Loom source: https://www.loom.com/share/335bcc00a2c2417e8b9e1480a4be05df
   Served locally from: frontend/public/loom-video.mp4
   Poster:              frontend/public/media/loom-video-poster.jpg
-- Final hosting URLs. Current ngrok link is temporary.
+- Final hosting URL: DONE. Permanent free Vercel deployment:
+  https://nutriguard-ai-kappa.vercel.app
 - Group feedback after sharing this updated link.
 - The sentence "no further model claim..." is now RESOLVED: the nutrient
   models were trained, evaluated and documented in this file and README.md.

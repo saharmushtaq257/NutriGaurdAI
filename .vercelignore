@@ -1,0 +1,17 @@
+.venv
+.venv/**
+.git
+.github
+node_modules
+**/node_modules
+ml/nhanes_raw
+ml/nhanes_raw/**
+data/raw
+data/processed
+frontend/dist
+video-source
+video-source/**
+**/__pycache__
+**/*.pyc
+*.log
+.DS_Store

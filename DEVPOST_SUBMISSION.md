@@ -18,12 +18,12 @@ PDF-lib, NHANES (CDC), Render/Vercel (deployment target).
 
 **Demo video:** `TODO: YouTube URL` (3:26, recorded walkthrough)
 
-**Live project:** https://evolve-late-vanish.ngrok-free.dev (laptop tunnel; if asleep, the video and
-repository still show the full working system)
+**Live project:** https://nutriguard-ai-kappa.vercel.app (free permanent Vercel Hobby deployment, no
+card, all eight models loaded)
 
-**Technical walkthrough:** https://evolve-late-vanish.ngrok-free.dev/technical.html
+**Technical walkthrough:** https://nutriguard-ai-kappa.vercel.app/technical.html
 
-**Live proof page:** https://evolve-late-vanish.ngrok-free.dev/system-check.html
+**Live proof page:** https://nutriguard-ai-kappa.vercel.app/system-check.html
 
 ---
 
@@ -224,7 +224,7 @@ deficiency or as a stand-alone clinical decision.
 
 **Product and deployment.**
 
-- Move off the laptop tunnel to permanent hosting, with uptime monitoring and a one-click demo mode.
+- Add uptime monitoring and a one-click judge demo mode to the permanent Vercel deployment.
 - Run usability testing with community health workers and students.
 - Add **Urdu and low-literacy** versions and a printable one-page counselling sheet.
 - Add an explicit **"not for pregnancy / children / diagnosed conditions"** gate before the
@@ -251,12 +251,12 @@ deficiency or as a stand-alone clinical decision.
 
 ## Try it
 
-- App: https://evolve-late-vanish.ngrok-free.dev
-- Technical page: https://evolve-late-vanish.ngrok-free.dev/technical.html
-- Live proof: https://evolve-late-vanish.ngrok-free.dev/system-check.html
-- API health: https://evolve-late-vanish.ngrok-free.dev/api/health
+- App: https://nutriguard-ai-kappa.vercel.app
+- Technical page: https://nutriguard-ai-kappa.vercel.app/technical.html
+- Live proof: https://nutriguard-ai-kappa.vercel.app/system-check.html
+- API health: https://nutriguard-ai-kappa.vercel.app/api/health
 - Repository: https://github.com/saharmushtaq257/NutriGaurdAI
 
-> The live links run through a laptop ngrok tunnel and may be asleep when judges visit. The 3:26
-> video and the public repository show the same system working end to end, and the README includes
-> the exact commands to reproduce every metric locally.
+> The live project is a free permanent Vercel deployment — no laptop tunnel, no card, no separate
+> backend server. The 3:26 video and the public repository show the same system working end to end,
+> and the README includes the exact commands to reproduce every metric locally.

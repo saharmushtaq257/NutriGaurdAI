@@ -5,10 +5,10 @@ Total runtime is exactly **3:00**: **1:30 on the app**, then **0:30 on each of t
 
 **The 4 links, in recording order**
 
-1. App + screening — `https://evolve-late-vanish.ngrok-free.dev/`
-2. Technical walkthrough — `https://evolve-late-vanish.ngrok-free.dev/technical.html`
-3. Live proof — `https://evolve-late-vanish.ngrok-free.dev/system-check.html`
-4. API health — `https://evolve-late-vanish.ngrok-free.dev/api/health`
+1. App + screening — `https://nutriguard-ai-kappa.vercel.app/`
+2. Technical walkthrough — `https://nutriguard-ai-kappa.vercel.app/technical.html`
+3. Live proof — `https://nutriguard-ai-kappa.vercel.app/system-check.html`
+4. API health — `https://nutriguard-ai-kappa.vercel.app/api/health`
 
 **Before recording**
 
@@ -62,7 +62,7 @@ Open `system-check.html` and wait for the three green badges.
 
 ## 2:30–3:00 · Link 4 — API health (30 sec)
 
-Open `https://evolve-late-vanish.ngrok-free.dev/api/health`. Read the JSON, then optionally open `/docs` for the last 3 seconds.
+Open `https://nutriguard-ai-kappa.vercel.app/api/health`. Read the JSON, then optionally open `/docs` for the last 3 seconds.
 
 **Say (about 30 seconds):**
 

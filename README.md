@@ -215,17 +215,17 @@ script in [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md):
 
 | What | URL | Status |
 | --- | --- | --- |
-| App | <https://evolve-late-vanish.ngrok-free.dev> | 200 OK, models loaded |
-| 3-check proof page | <https://evolve-late-vanish.ngrok-free.dev/system-check.html> | 3/3 PASS |
-| Technical walkthrough page | <https://evolve-late-vanish.ngrok-free.dev/technical.html> | Dataset → models → live API, 3/3 PASS |
-| API health | <https://evolve-late-vanish.ngrok-free.dev/api/health> | `trained_model_loaded: true` |
-| API docs | <https://evolve-late-vanish.ngrok-free.dev/docs> | OpenAPI |
+| App | <https://nutriguard-ai-kappa.vercel.app> | 200 OK, models loaded |
+| 3-check proof page | <https://nutriguard-ai-kappa.vercel.app/system-check.html> | 3/3 PASS |
+| Technical walkthrough page | <https://nutriguard-ai-kappa.vercel.app/technical.html> | Dataset → models → live API, 3/3 PASS |
+| API health | <https://nutriguard-ai-kappa.vercel.app/api/health> | `trained_model_loaded: true` |
+| API docs | <https://nutriguard-ai-kappa.vercel.app/docs> | OpenAPI |
 | Demo video (Sahar) | <https://www.loom.com/share/335bcc00a2c2417e8b9e1480a4be05df> | 1:18, served locally on the landing page |
 
-**Caveat for judges/teammates:** these are served through an **ngrok tunnel from a laptop**, not a
-permanent host. They stop working when the machine sleeps or ngrok restarts, and a browser may show
-a one-time "ngrok warning" page. The permanent Vercel + Render/Railway URLs (see *Deployment*) are
-still to be created; until then, treat the links above as demo-only.
+**Hosting:** free **Vercel Hobby** deployment with no card attached. The React frontend is static and
+the FastAPI service runs as a Python serverless function at `api/index.py` (region `sin1`). The eight
+joblib models are bundled with the function, so there is no separate backend server, tunnel or
+database to keep alive. The link above is permanent for the hackathon.
 
 ---
 
@@ -287,26 +287,37 @@ cd ../backend && ../.venv/bin/python -m unittest discover -s tests -v
 
 ---
 
-## Deployment (Vercel + Render/Railway)
+## Deployment (Vercel, free — no card)
 
-The frontend is static; the FastAPI service (including the joblib models) runs as a Python web
-service. No database is required — the screening flow is stateless and answers are not stored.
+The whole app is one **Vercel Hobby** deployment: the React frontend is built statically, and the
+FastAPI service runs as a Python serverless function. No database, no separate backend host and no
+card are required. The screening flow is stateless and answers are not stored.
 
-**Frontend — Vercel**
+**How it is wired**
 
-- Framework preset: Vite; build command `npm run build`; output directory `dist`.
-- Environment variable: `VITE_API_BASE=https://<your-backend-host>` (no trailing slash).
+- `vercel.json` — build command `cd frontend && npm run build`, output `frontend/dist`.
+- `api/index.py` — exports the existing FastAPI `app`; Vercel serves it as ASGI.
+- `requirements.txt` — FastAPI, Pydantic, NumPy, scikit-learn and joblib, pinned to the training
+  versions.
+- `functions["api/index.py"].includeFiles` — bundles `ml/outputs_nutrients/` and
+  `ml/outputs_diversity/` with the function so the joblib models are available at `/var/task`.
+- Rewrites send `/api/*`, `/docs`, `/openapi.json` and `/redoc` to the function; everything else is
+  served from `frontend/dist`.
+- `frontend/src/lib/api.js` is same-origin by default, so no `VITE_API_BASE` or CORS setup is
+  needed in production.
 
-**Backend — Render / Railway**
+**Redeploy**
 
-- Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-- Health check path: `/api/health` (not `/health`).
-- Environment variable: `NUTRIGUARD_CORS_ORIGINS=https://<your-frontend-host>.vercel.app`
-- Install `backend/requirements.txt`. Deploy from the repository root with `ml/outputs_nutrients/`
-  **and** `ml/outputs_diversity/` present. Override with `NUTRIGUARD_NUTRIENT_DIR` if needed.
+```bash
+npm --prefix frontend ci          # reproduce the exact frontend install
+npm --prefix frontend run build   # optional local check
+npx vercel@latest deploy --prod --yes --archive=tgz
+```
 
-After deployment, complete one screening and confirm `nutrient_basis: "trained_nutrient_model"` with
-eight nutrient items, and check the browser console for CORS errors.
+After deploying, open `/system-check.html` and confirm **3/3 PASS**, then run one screening and
+confirm `nutrient_basis: "trained_nutrient_model"` with eight nutrient items.
+
+**Live URL:** <https://nutriguard-ai-kappa.vercel.app>
 
 ---
 
@@ -724,8 +735,8 @@ It is kept for research transparency only and is not used by the product.
 
 **Product and deployment.**
 
-- Move off the laptop tunnel to permanent hosting (Vercel + Render/Railway), with uptime monitoring
-  and a one-click demo mode.
+- Add uptime monitoring, a custom domain and a one-click judge demo mode to the permanent Vercel
+  deployment.
 - Run usability testing with community health workers and students, then simplify the result card
   further.
 - Add **Urdu and low-literacy** versions, and a printable one-page counselling sheet.
@@ -792,7 +803,9 @@ data were used.
 - [x] Final 3:26 Devpost walkthrough recorded (`video-source/nutriguard-final-3min.mp4`, 2304×1440, H.264/AAC)
 - [x] Evaluation, who-benefits/who-could-be-harmed, another-month plan and attribution sections
 - [ ] Upload the 3:26 video to YouTube and add the URL to the README and Devpost
-- [ ] Final Vercel + Render/Railway URLs (the current links are a laptop ngrok tunnel)
+- [x] Permanent free Vercel deployment (frontend + Python API, no card):
+  <https://nutriguard-ai-kappa.vercel.app>
+- [ ] Custom domain and uptime monitoring
 - [ ] Cross-population validation on a South Asian cohort
 - [ ] Probability calibration and survey weights
 

@@ -127,6 +127,16 @@ def _load_nutrient_artifact():
     return _NUTRIENT_ARTIFACT
 
 
+def _coerce_number(value):
+    """Return a float for model input, or NaN so the pipeline imputes it."""
+    if value is None or value == "":
+        return float("nan")
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return float("nan")
+
+
 def _nutrient_feature_row(req) -> dict:
     """Map questionnaire answers onto the nutrient model feature space."""
     groups = set(req.food_groups)
@@ -195,12 +205,15 @@ def _nutrient_reference(spec: dict, sex: str) -> float:
 def _model_nutrient_risks(req, artifact) -> Optional[List[dict]]:
     """Use trained nutrient models when available; fall back to intake estimates."""
     try:
-        import pandas as pd
+        import numpy as np
 
         bundle = artifact["bundle"]
         features = bundle.get("features", [])
         row = _nutrient_feature_row(req)
-        frame = pd.DataFrame([row]).reindex(columns=features)
+        # Plain numeric matrix keeps the deployed function free of pandas while
+        # matching exactly what the sklearn pipeline saw during training.
+        frame = np.array([[ _coerce_number(row.get(name)) for name in features ]],
+                         dtype=float)
         fallback = {item["key"]: item for item in
                     nutrient_risks(req.food_groups, req.fruits_veg, req.protein_frequency)}
         panel_sources = {item["key"]: item for item in NUTRIENT_PANEL}
@@ -346,7 +359,7 @@ def _ml_result(req, artifact: dict) -> Optional[dict]:
     """Run the trained model on questionnaire-derived features."""
     bundle = artifact["bundle"]
     try:
-        import pandas as pd
+        import numpy as np
 
         intakes = estimate_intakes(req.food_groups, req.fruits_veg, req.protein_frequency)
         row = {
@@ -361,7 +374,8 @@ def _ml_result(req, artifact: dict) -> Optional[dict]:
             **intakes,
         }
         features = bundle.get("features", [])
-        frame = pd.DataFrame([row]).reindex(columns=features)
+        frame = np.array([[ _coerce_number(row.get(name)) for name in features ]],
+                         dtype=float)
         prob = float(bundle["model"].predict_proba(frame)[:, 1][0])
         threshold = float(bundle.get("threshold", 0.5))
         score = int(round(prob * 100))
